@@ -1,0 +1,64 @@
+export type Kind = 'reference' | 'concept' | 'how-to' | 'tutorial' | 'lab';
+export type Note = {
+  id: string;
+  href: string;
+  title: string;
+  kind: Kind;
+  topic: string;
+  group: string;
+  summary: string;
+  tags: string[];
+  keywords: string[];
+  related: string[];
+  prerequisites: string[];
+  former: string[];
+  fallback: boolean;
+  minutes: number;
+  difficulty?: string;
+  verified?: string;
+  lab?: string;
+};
+export type Group = {
+  id: string;
+  title: string;
+  segments: { id: string; key: string; title: string }[];
+  ids: string[];
+};
+export type Topic = { id: string; title: string; summary: string; icon: string; groups: Group[] };
+export type Catalog = { topics: Topic[]; notes: Note[] };
+export type SearchRow = { id: string; sections: { id: string; title: string; body: string }[] };
+export type Translate = (en: string, hk: string, cn: string) => string;
+export function isQuick(note: Note) {
+  return note.kind === 'reference' || note.kind === 'how-to';
+}
+export function groupLink(topic: string, group: string) {
+  return 'topic-' + topic + (group ? '/' + group : '');
+}
+export function topicPath(topic: string) {
+  return '/topics/' + topic + '/';
+}
+export function indexOf(catalog: Catalog) {
+  const byId = new Map(catalog.notes.map((note) => [note.id, note]));
+  const topicsById = new Map(catalog.topics.map((t) => [t.id, t]));
+  const formerly = new Map(catalog.notes.flatMap((n) => n.former.map((id) => [id, n.id] as const)));
+  const category = new Map(
+    catalog.topics.flatMap((t) => t.groups.map((g) => [groupLink(t.id, g.id), g.title] as const)),
+  );
+  const pathLabel = (note: Note) => {
+    const name = topicsById.get(note.topic)?.title;
+    return [name, note.group ? category.get(groupLink(note.topic, note.group)) : '']
+      .filter(Boolean)
+      .join(' › ');
+  };
+  return { ...catalog, byId, topicsById, formerly, pathLabel };
+}
+export type Library = ReturnType<typeof indexOf>;
+export function typeLabel(kind: Kind, t: Translate) {
+  return {
+    reference: t('Reference', '參考資料', '参考资料'),
+    concept: t('Concept', '概念', '概念'),
+    'how-to': t('How-to', '操作指南', '操作指南'),
+    tutorial: t('Tutorial', '教學', '教程'),
+    lab: t('Lab', '實驗', '实验'),
+  }[kind];
+}
