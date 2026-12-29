@@ -1,4 +1,5 @@
 import Layout from '@theme/Layout';
+import Head from '@docusaurus/Head';
 import { useLocation } from '@docusaurus/router';
 import { useEffect, useState } from 'react';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
@@ -19,6 +20,9 @@ export default function NotFound() {
   const title = t('Page not found', '找不到頁面', '找不到页面');
   return (
     <Layout title={title}>
+      <Head>
+        <html lang={site.locales[locale].htmlLang} />
+      </Head>
       <main className="shell narrow missing" lang={site.locales[locale].htmlLang}>
         <strong>404</strong>
         <h1>{title}</h1>
