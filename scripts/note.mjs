@@ -53,6 +53,22 @@ if (op === 'check') {
         if (first === '--strict') process.exitCode = 1;
       }
   }
+} else if (op === 'links') {
+  const { libraries } = compile();
+  for (const [locale, library] of Object.entries(libraries)) {
+    const incoming = new Set();
+    let edges = 0;
+    for (const note of library.notes) {
+      const targets = new Set([...note.related, ...note.prerequisites, ...note.links]);
+      targets.delete(note.id);
+      for (const target of targets) incoming.add(target);
+      edges += targets.size;
+      if (first === '--list' && targets.size) console.log(locale, note.id, '→', [...targets].join(', '));
+    }
+    const isolated = library.notes.filter((note) => !incoming.has(note.id));
+    console.log(locale, edges, 'links,', isolated.length, 'without incoming links');
+    if (first === '--list' && isolated.length) console.log(isolated.map((note) => note.id).join(', '));
+  }
 } else if (op === '--preview') {
   console.log(draft(first, 'Title'));
 } else if (op === 'translate' || op === 'record') {
@@ -85,6 +101,7 @@ if (op === 'check') {
       kinds.join('|') +
       '> <topic/slug> "<title>"\n' +
       'npm run note -- --preview <kind>\nnpm run note -- check [--strict]\n' +
+      'npm run check:links -- --list\n' +
       'npm run note -- <translate|record> <zh-Hant|zh-Hans> <topic/slug>',
   );
   if (op !== '--help') process.exitCode = 1;

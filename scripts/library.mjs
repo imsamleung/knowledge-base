@@ -68,9 +68,10 @@ function sections(markdown, file) {
   const tree = parser.parse(expanded);
   annotateTables(tree, expanded);
   const links = [];
-  visit(tree, 'link', (node) => {
+  visit(tree, (node) => {
+    if (node.type !== 'link' && node.type !== 'definition') return;
     const dest = node.url.split(/[?#]/)[0];
-    if (/\.mdx?$/.test(dest) && !dest.includes(':')) links.push(dest);
+    if (/\.mdx?$/.test(dest) && !dest.includes(':') && !dest.startsWith('//')) links.push(dest);
   });
   for (const block of tree.children) {
     if (block.type === 'html' || block.type === 'definition') continue;
@@ -121,8 +122,16 @@ export function article(file) {
   if (meta.sidebar_position !== undefined && !Number.isFinite(meta.sidebar_position))
     fail('sidebar_position');
   if (meta.draft && meta.unlisted) fail('visibility');
-  if (meta.last_verified !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(meta.last_verified))
-    fail('last_verified, quote YYYY-MM-DD');
+  if (meta.last_verified !== undefined) {
+    const day = new Date(meta.last_verified + 'T00:00:00Z');
+    if (
+      typeof meta.last_verified !== 'string' ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(meta.last_verified) ||
+      Number.isNaN(day.valueOf()) ||
+      day.toISOString().slice(0, 10) !== meta.last_verified
+    )
+      fail('last_verified, quote a calendar date as YYYY-MM-DD');
+  }
   return { meta, ...sections(body, file), hash: sourceHash(text) };
 }
 
@@ -214,6 +223,15 @@ export function compile(root = '.', { preview = false } = {}) {
         else if (!records[path]) report.untracked.push(path);
         else if (records[path] !== source.hash) report.stale.push(path);
       }
+      const links = new Set();
+      for (const dest of current.links) {
+        const target = dest.startsWith('/docs/') ? dest.slice(6) : posix.join(posix.dirname(path), dest);
+        const record = originals.get(target);
+        if (!source.meta.draft && (!record || record.source.meta.draft)) {
+          throw Error(locale + '/' + path + ': missing or unpublished link ' + dest);
+        }
+        if (record && visible.has(record.id)) links.add(record.id);
+      }
       if (!visible.has(id)) continue;
       const [topicId, ...parts] = id.split('/');
       parts.pop();
@@ -268,14 +286,7 @@ export function compile(root = '.', { preview = false } = {}) {
         tags: meta.tags,
         keywords: meta.keywords,
         related: meta.related,
-        links: current.links
-          .map((dest) =>
-            (dest.startsWith('/docs/') ? dest.slice(6) : posix.join(posix.dirname(path), dest)).replace(
-              /\.mdx?$/,
-              '',
-            ),
-          )
-          .filter((link) => visible.has(link)),
+        links: [...links],
         prerequisites: meta.prerequisites,
         former: meta.former_ids,
         fallback,

@@ -33,7 +33,9 @@
     "test:scale": "node tests/isolated.mjs scale",
     "new:site": "node scripts/new-site.mjs",
     "check:docs": "node scripts/check-guides.mjs",
-    "clean": "node scripts/clean.mjs"
+    "clean": "node scripts/clean.mjs",
+    "check:links": "node scripts/note.mjs links",
+    "evaluate:search": "node --experimental-strip-types --test tests/search.test.mjs"
   },
   "dependencies": {
     "@docusaurus/core": "3.10.2",

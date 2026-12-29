@@ -96,3 +96,27 @@ test('draft CLI refuses overwrites, isolates translation work and detects stale 
   put('docs/' + path, body + 'Changed.\n');
   assert.deepEqual(compile(root).translations['zh-Hant'].stale, [path]);
 });
+
+test('checked article links use the actual extension, allow fallback and reject missing or draft targets', (t) => {
+  const { root, note } = workspace(t);
+  note('docs/lookup/source.md', '', '[Another](./dest.md#test) and [again][d]\n\n[d]: dest.md');
+  assert.throws(() => compile(root), /unpublished link/);
+  note('docs/lookup/dest.md', 'draft: true');
+  assert.throws(() => compile(root), /unpublished link/);
+  note('docs/lookup/dest.md', '', '## Section {#test}');
+  const path = docRoot('zh-Hant') + '/lookup/source.md';
+  note(path, '', '[參考](./dest.md#test)');
+  const result = compile(root);
+  for (const edition of Object.values(result.libraries))
+    assert.deepEqual(edition.notes.find((n) => n.id === 'lookup/source').links, ['lookup/dest']);
+  note(path, '', '[參考](./dest.mdx)');
+  assert.throws(() => compile(root), /zh-Hant.*dest.mdx/);
+});
+
+test('a checked date is a real day, including the leap year boundary', (t) => {
+  const { root, note } = workspace(t);
+  note('docs/lookup/source.md', 'last_verified: "2025-02-29"');
+  assert.throws(() => compile(root), /last_verified/);
+  note('docs/lookup/source.md', 'last_verified: "2024-02-29"');
+  assert.equal(compile(root).libraries.en.notes[0].verified, '2024-02-29');
+});
