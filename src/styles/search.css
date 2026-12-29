@@ -1,0 +1,194 @@
+.home-search {
+  position: relative;
+  margin: auto;
+  max-width: var(--search-width);
+  z-index: 5;
+}
+.query-box,
+.filter-box {
+  display: flex;
+  gap: 0.8rem;
+  align-items: center;
+  color: var(--text-muted);
+  border: 1px solid var(--border-control);
+  border-radius: 12px;
+  background: var(--surface-raised);
+  min-height: 3.65rem;
+  padding: 0.25rem 0.7rem 0.25rem 1.15rem;
+}
+.home-search .query-box {
+  box-shadow: 0 4px 14px rgb(15 23 42 / 7%);
+}
+.filter-box {
+  min-height: var(--target);
+  border-radius: var(--radius);
+  padding: 0 0.4rem 0 0.85rem;
+  flex: 1;
+  min-width: 0;
+  max-width: var(--search-width);
+  background: var(--surface-page);
+}
+.query-box:focus-within,
+.filter-box:focus-within {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+  border-color: var(--accent);
+}
+.query-box input,
+.filter-box input {
+  background: none;
+  min-width: 0;
+  flex: 1;
+  outline: none;
+  border: 0;
+  padding: 0;
+  color: var(--text-primary);
+  font-size: 1rem;
+  height: 2.6rem;
+}
+.query-box input::placeholder,
+.filter-box input::placeholder {
+  opacity: 1;
+  color: var(--text-muted);
+}
+.query-box input::-webkit-search-cancel-button,
+.filter-box input::-webkit-search-cancel-button {
+  display: none;
+}
+.query-box svg,
+.filter-box svg {
+  flex-shrink: 0;
+}
+kbd,
+.dismiss {
+  font: 500 0.8rem var(--ifm-font-family-monospace);
+  padding: 0.2rem 0.5rem;
+  line-height: 1.25;
+  min-height: 1.6rem;
+  color: var(--text-muted);
+  border-radius: 5px;
+  border: 1px solid var(--border-control);
+  background: var(--surface-sidebar);
+  box-shadow: none;
+}
+.dismiss {
+  min-height: 2.5rem;
+}
+.suggestions {
+  border-radius: var(--panel);
+  background: var(--surface-raised);
+  padding: 0.75rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding: 6px;
+}
+.home-search .suggestions {
+  position: absolute;
+  top: calc(100% + 0.65rem);
+  width: 100%;
+  max-height: min(54dvh, 28rem);
+  box-shadow: var(--overlay);
+  border: 1px solid var(--border-subtle);
+}
+.suggestions p {
+  margin: 0.4rem 0.6rem 0.6rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+.suggestions select {
+  margin: 0.25rem 0.4rem;
+  max-width: calc(100% - 0.8rem);
+}
+.results a {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  border-radius: var(--radius);
+  padding: 0.7rem 0.75rem;
+  color: var(--text-body);
+  font-size: 0.94rem;
+  line-height: 1.5;
+  min-height: var(--target);
+  overflow-wrap: anywhere;
+}
+.results a > svg:last-child {
+  margin-left: auto;
+}
+.results a[aria-selected='true'],
+.results a:hover,
+.results a:focus-visible {
+  background: var(--surface-selected);
+  color: var(--accent);
+}
+.results .result {
+  align-items: stretch;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+.result small,
+.result > span {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.result strong {
+  font-weight: 620;
+  font-size: 1rem;
+}
+.search-window {
+  width: min(700px, 94vw);
+  max-height: 88dvh;
+  margin: 6dvh auto auto;
+  max-width: none;
+}
+.dialog-search {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(88dvh - 2px);
+}
+.dialog-search .query-box {
+  margin: 0.75rem;
+  flex-shrink: 0;
+}
+.dialog-search .suggestions {
+  border-radius: 0;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--surface-page);
+}
+@media (max-width: 620px), (max-height: 500px) {
+  .search-window {
+    margin: 1dvh auto auto;
+    max-height: 98dvh;
+    width: 96vw;
+  }
+  .dialog-search {
+    max-height: calc(98dvh - 2px);
+  }
+  .query-box {
+    min-height: 3.25rem;
+    padding: 0.2rem 0.6rem 0.2rem 0.85rem;
+    gap: 0.6rem;
+  }
+  .query-box kbd {
+    display: none;
+  }
+  .query-box .dismiss {
+    font-size: 0.75rem;
+    min-width: var(--target);
+    min-height: var(--target);
+  }
+  .suggestions {
+    padding: 0.45rem;
+  }
+  .dialog-search .query-box {
+    margin: 0.6rem;
+  }
+  .home-search .suggestions {
+    max-height: 50dvh;
+  }
+}
+@media (max-height: 500px) {
+  .home-search .suggestions {
+    position: relative;
+    margin-top: 0.7rem;
+  }
+}

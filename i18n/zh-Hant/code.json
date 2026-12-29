@@ -1,0 +1,32 @@
+{
+  "theme.NavBar.navAriaLabel": {
+    "message": "主選單"
+  },
+  "theme.common.skipToMainContent": {
+    "message": "跳至主要內容"
+  },
+  "theme.colorToggle.ariaLabel.mode.system": {
+    "message": "跟隨系統"
+  },
+  "theme.IconExternalLink.ariaLabel": {
+    "message": "（在新分頁開啟）"
+  },
+  "theme.docs.breadcrumbs.home": {
+    "message": "首頁"
+  },
+  "theme.docs.sidebar.navAriaLabel": {
+    "message": "筆記目錄"
+  },
+  "theme.navbar.mobileDropdown.collapseButton.collapseAriaLabel": {
+    "message": "收起選單"
+  },
+  "theme.navbar.mobileDropdown.collapseButton.expandAriaLabel": {
+    "message": "展開選單"
+  },
+  "theme.contentVisibility.unlistedBanner.message": {
+    "message": "這篇筆記只能透過直接連結開啟。"
+  },
+  "theme.NotFound.title": {
+    "message": "找不到頁面"
+  }
+}

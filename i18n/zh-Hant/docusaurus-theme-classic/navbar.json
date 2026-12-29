@@ -1,0 +1,11 @@
+{
+  "item.label.Topics": {
+    "message": "主題"
+  },
+  "item.label.Bookmarks": {
+    "message": "我的收藏"
+  },
+  "item.label.History": {
+    "message": "瀏覽紀錄"
+  }
+}

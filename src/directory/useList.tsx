@@ -1,0 +1,163 @@
+import { useEffect, useRef, useState } from 'react';
+import { useHistory, useLocation } from '@docusaurus/router';
+import { useLanguage } from '../useLibrary';
+import { Icon } from '../ui/Icon';
+import { Empty } from '../ui/Shared';
+
+type Options = { q: string; category: string; tags: string[]; order: 'recent' | 'title'; limit: number };
+type Snapshot = { values: Options; top: number; href: string };
+const returns = new Map<string, Snapshot>();
+const page = 24;
+const defaults: Options = { q: '', category: '', tags: [], order: 'recent', limit: page };
+
+export function useList(personal = false) {
+  const history = useHistory();
+  const location = useLocation();
+  const key = () => location.pathname + '@' + (history.location.key || 'initial');
+  const saved = useRef(returns.get(key())).current;
+  const initial = () => {
+    const query = new URLSearchParams(location.search);
+    return personal
+      ? defaults
+      : { ...defaults, q: query.get('q') || '', category: query.get('category') || '' };
+  };
+  const [values, setValues] = useState<Options>(saved?.values ?? initial);
+  const [term, setTerm] = useState(values.q);
+  const [quick, setQuick] = useState(location.hash === '#references');
+  const previous = useRef(values);
+  useEffect(() => {
+    setQuick(location.hash === '#references');
+  }, [location.hash]);
+  useEffect(() => {
+    if (!personal || values.q === term) {
+      setTerm(values.q);
+      return;
+    }
+    const id = window.setTimeout(() => setTerm(values.q), 150);
+    return () => window.clearTimeout(id);
+  }, [values.q, personal, term]);
+  useEffect(() => {
+    if (personal || previous.current === values) return;
+    const timer = window.setTimeout(() => {
+      const query = new URLSearchParams(history.location.search);
+      for (const name of ['category', 'q'] as const) {
+        if (values[name]) query.set(name, values[name]);
+        else query.delete(name);
+      }
+      const search = query.toString();
+      const hash = quick ? '#references' : '';
+      if (search !== history.location.search.slice(1) || hash !== history.location.hash)
+        history.replace({ pathname: location.pathname, search: search ? '?' + search : '', hash });
+    }, 150);
+    return () => clearTimeout(timer);
+  }, [values, quick, personal, history, location.pathname]);
+  useEffect(() => {
+    if (!saved) return;
+    const frame = requestAnimationFrame(() => {
+      const target = Array.from(document.querySelectorAll<HTMLAnchorElement>('main a[href]')).find(
+        (link) => link.href === saved.href,
+      );
+      window.scrollTo({ top: saved.top, behavior: 'instant' });
+      target?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [saved]);
+  useEffect(() => {
+    const remember = (event: MouseEvent) => {
+      const link = (event.target as Element)?.closest?.<HTMLAnchorElement>('main a[href]');
+      if (!link || event.ctrlKey || event.metaKey || link.pathname === window.location.pathname) return;
+      const entry = key();
+      returns.delete(entry);
+      returns.set(entry, { values, top: window.scrollY, href: link.href });
+      if (returns.size > 30) returns.delete(returns.keys().next().value!);
+    };
+    document.addEventListener('click', remember, true);
+    return () => document.removeEventListener('click', remember, true);
+  }, [values, history, location.pathname]);
+  function update(next: Partial<Options>) {
+    setValues((current) => ({ ...current, limit: page, ...next }));
+    if (next.q !== undefined && (!personal || !next.q)) setTerm(next.q);
+    if (personal && next.q === undefined) setTerm(values.q);
+  }
+  function reset() {
+    update(defaults);
+    requestAnimationFrame(() =>
+      (
+        document.querySelector<HTMLElement>('main .filter input') ??
+        document.querySelector<HTMLElement>('main h1')
+      )?.focus(),
+    );
+  }
+  return {
+    values,
+    term: personal ? term : values.q,
+    quick,
+    setQuick,
+    personal,
+    update,
+    reset,
+    more: () => update({ limit: values.limit + page }),
+  };
+}
+export type ListState = ReturnType<typeof useList>;
+
+export function Filter({
+  state,
+  total,
+  count,
+  always = false,
+}: {
+  state: ListState;
+  total: number;
+  count: number;
+  always?: boolean;
+}) {
+  const ui = useLanguage();
+  if (!always && total <= 6 && !state.values.q && !state.values.category) return null;
+  const label = ui.t('Filter', '篩選', '筛选');
+  return (
+    <div className="filter">
+      <label className="filter-box">
+        <Icon name="search" />
+        <input
+          data-personal-filter={state.personal ? '' : undefined}
+          value={state.values.q}
+          placeholder={label + '…'}
+          aria-label={label}
+          type="search"
+          onChange={(e) => state.update({ q: e.target.value })}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') state.update({ q: '' });
+          }}
+        />
+        {state.values.q && (
+          <button
+            type="button"
+            className="icon-button"
+            aria-label={ui.clear}
+            onClick={() => {
+              state.update({ q: '' });
+              document.querySelector<HTMLInputElement>('main .filter input')?.focus();
+            }}
+          >
+            <Icon name="close" />
+          </button>
+        )}
+      </label>
+      <span className="count" role="status">
+        {count} / {total}
+      </span>
+    </div>
+  );
+}
+
+export function NoMatch({ state }: { state: ListState }) {
+  const ui = useLanguage();
+  return (
+    <Empty icon="search" title={ui.noResults}>
+      <button type="button" className="button" onClick={state.reset}>
+        {ui.reset}
+      </button>
+    </Empty>
+  );
+}

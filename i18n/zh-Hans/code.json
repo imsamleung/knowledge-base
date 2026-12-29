@@ -1,0 +1,32 @@
+{
+  "theme.NavBar.navAriaLabel": {
+    "message": "主菜单"
+  },
+  "theme.common.skipToMainContent": {
+    "message": "跳至主要内容"
+  },
+  "theme.colorToggle.ariaLabel.mode.system": {
+    "message": "跟随系统"
+  },
+  "theme.IconExternalLink.ariaLabel": {
+    "message": "（在新标签页中打开）"
+  },
+  "theme.docs.breadcrumbs.home": {
+    "message": "首页"
+  },
+  "theme.docs.sidebar.navAriaLabel": {
+    "message": "笔记目录"
+  },
+  "theme.navbar.mobileDropdown.collapseButton.collapseAriaLabel": {
+    "message": "收起菜单"
+  },
+  "theme.navbar.mobileDropdown.collapseButton.expandAriaLabel": {
+    "message": "展开菜单"
+  },
+  "theme.contentVisibility.unlistedBanner.message": {
+    "message": "这篇笔记只能通过直接链接打开。"
+  },
+  "theme.NotFound.title": {
+    "message": "找不到页面"
+  }
+}

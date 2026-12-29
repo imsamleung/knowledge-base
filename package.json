@@ -20,7 +20,11 @@
     "check:content": "node scripts/prepare.mjs --check",
     "check:i18n": "node scripts/prepare.mjs --check",
     "i18n:record": "node scripts/note.mjs record",
-    "typecheck": "tsc --noEmit"
+    "start": "npm run prepare:content -- --preview && docusaurus start",
+    "build": "npm run prepare:content && docusaurus build",
+    "serve": "docusaurus serve",
+    "typecheck": "tsc --noEmit",
+    "verify": "npm run check && npm test && npm run build && npm run typecheck"
   },
   "dependencies": {
     "@docusaurus/core": "3.10.2",

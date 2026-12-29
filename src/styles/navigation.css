@@ -1,0 +1,228 @@
+.navbar {
+  border-bottom: 1px solid var(--border-subtle);
+}
+.navbar__inner {
+  max-width: var(--layout-width);
+  margin-inline: auto;
+  flex-wrap: nowrap;
+}
+.navbar__items {
+  min-width: 0;
+}
+.navbar__brand {
+  color: var(--text-primary);
+  gap: 5px;
+  margin-right: 2.1rem;
+  min-width: 0;
+}
+.navbar__title {
+  font-size: 1.14rem;
+  letter-spacing: -0.045em;
+  font-weight: 730;
+}
+.navbar__link,
+.language-switch {
+  font-weight: 520;
+  font-size: 0.9rem;
+}
+.navbar__link {
+  color: var(--text-muted);
+}
+.navbar__link--active,
+.navbar__link:hover,
+.language-switch summary:hover {
+  color: var(--accent);
+}
+.navbar__link--active {
+  text-decoration: underline;
+  text-underline-offset: 0.5rem;
+  text-decoration-thickness: 2px;
+}
+.navbar__items--right {
+  flex: 0 0 auto;
+  gap: 0.6rem;
+}
+.navbar__items--right > div:last-child {
+  display: flex;
+  align-items: center;
+}
+.navbar__items--right > div:has(.nav-search) {
+  position: static;
+  padding: 0;
+}
+.navbar__search {
+  display: flex;
+  align-items: center;
+  position: static;
+}
+.navbar__items--right:has(.nav-search) {
+  position: static;
+}
+.language-switch {
+  position: relative;
+}
+.language-switch summary {
+  min-height: var(--target);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 0.5rem;
+  list-style: none;
+  white-space: nowrap;
+}
+.language-switch svg {
+  height: 20px;
+  width: 20px;
+  margin: 0;
+}
+.language-switch summary::-webkit-details-marker {
+  display: none;
+}
+.language-switch summary::after {
+  content: '';
+  height: 7px;
+  width: 7px;
+  border-bottom: 2px solid;
+  border-right: 2px solid;
+  transform: translateY(-2px) rotate(45deg);
+}
+.language-switch[open] summary::after {
+  transform: translateY(2px) rotate(225deg);
+}
+.language-switch ul {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  padding: 0.4rem;
+  list-style: none;
+  min-width: min(10rem, 74vw);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-raised);
+  border-radius: var(--radius);
+  box-shadow: var(--overlay);
+  z-index: 2;
+}
+.language-switch a.dropdown__link {
+  display: flex;
+  align-items: center;
+  font-size: 0.94rem;
+  min-height: var(--target);
+  padding: 0.5rem 0.8rem;
+}
+.language-switch .dropdown__link--active {
+  background: var(--surface-selected);
+}
+.nav-search {
+  min-height: 2.2rem;
+  padding: 0.3rem 0.6rem;
+  background: var(--surface-sidebar);
+  gap: 0.5rem;
+  color: var(--text-muted);
+  border-color: var(--border-control);
+}
+.nav-search span {
+  margin-right: 1rem;
+}
+.navbar__items--right > div:last-child,
+.navbar__items--right > div:last-child > button,
+.navbar__toggle,
+.navbar-sidebar__close {
+  min-height: var(--target);
+  min-width: var(--target);
+}
+.navbar__toggle,
+.navbar-sidebar__close {
+  justify-content: center;
+  align-items: center;
+}
+.navbar__toggle {
+  margin-left: -0.4rem;
+  margin-right: 0.2rem;
+}
+.nav-search.compact {
+  min-width: var(--target);
+  background: none;
+  border: 0;
+  min-height: var(--target);
+}
+.nav-search.compact :is(span, kbd) {
+  display: none;
+}
+.navbar-sidebar {
+  background: var(--surface-page);
+}
+.menu {
+  font-size: 0.92rem;
+}
+@media (min-width: 997px) {
+  @supports (backdrop-filter: blur(12px)) {
+    .navbar {
+      background: color-mix(in srgb, var(--surface-page) 92%, transparent);
+      backdrop-filter: blur(12px);
+    }
+  }
+}
+@media (max-width: 1080px) {
+  .navbar__brand {
+    margin-right: 0.6rem;
+  }
+  .navbar__link {
+    padding-inline: 0.6rem;
+  }
+}
+@media (max-width: 996px) {
+  .navbar__items--right {
+    gap: 0.25rem;
+  }
+  .nav-search {
+    min-height: var(--target);
+    width: var(--target);
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .nav-search :is(span, kbd) {
+    display: none;
+  }
+  .navbar__brand {
+    margin: 0;
+  }
+  .navbar__logo {
+    height: 31px;
+    flex: none;
+  }
+  .navbar__logo img {
+    display: block;
+  }
+}
+@media (max-width: 560px) {
+  .language-switch summary {
+    justify-content: center;
+    font-size: 0;
+    gap: 0;
+    padding: 0;
+    width: var(--target);
+  }
+  .language-switch summary::after {
+    display: none;
+  }
+  .navbar__items--right {
+    gap: 0;
+  }
+  .navbar__title {
+    font-size: 1rem;
+  }
+  .navbar__brand {
+    gap: 0;
+  }
+}
+@media (max-width: 359px) {
+  .navbar__title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

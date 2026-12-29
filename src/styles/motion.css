@@ -1,0 +1,36 @@
+@media (prefers-reduced-motion: no-preference) {
+  .icon-button,
+  .button,
+  .nav-search,
+  .topic-card,
+  .topic-title,
+  .filters button,
+  .more-link,
+  .results a {
+    transition:
+      color 150ms,
+      background-color 150ms,
+      border-color 150ms;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}
+@media (forced-colors: active) {
+  button[aria-pressed='true'],
+  [aria-selected='true'],
+  .navbar__link--active {
+    outline: 2px solid Highlight;
+  }
+  .icon-button,
+  button,
+  dialog {
+    border: 1px solid ButtonText;
+  }
+}
