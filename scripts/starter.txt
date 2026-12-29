@@ -74,6 +74,7 @@ src/styles/reader.css
 src/styles/search.css
 src/styles/site.css
 src/theme/BackToTopButton/index.tsx
+src/theme/CodeBlock/Buttons/index.tsx
 src/theme/CodeInline/index.tsx
 src/theme/DocItem/Layout/index.tsx
 src/theme/DocSidebarItems/index.tsx

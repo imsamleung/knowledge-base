@@ -89,7 +89,7 @@ main:has(.reading-layout) > .container {
   line-height: 1.65;
 }
 .note-body pre {
-  padding-top: 2.65rem;
+  padding-top: max(2.65rem, var(--target));
   max-width: 100%;
   overflow: auto;
 }
@@ -103,8 +103,30 @@ main:has(.reading-layout) > .container {
   border: 1px solid var(--border-subtle);
   border-radius: var(--panel);
 }
-.note-body .theme-code-block button {
-  opacity: 1;
+.code-tools {
+  display: flex;
+  align-items: center;
+  padding-inline: 1rem 0.25rem;
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--target);
+  color: var(--prism-color);
+}
+.code-tools > span {
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.8rem;
+  font-weight: 650;
+  margin-right: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.code-tools button {
+  color: inherit;
+}
+.code-tools .icon-button:hover {
+  background: var(--surface-selected);
+  color: var(--accent);
 }
 .note-body .table-wrap {
   overflow-x: auto;
@@ -473,7 +495,12 @@ main:has(.reading-layout) > .container {
   width: 94vw;
   max-height: 94dvh;
 }
-.viewer-tools {
+.diagram-view[open] {
+  display: flex;
+  flex-direction: column;
+}
+.viewer-tools,
+.diagram-paths {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -481,7 +508,15 @@ main:has(.reading-layout) > .container {
   gap: 0.3rem;
   flex-wrap: wrap;
 }
+.diagram-paths {
+  padding-top: 0;
+}
+.diagram-paths .button {
+  font-size: 0.85rem;
+  padding-inline: 0.55rem;
+}
 .diagram-stage {
+  min-height: 0;
   width: 100%;
   overflow: auto;
   max-height: calc(94dvh - 5rem);

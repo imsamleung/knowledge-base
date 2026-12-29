@@ -52,9 +52,36 @@ test('copy exact references, open a diagram and return to the heading', async ({
   await expect
     .poll(() => page.evaluate(() => navigator.clipboard.readText()))
     .toMatch(/\/table\/#details$/);
+  await page.locator('.code-details summary').click();
+  await expect(page.locator('.code-tools > span')).toHaveText('bash');
+  await page.locator('.code-tools .copy').click();
+  await expect
+    .poll(() => page.evaluate(async () => (await navigator.clipboard.readText()).trim()))
+    .toBe('printf "fixed"');
   await page.locator('.diagram-open').click();
   const dialog = page.locator('.diagram-view');
   await expect(dialog).toBeVisible();
+  const diagram = dialog.locator('.diagram-stage img');
+  const original = await diagram.getAttribute('src');
+  for (const lane of ['Read', 'Write']) {
+    const button = dialog.getByRole('button', { name: lane, exact: true });
+    await button.click();
+    await expect(button).toHaveAttribute('aria-pressed', 'true');
+    await expect(diagram).toHaveAttribute('src', /^blob:/);
+    const dimmed = await diagram.evaluate(async (img: HTMLImageElement) => {
+      const text = await (await fetch(img.src)).text();
+      const doc = new DOMParser().parseFromString(text, 'image/svg+xml');
+      return [...doc.querySelectorAll<SVGElement>('[data-lane]')]
+        .filter((el) => el.style.opacity)
+        .map((el) => el.dataset.lane);
+    });
+    expect(dimmed).toEqual([lane === 'Read' ? 'write' : 'read']);
+    await expect
+      .poll(() => diagram.evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBeGreaterThan(0);
+  }
+  await dialog.getByRole('button', { name: 'All paths' }).click();
+  await expect(diagram).toHaveAttribute('src', original!);
   await page.keyboard.press('=');
   await expect(dialog).toContainText('125%');
   await page.keyboard.press('0');

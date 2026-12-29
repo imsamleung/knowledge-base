@@ -7,15 +7,16 @@ import { Icon } from '../ui/Icon';
 import { Label } from '../ui/Shared';
 import site from '../../site.json';
 
-export function Copy({ section, text }: { section?: string; text?: string }) {
+export function Copy({ section, text, label }: { section?: string; text?: string; label?: string }) {
   const { notify } = useSession();
   const { t } = useLanguage();
-  const label =
-    text !== undefined
+  const name =
+    label ??
+    (text !== undefined
       ? t('Copy value', '複製內容', '复制内容') + ' · ' + text
       : section
         ? t('Copy section link', '複製章節連結', '复制章节链接')
-        : t('Copy article link', '複製文章連結', '复制文章链接');
+        : t('Copy article link', '複製文章連結', '复制文章链接'));
   async function copy() {
     const link = new URL(window.location.href);
     link.search = '';
@@ -29,7 +30,7 @@ export function Copy({ section, text }: { section?: string; text?: string }) {
     }
   }
   return (
-    <button type="button" className="icon-button copy" onClick={copy} aria-label={label} title={label}>
+    <button type="button" className="icon-button copy" onClick={copy} aria-label={name} title={name}>
       <Icon name={text !== undefined ? 'copy' : 'link'} size={section || text !== undefined ? 16 : 19} />
     </button>
   );

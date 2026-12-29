@@ -88,7 +88,9 @@ Place a copy marker immediately before a two-column Markdown table. Give each co
 
 For an ordinary right-aligned numeric column, use `---:` in the separator row. Wide tables scroll inside a keyboard-focusable region. Place a text explanation next to each diagram and use a meaningful alt label on local SVG images to enable the viewer.
 
-Use short code fences for essential commands. Add `implementation`, `program` or `local` after the language to fold longer supporting examples. In Markdown a shared marker names the next fenced block. For example, the English source can contain this block.
+For an SVG with separate paths, group the shapes using `data-lane="read"` and `data-lane="write"`. Keep the groups separate and leave common labels outside them. When both exist on a local image, the viewer can dim either path. Download always returns the source image.
+
+Use short code fences for essential commands. The toolbar identifies the language and copies the code without its label. Add `implementation`, `program` or `local` after the language to fold longer supporting examples. In Markdown a shared marker names the next fenced block. For example, the English source can contain this block.
 
 ````md
 <!-- shared: help -->

@@ -81,7 +81,7 @@ export function fixture(root, mode) {
   put('docs/fields/values/_category_.json', '{"label":"Values","key":"values","position":1}');
   put(
     'docs/fields/values/trace.svg',
-    '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="320" viewBox="0 0 800 320"><desc>Two test boxes</desc><rect width="800" height="320" fill="#eef2ff"/><path d="M100 160H700" stroke="#4338ca" stroke-width="6"/><circle cx="200" cy="160" r="80" fill="#818cf8"/><circle cx="600" cy="160" r="80" fill="#4338ca"/></svg>',
+    '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="320" viewBox="0 0 800 320"><desc>Two test boxes</desc><rect width="800" height="320" fill="#eef2ff"/><path d="M100 160H700" stroke="#4338ca" stroke-width="6"/><circle data-lane="read" cx="200" cy="160" r="80" fill="#818cf8"/><circle data-lane="write" cx="600" cy="160" r="80" fill="#4338ca"/></svg>',
   );
   for (const [locale, title, section, value, category] of [
     ['en', 'Read a sample value', 'Lookup table', 'Name', 'Values'],
