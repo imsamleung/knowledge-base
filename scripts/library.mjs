@@ -1,0 +1,285 @@
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { join, posix } from 'node:path';
+import { createHash } from 'node:crypto';
+import { load } from 'js-yaml';
+import { unified } from 'unified';
+import parse from 'remark-parse';
+import gfm from 'remark-gfm';
+import { toString } from 'mdast-util-to-string';
+import Slugger from 'github-slugger';
+import site from '../site.json' with { type: 'json' };
+
+export const locales = Object.keys(site.locales);
+export const kinds = ['concept', 'how-to', 'reference', 'tutorial', 'lab'];
+export const read = (path) => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
+export const json = (file) => (existsSync(file) ? JSON.parse(read(file)) : {});
+export const sourceHash = (text) => createHash('sha256').update(text).digest('hex');
+export const docRoot = (locale) =>
+  locale === 'en' ? 'docs' : 'i18n/' + locale + '/docusaurus-plugin-content-docs/current';
+const parser = unified().use(parse).use(gfm);
+const segment = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const titleCase = (id) =>
+  id
+    .split('-')
+    .map((word) => word[0].toUpperCase() + word.slice(1))
+    .join(' ');
+
+export function checkId(id) {
+  const parts = id.split('/');
+  if (
+    parts.length < 2 ||
+    parts.some((p) => !segment.test(p)) ||
+    ['index', 'readme', parts.at(-2)].includes(parts.at(-1)) ||
+    ['tags', 'category', 'constructor', 'prototype'].includes(parts[0])
+  )
+    throw Error('Use a unique lowercase topic/note path without an extension: ' + id);
+}
+
+export function sources(root) {
+  if (!existsSync(root)) return [];
+  const names = [];
+  function visit(dir) {
+    for (const item of readdirSync(join(root, dir), { withFileTypes: true })) {
+      const file = posix.join(dir, item.name);
+      if (item.isSymbolicLink()) throw Error('Content may not be a symbolic link: ' + file);
+      if (item.isDirectory()) visit(file);
+      else if (/\.mdx?$/i.test(file)) names.push(file);
+    }
+  }
+  visit('');
+  return names.sort();
+}
+
+function sections(markdown, file) {
+  const slugger = new Slugger();
+  const chunks = [{ id: '', title: '', body: '' }];
+  let summary = '';
+  for (const block of parser.parse(markdown).children) {
+    if (block.type === 'html' || block.type === 'definition') continue;
+    const plain = toString(block).trim().replace(/\s+/g, ' ');
+    if (block.type === 'heading') {
+      const custom = plain.match(/\s*\{#([^}]+)\}$/);
+      const title = plain.slice(0, custom?.index).trim();
+      const id = custom?.[1] ?? slugger.slug(title);
+      if (!id || chunks.some((s) => s.id === id))
+        throw Error(file + ': missing or duplicate section ' + id);
+      chunks.push({ id, title, body: '' });
+    } else if (plain) {
+      if (!summary && block.type === 'paragraph') summary = plain;
+      chunks.at(-1).body += (chunks.at(-1).body ? ' ' : '') + plain;
+    }
+  }
+  return { chunks, summary: Array.from(summary).slice(0, 160).join('') };
+}
+
+export function article(file) {
+  const text = read(file);
+  const match = /^---\n([\s\S]+?)\n---(?:\n|$)([\s\S]*)$/.exec(text);
+  if (!match) throw Error(file + ': missing YAML front matter');
+  const meta = load(match[1]);
+  const body = match[2].trim();
+  const fail = (part) => {
+    throw Error(file + ': invalid ' + part);
+  };
+  if (!meta || typeof meta.title !== 'string' || !meta.title.trim()) fail('title');
+  if (!kinds.includes(meta.kind)) fail('kind (choose ' + kinds.join(', ') + ')');
+  if (meta.id !== undefined || meta.slug !== undefined)
+    fail('route override, use the file path for the permanent ID');
+  for (const key of ['draft', 'unlisted']) if (key in meta && typeof meta[key] !== 'boolean') fail(key);
+  if (!meta.draft && (!body || body.includes('<!-- draft -->'))) fail('body, finish the draft first');
+  for (const key of ['tags', 'keywords', 'related', 'prerequisites', 'former_ids']) {
+    const list = meta[key] ?? [];
+    if (
+      !Array.isArray(list) ||
+      list.some((value) => typeof value !== 'string' || !value.trim()) ||
+      new Set(list).size !== list.length
+    )
+      fail(key);
+    meta[key] = list;
+  }
+  for (const key of ['description', 'summary', 'difficulty', 'lab'])
+    if (key in meta && typeof meta[key] !== 'string') fail(key);
+  if (meta.tags.some((t) => !segment.test(t))) fail('tags, use stable lowercase slugs');
+  if (meta.sidebar_position !== undefined && !Number.isFinite(meta.sidebar_position))
+    fail('sidebar_position');
+  if (meta.draft && meta.unlisted) fail('visibility');
+  if (meta.last_verified !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(meta.last_verified))
+    fail('last_verified, quote YYYY-MM-DD');
+  return { meta, ...sections(body, file), hash: sourceHash(text) };
+}
+
+function localized(value, locale, fallback) {
+  const label = typeof value === 'string' ? value : (value?.[locale] ?? value?.en ?? fallback);
+  if (typeof label !== 'string') throw Error('Expected a label for ' + locale);
+  return label;
+}
+
+function checkTranslation(file, source, translated) {
+  for (const field of [
+    'kind',
+    'tags',
+    'draft',
+    'unlisted',
+    'related',
+    'prerequisites',
+    'former_ids',
+    'lab',
+    'sidebar_position',
+  ]) {
+    if (JSON.stringify(source.meta[field]) !== JSON.stringify(translated.meta[field]))
+      throw Error(file + ': keep ' + field + ' identical to English');
+  }
+}
+
+export function compile(root = '.', { preview = false } = {}) {
+  const paths = sources(join(root, 'docs'));
+  const originals = new Map();
+  const ids = new Set();
+  const aliases = new Set();
+  for (const path of paths) {
+    const id = path.replace(/\.mdx?$/, '');
+    checkId(id);
+    if (ids.has(id)) throw Error('Two files claim ' + id);
+    ids.add(id);
+    const source = article(join(root, 'docs', path));
+    originals.set(path, { id, source });
+  }
+  const visible = new Set(
+    [...originals.values()]
+      .filter(({ source }) => !source.meta.unlisted && (!source.meta.draft || preview))
+      .map((n) => n.id),
+  );
+  for (const {
+    id,
+    source: { meta },
+  } of originals.values()) {
+    for (const alias of meta.former_ids) {
+      checkId(alias);
+      if (ids.has(alias) || aliases.has(alias)) throw Error(id + ': conflicting former ID ' + alias);
+      aliases.add(alias);
+    }
+    if (!meta.draft)
+      for (const link of [...meta.related, ...meta.prerequisites])
+        if (link === id || !visible.has(link)) throw Error(id + ': invalid related note ' + link);
+  }
+  const libraries = {};
+  const indexes = {};
+  const translations = {};
+  const cache = new Map();
+  const get = (file) => {
+    if (!cache.has(file)) cache.set(file, json(join(root, file)));
+    return cache.get(file);
+  };
+  for (const locale of locales) {
+    const translatedDir = docRoot(locale);
+    const records = get('i18n/' + locale + '/source-hashes.json');
+    const labels = locale === 'en' ? {} : get(translatedDir + '.json');
+    const report = { missing: [], untracked: [], stale: [], obsolete: [] };
+    if (locale !== 'en') {
+      for (const path of sources(join(root, translatedDir)))
+        if (!originals.has(path)) throw Error(locale + ': translation has no source ' + path);
+      for (const path of Object.keys(records))
+        if (!originals.has(path) || !existsSync(join(root, translatedDir, path)))
+          report.obsolete.push(path);
+    }
+    const topics = new Map();
+    const rows = [];
+    const notes = [];
+    const keys = new Map();
+    for (const [path, { id, source }] of originals) {
+      const file = join(root, translatedDir, path);
+      const fallback = locale !== 'en' && !existsSync(file);
+      const current = locale === 'en' || fallback ? source : article(file);
+      if (current !== source) checkTranslation(file, source, current);
+      if (!source.meta.draft && locale !== 'en') {
+        if (fallback) report.missing.push(path);
+        else if (!records[path]) report.untracked.push(path);
+        else if (records[path] !== source.hash) report.stale.push(path);
+      }
+      if (!visible.has(id)) continue;
+      const [topicId, ...parts] = id.split('/');
+      parts.pop();
+      const definition = get('docs/' + topicId + '/_topic.json');
+      if (!topics.has(topicId)) {
+        topics.set(topicId, {
+          id: topicId,
+          title: localized(definition.title, locale, titleCase(topicId)),
+          summary: localized(definition.summary, locale, ''),
+          position: definition.position ?? 100,
+          icon: definition.icon ?? 'book',
+          groups: [],
+        });
+      }
+      const topic = topics.get(topicId);
+      const groupId = parts.join('/');
+      let group = topic.groups.find((g) => g.id === groupId);
+      if (!group) {
+        const segments = parts.map((segment, i) => {
+          const name = parts.slice(0, i + 1).join('/');
+          const settings = get('docs/' + topicId + '/' + name + '/_category_.json');
+          const key = settings.key ?? name.replaceAll('/', '--');
+          const labelKey = 'sidebar.' + topicId + '.category.' + key;
+          if (keys.has(labelKey) && keys.get(labelKey) !== name)
+            throw Error('Duplicate category key ' + key);
+          keys.set(labelKey, name);
+          const title = labels[labelKey]?.message ?? settings.label ?? titleCase(segment);
+          return { id: name, key, title, position: settings.position ?? 100 };
+        });
+        group = {
+          id: groupId,
+          title: segments.map((s) => s.title).join(' / ') || topic.title,
+          segments,
+          ids: [],
+        };
+        topic.groups.push(group);
+      }
+      const { meta, chunks, summary } = current;
+      const words =
+        chunks
+          .map((c) => c.body)
+          .join(' ')
+          .match(/\p{Script=Han}|[\p{L}\d]+/gu)?.length ?? 0;
+      const note = {
+        id,
+        topic: topicId,
+        group: groupId,
+        title: meta.title,
+        kind: meta.kind,
+        href: '/docs/' + id + '/',
+        summary: meta.description || meta.summary || summary,
+        tags: meta.tags,
+        keywords: meta.keywords,
+        related: meta.related,
+        prerequisites: meta.prerequisites,
+        former: meta.former_ids,
+        fallback,
+        position: meta.sidebar_position ?? 100,
+        minutes: Math.max(1, Math.ceil(words / 220)),
+        difficulty: meta.difficulty,
+        verified: meta.last_verified,
+        lab: meta.lab,
+      };
+      notes.push(note);
+      group.ids.push(id);
+      rows.push({ id, sections: chunks });
+    }
+    const order = (a, b) => a.position - b.position || a.id.localeCompare(b.id, 'en');
+    const byId = new Map(notes.map((n) => [n.id, n]));
+    const ordered = [...topics.values()].sort(order);
+    for (const topic of ordered) {
+      topic.groups.sort((a, b) => {
+        for (let i = 0; i < Math.min(a.segments.length, b.segments.length); i++) {
+          const diff = order(a.segments[i], b.segments[i]);
+          if (diff) return diff;
+        }
+        return a.segments.length - b.segments.length;
+      });
+      for (const group of topic.groups) group.ids.sort((a, b) => order(byId.get(a), byId.get(b)));
+    }
+    libraries[locale] = { topics: ordered, notes };
+    indexes[locale] = rows;
+    if (locale !== 'en') translations[locale] = report;
+  }
+  const routes = [...originals.values()].filter((n) => preview || !n.source.meta.draft).map((n) => n.id);
+  return { libraries, indexes, translations, routes };
+}

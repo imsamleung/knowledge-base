@@ -1,0 +1,38 @@
+{
+  "title": "Sam’s Notes",
+  "tagline": "A field guide to software engineering",
+  "repository": "imsamleung/knowledge-base",
+  "storage": "sam-notes",
+  "locales": {
+    "en": {
+      "label": "English",
+      "htmlLang": "en",
+      "heading": [
+        "Engineering ",
+        "notes"
+      ],
+      "description": "Search engineering notes, technical references and working examples.",
+      "placeholder": "Search notes, commands, APIs…"
+    },
+    "zh-Hant": {
+      "label": "繁體中文",
+      "htmlLang": "zh-Hant-HK",
+      "heading": [
+        "軟件工程",
+        "筆記"
+      ],
+      "description": "查閱軟件工程筆記、技術參考和實作例子。",
+      "placeholder": "搜尋筆記、指令、API…"
+    },
+    "zh-Hans": {
+      "label": "简体中文",
+      "htmlLang": "zh-Hans",
+      "heading": [
+        "软件工程",
+        "笔记"
+      ],
+      "description": "查阅软件工程笔记、技术参考和代码示例。",
+      "placeholder": "搜索笔记、命令、API…"
+    }
+  }
+}

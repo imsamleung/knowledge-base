@@ -14,7 +14,12 @@
     "format:check": "prettier --check \"{src,scripts,tests}/**/*.{css,ts,tsx,mjs}\" \"*.ts\" --no-error-on-unmatched-pattern",
     "lint": "oxlint --deny-warnings .",
     "test": "node --test tests/*.test.mjs",
-    "check": "npm run check:git && npm run check:commits && npm run format:check && npm run lint"
+    "check": "npm run check:git && npm run check:commits && npm run format:check && npm run lint && npm run check:content",
+    "note": "node scripts/note.mjs",
+    "prepare:content": "node scripts/prepare.mjs",
+    "check:content": "node scripts/prepare.mjs --check",
+    "check:i18n": "node scripts/prepare.mjs --check",
+    "i18n:record": "node scripts/note.mjs record"
   },
   "dependencies": {
     "@docusaurus/core": "3.10.2",
