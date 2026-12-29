@@ -1,0 +1,159 @@
+import { test, expect } from '@playwright/test';
+import site from '../../site.json';
+import { visit, ready, fits, switchLanguage } from './driver';
+const id = 'fields/values/table';
+const article = 'docs/' + id + '/';
+const key = site.storage + '-v1';
+
+for (const prefix of ['', 'zh-Hant/', 'zh-Hans/']) {
+  test('Search a section and save once · ' + (prefix || 'en'), async ({ page }) => {
+    await visit(page, prefix);
+    await expect(page.locator('.topic-card')).toHaveCount(2);
+    await page.locator('#search').fill('FIX-42');
+    const hit = page.locator('.home-search .result');
+    await expect(hit).toHaveCount(1);
+    await expect(hit).toHaveAttribute('href', /\/fields\/values\/table\/#lookup$/);
+    await page.locator('#search').press('ArrowDown');
+    await page.locator('#search').press('Enter');
+    await expect(page).toHaveURL(/#lookup$/);
+    const bookmark = page.locator('.note-actions .bookmark');
+    await bookmark.click();
+    await expect(bookmark).toHaveAttribute('aria-pressed', 'true');
+    await switchLanguage(page, prefix ? 'en' : 'zh-Hant-HK');
+    await expect(page).toHaveURL(/#lookup$/);
+    await expect(page.locator('.note-actions .bookmark')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.note-body h1')).toBeVisible();
+    await expect(page.locator('.copy-value')).toContainText('FIX-42');
+    await expect(page.locator('.code-details')).toContainText('printf "fixed"');
+    const saved = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!), key);
+    expect(saved.bookmarks).toEqual([id]);
+    expect(saved.history).toEqual([id]);
+    await fits(page);
+  });
+}
+
+test('search retries a truncated index without losing the question', async ({ page }) => {
+  await page.route('**/search/en.json', (route) => route.fulfill({ json: [] }), { times: 1 });
+  await visit(page);
+  await page.locator('#search').fill('test-token');
+  await page.getByRole('button', { name: 'Retry' }).click();
+  await expect(page.locator('#search')).toHaveValue('test-token');
+  await expect(page.locator('.result')).toHaveCount(1);
+});
+
+test('copy exact references, open a diagram and return to the heading', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await visit(page, article + '?via=test#lookup');
+  await page.locator('.copy-value button').click();
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('FIX-42');
+  await page.locator('.note-actions .copy').click();
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/table\/$/);
+  await page.locator('#details .copy').focus();
+  await page.locator('#details .copy').press('Enter');
+  await expect
+    .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+    .toMatch(/\/table\/#details$/);
+  await page.locator('.diagram-open').click();
+  const dialog = page.locator('.diagram-view');
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('=');
+  await expect(dialog).toContainText('125%');
+  await page.keyboard.press('0');
+  await expect(dialog).toContainText('100%');
+  await page.keyboard.press('Escape');
+  await expect(dialog).not.toBeVisible();
+  await expect(page.locator('.diagram-open')).toBeFocused();
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await page.locator('.to-top').click();
+  await expect(page.locator('.note-body h1')).toBeFocused();
+  await expect(page).toHaveURL(/#lookup$/);
+});
+
+test('unlisted and draft content stay out of public navigation', async ({ page }) => {
+  await visit(page, 'zh-Hant/topics/fields/');
+  await expect(page.locator('.note-group li')).toHaveCount(2);
+  await expect(page.locator('.note-group .english')).toHaveCount(1);
+  await page.locator('.note-group a[href*="/other/"]').click();
+  await expect(page.locator('.fallback')).toBeVisible();
+  await expect(page.locator('.note-body [lang="en"]')).toBeVisible();
+  await page.locator('.connections a').first().click();
+  await expect(page).toHaveURL(/\/zh-Hant\/docs\/fields\/values\/table\/$/);
+  await page.locator('.note-body a[href*="/tags/inspect/"]').click();
+  await expect(page.locator('.tag-entries li')).toHaveCount(2);
+  await visit(page, 'docs/fields/secret/');
+  await expect(page.locator('.note-actions .bookmark')).toHaveCount(0);
+  const missing = await page.request.get('./docs/fields/unpublished/');
+  expect(missing.status()).toBe(404);
+});
+
+test('removal, undo and a second import never duplicate bookmarks', async ({ page }) => {
+  await visit(page, article);
+  await page.locator('.bookmark').click();
+  await visit(page, 'bookmarks/');
+  await expect(page.locator('.saved-card')).toHaveCount(1);
+  await page.locator('.remove').click();
+  await page.keyboard.press('Control+z');
+  await expect(page.locator('.saved-card')).toHaveCount(1);
+  const backup = { version: 2, bookmarks: [id, 'fields/other'], history: ['fields/other'] };
+  const file = {
+    name: 'test.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(backup)),
+  };
+  const input = page.locator('input[type=file]');
+  await input.setInputFiles(file);
+  await expect(page.locator('.saved-card')).toHaveCount(2);
+  await input.setInputFiles(file);
+  await expect(page.locator('.saved-card')).toHaveCount(2);
+  await visit(page, 'history/');
+  await expect(page.locator('[data-entry]')).toHaveCount(2);
+  await page.getByRole('button', { name: 'Clear history' }).click();
+  await expect(page.locator('[data-entry]')).toHaveCount(0);
+  await page.locator('.undo button').click();
+  await expect(page.locator('[data-entry]')).toHaveCount(2);
+});
+
+test('walkthrough changes scenarios and its first result survives without JavaScript', async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  await visit(page, 'docs/examples/run/');
+  await expect(page.locator('.walkthrough')).toContainText('first result');
+  await page.locator('.walkthrough select').selectOption('1');
+  await expect(page.locator('.walkthrough')).toContainText('second result');
+  await page.locator('.note-actions a').click();
+  await expect(page).toHaveURL(/#experiment$/);
+  const staticPage = await browser.newPage({ baseURL, javaScriptEnabled: false });
+  try {
+    await staticPage.goto('./docs/examples/run/');
+    await expect(staticPage.locator('.walkthrough')).toContainText('first result');
+    await staticPage.goto('./topics/fields/');
+    await staticPage.locator('.note-group a[href*="/table/"]').click();
+    await expect(staticPage.locator('#lookup')).toBeVisible();
+  } finally {
+    await staticPage.close();
+  }
+});
+
+test('phone-sized reader preserves its measure with enlarged text', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 650 });
+  await visit(page, 'zh-Hant/' + article);
+  await expect(page.locator('.inline-outline')).toBeVisible();
+  await expect(page.locator('.article-outline')).not.toBeVisible();
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = '150%';
+  });
+  await fits(page);
+  await page.locator('.inline-outline summary').click();
+  await page.locator('.inline-outline a[href="#details"]').click();
+  await expect(page).toHaveURL(/#details$/);
+  await expect(page.locator('.inline-outline')).not.toHaveAttribute('open', '');
+  await page.reload();
+  await ready(page);
+  await expect
+    .poll(async () =>
+      page.locator('#details').evaluate((e) => Math.round(e.getBoundingClientRect().top)),
+    )
+    .toBeGreaterThan(61);
+});

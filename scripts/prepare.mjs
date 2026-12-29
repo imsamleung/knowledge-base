@@ -9,7 +9,7 @@ for (const locale of locales) {
   if (locale === 'en') continue;
   for (const [type, names] of Object.entries(translations[locale]))
     if (names.length) {
-      console.log(locale, type, names.join(', '));
+      console.log(locale, type, names.length, names.slice(0, 6).join(', '), names.length > 6 ? '…' : '');
       if (args.has('--strict')) process.exitCode = 1;
     }
 }

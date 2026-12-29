@@ -1,0 +1,127 @@
+import { test, expect } from '@playwright/test';
+import { fits, visit } from './driver';
+import site from '../../site.json';
+const ids = Array.from(
+  { length: 60 },
+  (_, i) => 'service-01/calls/item-' + String(i + 1).padStart(2, '0'),
+).map((id, i) => (i < 48 ? id : id.replace('/calls/', '/route-' + (i - 47) + '/')));
+const key = site.storage + '-v1';
+const other = 'service-02/calls/item-01';
+
+test('home remains short and every topic is reachable from the directory', async ({
+  page,
+  isMobile,
+}) => {
+  await visit(page);
+  await expect(page.locator('.topic-card:visible')).toHaveCount(isMobile ? 4 : 6);
+  await page.locator('.browse-heading a').click();
+  await expect(page.locator('.topic-card')).toHaveCount(20);
+  await page.locator('.filter input').fill('Service 19');
+  await expect(page.locator('.topic-card')).toHaveCount(1);
+  await expect(page).toHaveURL(/q=Service\+19/);
+  await page.locator('.topic-title').click();
+  await expect(page.locator('.note-group li')).toHaveCount(16);
+  await page.goBack();
+  await expect(page.locator('.filter input')).toHaveValue('Service 19');
+  await expect(page.locator('.topic-title')).toBeFocused();
+  await fits(page);
+});
+
+test('long sidebars reveal the current entry and expand without losing siblings', async ({
+  page,
+  isMobile,
+}) => {
+  await visit(page, 'docs/' + ids[35] + '/#status');
+  if (isMobile) await page.locator('.navbar__toggle').click();
+  const scope = page.locator(isMobile ? '.navbar-sidebar' : '.theme-doc-sidebar-container');
+  await expect(scope.locator('.theme-doc-sidebar-menu a[aria-current=page]')).toContainText('Entry 36');
+  const filter = scope.locator('.filter-branch input').first();
+  await expect(filter).toBeVisible();
+  await filter.fill('Entry 42');
+  await expect(scope.getByRole('link', { name: /Entry 42 / })).toBeVisible();
+  await filter.fill('');
+  await scope.locator('.filter-branch button').first().click();
+  await expect(scope.getByRole('link', { name: /Entry 48 / })).toBeVisible();
+  await fits(page);
+});
+
+test('a directory jump keeps the list, filtering narrows it and reset restores all', async ({
+  page,
+}) => {
+  await visit(page, 'topics/service-01/');
+  await expect(page.locator('.note-group li')).toHaveCount(60);
+  await page.locator('.jump-menu summary').click();
+  await page.locator('.jump-menu nav a').last().click();
+  await expect(page).toHaveURL(/#topic-service-01\/route-\d+$/);
+  await expect(page.locator('.note-group li')).toHaveCount(60);
+  await page.locator('.filter input').fill('alias-1-52');
+  await expect(page.locator('.note-group li')).toHaveCount(1);
+  await expect(page.locator('.note-group p')).toContainText('alias-1-52');
+  await page.locator('.filter input').fill('absent-term');
+  await page.locator('.empty-state button').click();
+  await expect(page.locator('.note-group li')).toHaveCount(60);
+  await fits(page);
+});
+
+test('bookmark batches, sort, long-tail tags and query remain private', async ({ page }) => {
+  await page.addInitScript(
+    ({ key, ids, other }) =>
+      localStorage.setItem(key, JSON.stringify({ version: 2, bookmarks: [...ids, other], history: [] })),
+    { key, ids, other },
+  );
+  await visit(page, 'bookmarks/');
+  await expect(page.locator('.saved-card')).toHaveCount(24);
+  await page.locator('.load-more').click();
+  await expect(page.locator('.saved-card')).toHaveCount(48);
+  await page.locator('.saved-card h2 a').nth(29).click();
+  await expect(page.locator('main h1')).toContainText('Entry 30');
+  await page.goBack();
+  await expect(page.locator('.saved-card')).toHaveCount(48);
+  await expect(page.locator('.saved-card h2 a').nth(29)).toBeFocused();
+  await page.locator('select[aria-label="Topics"]').selectOption('service-01');
+  await page.getByRole('button', { name: 'All tags' }).click();
+  await page.locator('main > .filters.tags button').filter({ hasText: 'group-10 ' }).first().click();
+  await page.locator('.filter input').fill('alias-1-34');
+  await expect(page.locator('.saved-card')).toHaveCount(1);
+  await expect(page.locator('.saved-card')).toContainText('Entry 34');
+  expect(new URL(page.url()).search).toBe('');
+  await page.locator('select[aria-label="Sort"]').selectOption('title');
+  await page.locator('select[aria-label="Topics"]').selectOption('service-02');
+  await expect(page.locator('main > .filters.tags [aria-pressed=true]')).toHaveCount(0);
+  await expect(page.locator('.filter input')).toHaveValue('alias-1-34');
+  await fits(page);
+});
+
+test('history limits the saved IDs and restores a cleared list', async ({ page }) => {
+  await page.addInitScript(
+    ({ key, ids }) =>
+      localStorage.setItem(key, JSON.stringify({ version: 2, bookmarks: [], history: ids })),
+    { key, ids },
+  );
+  await visit(page, 'history/');
+  await expect(page.locator('[data-entry]')).toHaveCount(50);
+  const field = page.locator('.filter input');
+  await field.fill('alias-1-46');
+  await expect(page.locator('[data-entry]')).toHaveCount(1);
+  await expect(page.getByRole('button', { name: 'Clear history' })).toHaveCount(0);
+  expect(new URL(page.url()).search).toBe('');
+  await field.fill('');
+  await page.getByRole('button', { name: 'Clear history' }).click();
+  await expect(page.locator('[data-entry]')).toHaveCount(0);
+  await page.locator('.undo button').click();
+  await expect(page.locator('[data-entry]')).toHaveCount(50);
+  await fits(page);
+});
+
+test('all source rows remain reachable through topic scope and section search', async ({ page }) => {
+  await visit(page);
+  await page.locator('#search').fill('TEST-17-8');
+  await page.locator('.suggestions select').selectOption('service-17');
+  const hit = page.locator('.result');
+  await expect(hit).toHaveCount(1);
+  await expect(hit).toHaveAttribute('href', /service-17\/calls\/item-08\/#status$/);
+  await hit.click();
+  await expect(page.locator('main h1')).toContainText('Entry 8');
+  await expect(page).toHaveURL(/#status$/);
+  await fits(page);
+});

@@ -21,10 +21,16 @@
     "check:i18n": "node scripts/prepare.mjs --check",
     "i18n:record": "node scripts/note.mjs record",
     "start": "npm run prepare:content -- --preview && docusaurus start",
-    "build": "npm run prepare:content && docusaurus build",
+    "build": "npm run prepare:content && docusaurus build && npm run check:build",
     "serve": "docusaurus serve",
     "typecheck": "tsc --noEmit",
-    "verify": "npm run check && npm test && npm run build && npm run typecheck"
+    "verify": "npm run check && npm test && npm run build && npm run typecheck",
+    "check:build": "node scripts/check-build.mjs",
+    "test:e2e": "playwright test",
+    "test:empty": "node tests/isolated.mjs empty",
+    "test:first": "node tests/isolated.mjs first",
+    "test:reader": "node tests/isolated.mjs reader",
+    "test:scale": "node tests/isolated.mjs scale"
   },
   "dependencies": {
     "@docusaurus/core": "3.10.2",

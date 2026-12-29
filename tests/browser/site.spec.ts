@@ -1,0 +1,103 @@
+import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import site from '../../site.json';
+import { fits, ready, visit, switchLanguage } from './driver';
+const { libraries, routes } = JSON.parse(
+  readFileSync((process.env.NOTES_TEST_ROOT || '.') + '/.generated/library.json', 'utf8'),
+);
+
+for (const [locale, copy] of Object.entries(site.locales)) {
+  const prefix = locale === 'en' ? '' : locale + '/';
+  test(locale + ' · home, navigation and both palettes', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await visit(page, prefix);
+    await expect(page.locator('main h1')).toHaveText(copy.heading.join(''));
+    await expect(page.locator('html')).toHaveAttribute('lang', copy.htmlLang);
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(page.locator('#search')).toHaveAttribute('placeholder', copy.placeholder);
+    const palettes = page.locator('.navbar__items--right > div:last-child button');
+    await palettes.click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await page.locator('.browse-heading a').click();
+    await expect(page).toHaveURL(/\/topics\/$/);
+    await expect(page.locator('.topic-card')).toHaveCount(libraries[locale].topics.length);
+    await fits(page);
+    for (const path of ['bookmarks/', 'history/', '404/']) {
+      await visit(page, prefix + path);
+      await expect(page.locator('html')).toHaveAttribute('lang', copy.htmlLang);
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    }
+    const missing = await page.goto('./' + prefix + 'not-a-real-route/');
+    expect(missing?.status()).toBe(404);
+    await ready(page);
+    await expect(page.locator('main.missing')).toHaveAttribute('lang', copy.htmlLang);
+    await expect(page.locator('.missing .primary')).toHaveAttribute(
+      'href',
+      new RegExp('/' + prefix + '#search$'),
+    );
+    await page.locator('.missing .primary').click();
+    await expect(page.locator('#search')).toBeFocused();
+    expect(errors).toEqual([]);
+  });
+  test(locale + ' · keyboard search, dismissal and recovery', async ({ page }) => {
+    await visit(page, prefix);
+    await page.keyboard.press('/');
+    await expect(page.locator('#search')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Control+k');
+    const input = page.locator('#global-search');
+    await expect(input).toBeFocused();
+    await expect(page.locator('dialog .results a')).toHaveCount(3);
+    await input.press('ArrowDown');
+    await expect(page.locator('dialog [aria-selected=true]')).toHaveCount(1);
+    if (!routes.length) {
+      await input.fill('no-data');
+      await expect(page.locator('dialog [role=status]')).toBeVisible();
+      await expect(page.locator('dialog .result')).toHaveCount(0);
+    }
+    await page.keyboard.press('Escape');
+    await expect(page.locator('dialog')).not.toBeVisible();
+    await page.locator('.nav-search').click();
+    await page.locator('dialog .results a').last().click();
+    await expect(page).toHaveURL(/\/history\/$/);
+  });
+}
+
+test('320px · all language controls remain usable and return to the same page', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 690 });
+  await visit(page, 'bookmarks/');
+  await switchLanguage(page, 'zh-Hant-HK');
+  await switchLanguage(page, 'zh-Hans');
+  await switchLanguage(page, 'en');
+  await expect(page).toHaveURL(/\/bookmarks\/$/);
+  await page.locator('.navbar__toggle').click();
+  await expect(page.locator('.navbar-sidebar')).toBeInViewport();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.navbar-sidebar')).not.toBeInViewport();
+});
+
+test('static routes are readable without JavaScript', async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ baseURL, javaScriptEnabled: false });
+  try {
+    for (const path of ['', 'zh-Hant/', 'zh-Hans/']) {
+      await page.goto('./' + path);
+      await expect(page.locator('main h1')).toBeVisible();
+      await page.locator('.browse-heading a').click();
+      await expect(page.locator('main h1')).toBeVisible();
+      await fits(page);
+    }
+  } finally {
+    await page.close();
+  }
+});
+
+test('an unreadable stored value remains intact', async ({ page }) => {
+  const key = site.storage + '-v1';
+  await page.addInitScript((key) => localStorage.setItem(key, '{bad'), key);
+  await visit(page, 'bookmarks/');
+  await expect(page.locator('[role=alert].warning')).toBeVisible();
+  await page.reload();
+  await ready(page);
+  expect(await page.evaluate((key) => localStorage.getItem(key), key)).toBe('{bad');
+});
