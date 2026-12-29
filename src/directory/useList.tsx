@@ -25,19 +25,39 @@ export function useList(personal = false) {
   };
   const [values, setValues] = useState<Options>(saved?.values ?? initial);
   const [term, setTerm] = useState(values.q);
+  const [pressing, setPressing] = useState(false);
   const [quick, setQuick] = useState(location.hash === '#references');
   const previous = useRef(values);
   useEffect(() => {
     setQuick(location.hash === '#references');
   }, [location.hash]);
   useEffect(() => {
+    if (!personal) return;
+    const hold = (event: PointerEvent) => {
+      if ((event.target as Element)?.closest?.('main [data-entry]')) setPressing(true);
+    };
+    const release = () => setPressing(false);
+    window.addEventListener('pointerdown', hold, true);
+    window.addEventListener('pointerup', release, true);
+    window.addEventListener('pointercancel', release, true);
+    window.addEventListener('blur', release);
+    return () => {
+      window.removeEventListener('pointerdown', hold, true);
+      window.removeEventListener('pointerup', release, true);
+      window.removeEventListener('pointercancel', release, true);
+      window.removeEventListener('blur', release);
+    };
+  }, [personal]);
+  useEffect(() => {
     if (!personal || values.q === term) {
       setTerm(values.q);
       return;
     }
+    // Keep the card under the pointer until the reader finishes the gesture.
+    if (pressing) return;
     const id = window.setTimeout(() => setTerm(values.q), 150);
     return () => window.clearTimeout(id);
-  }, [values.q, personal, term]);
+  }, [values.q, personal, term, pressing]);
   useEffect(() => {
     if (personal || previous.current === values) return;
     const timer = window.setTimeout(() => {

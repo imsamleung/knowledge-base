@@ -124,3 +124,25 @@ test('all source rows remain reachable through topic scope and section search', 
   await expect(page).toHaveURL(/#status$/);
   await fits(page);
 });
+
+test('a pending filter keeps the pressed bookmark in place until release', async ({ page }) => {
+  await page.addInitScript(
+    ({ key, ids }) =>
+      localStorage.setItem(key, JSON.stringify({ version: 2, bookmarks: ids.slice(0, 5), history: [] })),
+    { key, ids },
+  );
+  await page.clock.install({ time: new Date('2026-03-12T10:00:00Z') });
+  await visit(page, 'bookmarks/');
+  const cards = page.locator('.saved-card');
+  await expect(cards).toHaveCount(5);
+  await page.clock.pauseAt(new Date('2026-03-12T10:01:00Z'));
+  await page.locator('.filter input').fill('alias-1-4');
+  await cards.first().dispatchEvent('pointerdown');
+  await page.clock.fastForward(250);
+  await expect(cards).toHaveCount(5);
+  await cards.first().dispatchEvent('pointerup');
+  await page.clock.fastForward(250);
+  await expect(cards).toHaveCount(1);
+  await expect(cards).toContainText('Entry 4');
+  await page.clock.resume();
+});
