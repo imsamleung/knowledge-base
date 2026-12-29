@@ -14,7 +14,7 @@
     "format:check": "prettier --check \"{src,scripts,tests}/**/*.{css,ts,tsx,mjs}\" \"*.ts\" --no-error-on-unmatched-pattern",
     "lint": "oxlint --deny-warnings .",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
-    "check": "npm run check:git && npm run check:commits && npm run format:check && npm run lint && npm run check:content",
+    "check": "npm run check:git && npm run check:commits && npm run format:check && npm run lint && npm run check:docs && npm run check:content",
     "note": "node scripts/note.mjs",
     "prepare:content": "node scripts/prepare.mjs",
     "check:content": "node scripts/prepare.mjs --check",
@@ -31,7 +31,9 @@
     "test:first": "node tests/isolated.mjs first",
     "test:reader": "node tests/isolated.mjs reader",
     "test:scale": "node tests/isolated.mjs scale",
-    "new:site": "node scripts/new-site.mjs"
+    "new:site": "node scripts/new-site.mjs",
+    "check:docs": "node scripts/check-guides.mjs",
+    "clean": "node scripts/clean.mjs"
   },
   "dependencies": {
     "@docusaurus/core": "3.10.2",

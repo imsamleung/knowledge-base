@@ -20,6 +20,8 @@ package-lock.json
 package.json
 playwright.config.ts
 scripts/check-build.mjs
+scripts/check-guides.mjs
+scripts/clean.mjs
 scripts/commits.mjs
 scripts/index-check.mjs
 scripts/library.mjs
@@ -88,6 +90,7 @@ tests/fixture.mjs
 tests/isolated.mjs
 tests/library.test.mjs
 tests/location.test.mjs
+tests/maintenance.test.mjs
 tests/markdown.test.mjs
 tests/new-site.test.mjs
 tests/personal.test.mjs
