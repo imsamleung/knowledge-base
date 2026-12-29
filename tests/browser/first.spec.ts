@@ -1,5 +1,4 @@
-import { test, expect } from '@playwright/test';
-import { visit } from './driver';
+import { visit, test, expect } from './driver';
 
 test('the first note unlocks a single topic and stays readable in each edition', async ({ page }) => {
   for (const prefix of ['', 'zh-Hant/', 'zh-Hans/']) {

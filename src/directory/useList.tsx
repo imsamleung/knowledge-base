@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import useIsBrowser from '@docusaurus/useIsBrowser';
 import { useHistory, useLocation } from '@docusaurus/router';
 import { useLanguage } from '../useLibrary';
 import { Icon } from '../ui/Icon';
@@ -11,6 +12,7 @@ const page = 24;
 const defaults: Options = { q: '', category: '', tags: [], order: 'recent', limit: page };
 
 export function useList(personal = false) {
+  const hydrated = useIsBrowser();
   const history = useHistory();
   const location = useLocation();
   const key = () => location.pathname + '@' + (history.location.key || 'initial');
@@ -88,10 +90,12 @@ export function useList(personal = false) {
       )?.focus(),
     );
   }
+  // Static HTML has no query string or fragment. Apply the URL only after
+  // React has attached to the same list that the server rendered.
   return {
-    values,
-    term: personal ? term : values.q,
-    quick,
+    values: hydrated ? values : defaults,
+    term: !hydrated ? '' : personal ? term : values.q,
+    quick: hydrated && quick,
     setQuick,
     personal,
     update,

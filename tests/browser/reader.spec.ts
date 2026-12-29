@@ -1,6 +1,5 @@
-import { test, expect } from '@playwright/test';
 import site from '../../site.json';
-import { visit, ready, fits, switchLanguage } from './driver';
+import { visit, ready, fits, switchLanguage, test, expect } from './driver';
 const id = 'fields/values/table';
 const article = 'docs/' + id + '/';
 const key = site.storage + '-v1';
@@ -156,4 +155,23 @@ test('phone-sized reader preserves its measure with enlarged text', async ({ pag
       page.locator('#details').evaluate((e) => Math.round(e.getBoundingClientRect().top)),
     )
     .toBeGreaterThan(61);
+});
+
+test('shared filters survive reload without a hydration error', async ({ page }) => {
+  await visit(page, 'topics/fields/?q=missing&category=values#references');
+  await expect(page.locator('.filter input')).toHaveValue('missing');
+  await expect(page.locator('.note-group li')).toHaveCount(0);
+  await page.locator('.empty-state button').click();
+  await expect(page.locator('.note-group li')).toHaveCount(2);
+  await expect(page).toHaveURL(/\/topics\/fields\/#references$/);
+  await expect(page.locator('.filters button[aria-pressed]')).toHaveAttribute('aria-pressed', 'true');
+  await visit(page, 'zh-Hant/topics/?q=欄位#references');
+  await expect(page.locator('.topic-card')).toHaveCount(1);
+  await expect(page.locator('.filter input')).toHaveValue('欄位');
+  await page.locator('.topic-sections a').click();
+  await expect(page).toHaveURL(/\?category=values#references$/);
+  await expect(page.locator('.note-group li')).toHaveCount(1);
+  await page.reload();
+  await ready(page);
+  await expect(page.locator('.note-group li')).toHaveCount(1);
 });

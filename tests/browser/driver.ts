@@ -1,4 +1,19 @@
-import { expect, type Page } from '@playwright/test';
+import { test as base, expect, type Page } from '@playwright/test';
+
+export const test = base.extend({
+  page: async ({ page }, use) => {
+    const errors: string[] = [];
+    page.on('pageerror', (err) => errors.push(err.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error' && /onRecoverableError|hydrat/i.test(message.text()))
+        errors.push(message.text());
+    });
+    await use(page);
+    expect(errors, 'Uncaught exceptions and React hydration errors').toEqual([]);
+  },
+});
+export { expect };
+
 export async function visit(page: Page, route = '') {
   const response = await page.goto('./' + route);
   expect(response?.ok(), route).toBe(true);

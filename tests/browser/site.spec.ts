@@ -1,7 +1,6 @@
-import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import site from '../../site.json';
-import { fits, ready, visit, switchLanguage } from './driver';
+import { fits, ready, visit, switchLanguage, test, expect } from './driver';
 const { libraries, routes } = JSON.parse(
   readFileSync((process.env.NOTES_TEST_ROOT || '.') + '/.generated/library.json', 'utf8'),
 );
@@ -9,8 +8,6 @@ const { libraries, routes } = JSON.parse(
 for (const [locale, copy] of Object.entries(site.locales)) {
   const prefix = locale === 'en' ? '' : locale + '/';
   test(locale + ' · home, navigation and both palettes', async ({ page }) => {
-    const errors: string[] = [];
-    page.on('pageerror', (e) => errors.push(e.message));
     await visit(page, prefix);
     await expect(page.locator('main h1')).toHaveText(copy.heading.join(''));
     await expect(page.locator('html')).toHaveAttribute('lang', copy.htmlLang);
@@ -38,7 +35,6 @@ for (const [locale, copy] of Object.entries(site.locales)) {
     );
     await page.locator('.missing .primary').click();
     await expect(page.locator('#search')).toBeFocused();
-    expect(errors).toEqual([]);
   });
   test(locale + ' · keyboard search, dismissal and recovery', async ({ page }) => {
     await visit(page, prefix);

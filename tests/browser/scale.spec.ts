@@ -1,5 +1,4 @@
-import { test, expect } from '@playwright/test';
-import { fits, visit } from './driver';
+import { fits, visit, test, expect } from './driver';
 import site from '../../site.json';
 const ids = Array.from(
   { length: 60 },
