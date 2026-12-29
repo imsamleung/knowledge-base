@@ -1,12 +1,11 @@
+import { siteLocation } from './location.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, lstatSync } from 'node:fs';
 import { load } from 'cheerio';
 import site from '../site.json' with { type: 'json' };
 
 const { libraries, routes } = JSON.parse(readFileSync('.generated/library.json', 'utf8'));
-const [owner, repo] = (process.env.GITHUB_REPOSITORY || site.repository).split('/');
-const base = process.env.SITE_BASE_URL || (repo === owner + '.github.io' ? '/' : '/' + repo + '/');
-const origin = process.env.SITE_URL || 'https://' + owner + '.github.io';
+const { baseUrl: base, url: origin } = siteLocation(site.repository);
 const files = new Set();
 for (const raw of readdirSync('build', { recursive: true })) {
   const path = raw.replaceAll('\\', '/');

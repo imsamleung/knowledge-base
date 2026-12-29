@@ -30,7 +30,8 @@
     "test:empty": "node tests/isolated.mjs empty",
     "test:first": "node tests/isolated.mjs first",
     "test:reader": "node tests/isolated.mjs reader",
-    "test:scale": "node tests/isolated.mjs scale"
+    "test:scale": "node tests/isolated.mjs scale",
+    "new:site": "node scripts/new-site.mjs"
   },
   "dependencies": {
     "@docusaurus/core": "3.10.2",

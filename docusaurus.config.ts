@@ -1,3 +1,4 @@
+import { siteLocation } from './scripts/location.mjs';
 import type { Config, LoadContext, Plugin } from '@docusaurus/types';
 import type { UserThemeConfig } from '@docusaurus/theme-common';
 import { themes } from 'prism-react-renderer';
@@ -6,17 +7,7 @@ import site from './site.json';
 import annotations from './scripts/markdown.mjs';
 import type { Catalog } from './src/core/model';
 
-const [owner, project] = (process.env.GITHUB_REPOSITORY || site.repository).split('/');
-const baseUrl =
-  process.env.SITE_BASE_URL || (project === owner + '.github.io' ? '/' : '/' + project + '/');
-const url = process.env.SITE_URL || 'https://' + owner + '.github.io';
-if (
-  !/^\/(?:[a-zA-Z0-9_.~-]+\/)*$/.test(baseUrl) ||
-  baseUrl.split('/').some((part) => part === '.' || part === '..')
-)
-  throw Error('SITE_BASE_URL must be a path with leading and trailing slashes');
-if (new URL(url).origin !== url || !/^https?:\/\//.test(url))
-  throw Error('SITE_URL must be an HTTP(S) origin without a trailing slash');
+const { owner, project, baseUrl, url } = siteLocation(site.repository);
 const locales = Object.keys(site.locales);
 const scope = baseUrl.replaceAll('.', '\\.');
 const includeDocs = data.routes.length > 0;

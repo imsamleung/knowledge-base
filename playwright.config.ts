@@ -1,7 +1,7 @@
+import { siteLocation } from './scripts/location.mjs';
 import { defineConfig } from '@playwright/test';
 import site from './site.json';
-const [owner, name] = (process.env.GITHUB_REPOSITORY || site.repository).split('/');
-const base = process.env.SITE_BASE_URL || (name === owner + '.github.io' ? '/' : '/' + name + '/');
+const { baseUrl: base } = siteLocation(site.repository);
 const scenario = process.env.NOTES_SCENARIO || 'site';
 const port = Number(process.env.NOTES_TEST_PORT || 4371);
 if (!Number.isInteger(port) || port < 1024 || port > 65535) throw Error('Invalid NOTES_TEST_PORT');
