@@ -3,6 +3,7 @@ import type { UserThemeConfig } from '@docusaurus/theme-common';
 import { themes } from 'prism-react-renderer';
 import data from './.generated/library.json';
 import site from './site.json';
+import annotations from './scripts/markdown.mjs';
 import type { Catalog } from './src/core/model';
 
 const [owner, project] = (process.env.GITHUB_REPOSITORY || site.repository).split('/');
@@ -24,6 +25,18 @@ function notesIndex({ i18n, baseUrl: localizedBase }: LoadContext): Plugin {
   const catalog = (data.libraries as Record<string, Catalog>)[i18n.currentLocale];
   return {
     name: 'notes-index',
+    configureWebpack: () => ({
+      module: {
+        rules: [
+          {
+            test: /\.mdx?$/,
+            include: /[\\/](docs|i18n)[\\/]/,
+            enforce: 'pre',
+            loader: require.resolve('./scripts/snippets.mjs'),
+          },
+        ],
+      },
+    }),
     contentLoaded({ actions }) {
       actions.setGlobalData(catalog);
       for (const topic of catalog.topics)
@@ -94,6 +107,7 @@ if (includeDocs)
     {
       sidebarPath: './sidebars.ts',
       numberPrefixParser: false,
+      beforeDefaultRemarkPlugins: [annotations],
       showLastUpdateTime: false,
       showLastUpdateAuthor: false,
     },

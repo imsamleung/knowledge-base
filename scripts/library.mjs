@@ -3,6 +3,8 @@ import { join, posix } from 'node:path';
 import { createHash } from 'node:crypto';
 import { load } from 'js-yaml';
 import { unified } from 'unified';
+import { visit } from 'unist-util-visit';
+import { expand, annotateTables } from './markdown.mjs';
 import parse from 'remark-parse';
 import gfm from 'remark-gfm';
 import { toString } from 'mdast-util-to-string';
@@ -54,7 +56,23 @@ function sections(markdown, file) {
   const slugger = new Slugger();
   const chunks = [{ id: '', title: '', body: '' }];
   let summary = '';
-  for (const block of parser.parse(markdown).children) {
+  let expanded = markdown;
+  const translated = file
+    .replaceAll('\\', '/')
+    .match(/^(.*?)(?:i18n\/[^/]+\/docusaurus-plugin-content-docs\/current\/)(.+)$/);
+  if (markdown.includes('<!--'))
+    expanded = expand(
+      markdown,
+      translated ? read(join(translated[1], 'docs', translated[2])) : undefined,
+    );
+  const tree = parser.parse(expanded);
+  annotateTables(tree, expanded);
+  const links = [];
+  visit(tree, 'link', (node) => {
+    const dest = node.url.split(/[?#]/)[0];
+    if (/\.mdx?$/.test(dest) && !dest.includes(':')) links.push(dest);
+  });
+  for (const block of tree.children) {
     if (block.type === 'html' || block.type === 'definition') continue;
     const plain = toString(block).trim().replace(/\s+/g, ' ');
     if (block.type === 'heading') {
@@ -69,7 +87,7 @@ function sections(markdown, file) {
       chunks.at(-1).body += (chunks.at(-1).body ? ' ' : '') + plain;
     }
   }
-  return { chunks, summary: Array.from(summary).slice(0, 160).join('') };
+  return { chunks, links, summary: Array.from(summary).slice(0, 160).join('') };
 }
 
 export function article(file) {
@@ -250,6 +268,14 @@ export function compile(root = '.', { preview = false } = {}) {
         tags: meta.tags,
         keywords: meta.keywords,
         related: meta.related,
+        links: current.links
+          .map((dest) =>
+            (dest.startsWith('/docs/') ? dest.slice(6) : posix.join(posix.dirname(path), dest)).replace(
+              /\.mdx?$/,
+              '',
+            ),
+          )
+          .filter((link) => visible.has(link)),
         prerequisites: meta.prerequisites,
         former: meta.former_ids,
         fallback,

@@ -10,6 +10,7 @@ export type Note = {
   tags: string[];
   keywords: string[];
   related: string[];
+  links?: string[];
   prerequisites: string[];
   former: string[];
   fallback: boolean;

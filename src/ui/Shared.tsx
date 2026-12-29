@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import Link from '@docusaurus/Link';
 import Layout from '@theme/Layout';
+import BackToTop from '@theme/BackToTopButton';
 import { Icon, type IconName } from './Icon';
 import { useLanguage } from '../useLibrary';
 import type { Note } from '../core/model';
@@ -25,6 +26,7 @@ export function Page({
         </header>
         {children}
       </main>
+      <BackToTop />
     </Layout>
   );
 }
