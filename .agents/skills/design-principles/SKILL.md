@@ -5,7 +5,7 @@ description: Use when choosing or reviewing a reader-facing trade-off in the tri
 
 # Decide who should choose
 
-Identify the reader's entry point, intended result and cost of failure. Compare the options against the [product principles](../../../maintenance/DESIGN.md#product-principles) using the same reader scenario.
+Identify the reader's entry point, intended result and cost of failure. Compare the options against the [product principles](../../../maintenance/design-and-architecture.md#product-principles) using the same reader scenario.
 
 - **Apply a settled choice directly.** Follow the owner's explicit direction and fix regressions against established behavior. For example, restore a missing `{#lookup}` target in a translation while keeping its natural heading.
 - **Check an uncertain fact.** Inspect the implementation or run a [small comparison](../empirical-research/SKILL.md). If two implementations deliver the same outcome, prefer the smaller reversible change.

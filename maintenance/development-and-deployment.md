@@ -143,7 +143,7 @@ Use the [site variables](#site-address) in a subshell to keep later builds on th
 | Guides or skills only | `npm run check`, run the changed examples in isolation and open external links |
 | Staged files before a commit | `npm run check:staged` · [What the hook checks](#staged-checks) |
 | Source or articles | `npm run verify` |
-| Search and relationships | `npm run evaluate:search` and `npm run check:links -- --list` · [Search cases](DESIGN.md#troubleshoot-search) |
+| Search and relationships | `npm run evaluate:search` and `npm run check:links -- --list` · [Search cases](design-and-architecture.md#troubleshoot-search) |
 | Language coverage | `npm run check:i18n` reports gaps. Use `npm run note -- check --strict` to fail on gaps. |
 | Layout, reader behavior or deployments | `npm run test:e2e` after building, then [manual checks](#manual-acceptance) |
 | Empty site at the domain root | `SITE_BASE_URL=/ npm run test:empty` |
@@ -151,7 +151,7 @@ Use the [site variables](#site-address) in a subshell to keep later builds on th
 | Full article and personal tools | `npm run test:reader` |
 | Directory, batch loading and long sidebars | `npm run test:scale` |
 
-`npm run check` validates the Git index, non-merge commit messages, formatting, Oxlint rules and content. Its `npm run check:docs` step checks local paths, heading targets and npm script names in guides and skills. Review external URLs and command arguments separately.
+`npm run check` validates the Git index, non-merge commit messages, formatting, Oxlint rules and content. Its `npm run check:docs` step checks [maintenance guide filenames](../CONTRIBUTING.md#maintain-repository-documentation), local paths, heading targets and npm script names in guides and skills. Review external URLs and command arguments separately.
 
 `npm run verify` adds catalog preparation, strict TypeScript checks and Node tests before the production build. The final HTML inspection checks routes, language, canonical URLs, local links, anchors, assets and search membership. Use `npm run format` to reformat code and review its diff.
 
@@ -165,7 +165,7 @@ Before the first browser run, install Chromium with `npx playwright install chro
 
 After `npm run hooks`, [pre-commit](../.githooks/pre-commit) runs the same [check](../scripts/check-staged.mjs) as `npm run check:staged`. It reads the Git index in a temporary directory using the installed dependencies. It leaves unstaged edits and generated files in the working tree alone.
 
-- Every staged change gets whitespace, ignored-path and selected private-value checks. The hook checks local links, anchors and script names against the files being committed.
+- Every staged change gets whitespace, ignored-path and selected private-value checks. The hook checks maintenance guide filenames, local links, anchors and script names against the files being committed.
 - Changes limited to root Markdown guides, maintenance guides, the PR template or project skills stop there. For each skill, the [guide checker](../scripts/check-guides.mjs) checks that its name matches its folder, the description has 1–1024 characters and the body has content. Review when the skill should apply and how it handles a real request separately.
 - Other changes, including articles, run Prettier, Oxlint, content compilation, TypeScript and Node tests in that order. Correct the first failure, stage the intended fix and retry. Review dependency changes and refresh installed packages when the lockfile changes.
 

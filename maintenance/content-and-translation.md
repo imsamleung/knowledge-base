@@ -187,7 +187,7 @@ Each command creates an ignored working copy under `i18n/<locale>/drafts/`. It r
    npm run verify
    ```
 
-5. Open the translated section in the [production preview](development.md#preview-and-troubleshoot). Switch languages and check the English fallback for a missing translation. Record the review only after comparing that edition with the current English file.
+5. Open the translated section in the [production preview](development-and-deployment.md#preview-and-troubleshoot). Switch languages and check the English fallback for a missing translation. Record the review only after comparing that edition with the current English file.
 
    ```sh
    npm run i18n:record -- zh-Hant backend/cache-key
@@ -221,4 +221,4 @@ Put topic titles and descriptions in [`_topic.json`](#organize-a-topic). Merge c
 }
 ```
 
-Follow [the UI copy map](DESIGN.md#change-the-site-copy) for the home page, shared labels and Docusaurus controls. Check both themes, accessible names, announcements and empty states.
+Follow [the UI copy map](design-and-architecture.md#change-the-site-copy) for the home page, shared labels and Docusaurus controls. Check both themes, accessible names, announcements and empty states.

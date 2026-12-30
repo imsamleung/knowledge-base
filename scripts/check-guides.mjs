@@ -12,8 +12,9 @@ import { unified } from 'unified';
 import { visit } from 'unist-util-visit';
 
 const parser = unified().use(parse).use(frontmatter).use(gfm);
-const guide = /^(?:[^/]+|maintenance\/.+|\.github\/pull_request_template)\.md$/;
+const guide = /^(?:[^/]+|maintenance\/.+|\.github\/pull_request_template)\.md$/i;
 const skill = /^\.agents\/skills\/([^/]+)\/SKILL\.md$/;
+const kebabCase = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export function isGuide(path) {
   return guide.test(path) || skill.test(path);
@@ -28,7 +29,7 @@ function checkSkill(tree, folder) {
   } catch {
     return 'invalid skill YAML';
   }
-  if (meta?.name !== folder || folder.length > 64 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(folder))
+  if (meta?.name !== folder || folder.length > 64 || !kebabCase.test(folder))
     return 'skill name must match its lowercase kebab-case folder';
   if (typeof meta.description !== 'string' || !meta.description.trim() || meta.description.length > 1024)
     return 'expected a skill description of 1–1024 characters';
@@ -44,6 +45,8 @@ export function checkGuides(paths, scripts, read) {
     targets.add(file);
     for (let dir = posix.dirname(file); dir !== '.'; dir = posix.dirname(dir)) targets.add(dir);
     if (!isGuide(file)) continue;
+    if (file.startsWith('maintenance/') && !kebabCase.test(posix.basename(file, '.md')))
+      errors.push(file + ': use a lowercase kebab-case filename ending in .md');
     const tree = parser.parse(read(file));
     const folder = skill.exec(file)?.[1];
     if (folder) {

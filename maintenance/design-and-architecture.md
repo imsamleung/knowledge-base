@@ -1,4 +1,4 @@
-# Design guide for a trilingual notes site
+# Site design and architecture
 
 Use this guide to understand the design, find the code behind a reader feature or change the interface in all three languages.
 
@@ -6,7 +6,7 @@ Use this guide to understand the design, find the code behind a reader feature o
 | --- | --- |
 | Explanation | [Product principles](#product-principles) · [Architecture](#architecture) · [Search and ranking](#search-and-ranking) · [Storage and recovery](#storage-and-recovery) |
 | Reference | [Module map](#module-map) · [Visual design](#visual-design) · [Reader interactions](#reader-interactions) |
-| How-to | [Change the site copy](#change-the-site-copy) · [Copy prompt](#codex-prompt-for-copy-changes) · [Troubleshoot search](#troubleshoot-search) · [Manual acceptance](development.md#manual-acceptance) |
+| How-to | [Change the site copy](#change-the-site-copy) · [Copy prompt](#codex-prompt-for-copy-changes) · [Troubleshoot search](#troubleshoot-search) · [Manual acceptance](development-and-deployment.md#manual-acceptance) |
 
 ## Design rationale
 
@@ -39,7 +39,7 @@ Catalog + src/pages/ + src/theme/ + src/styles/
        └─ React adds search, filters, reading tools and personal lists
 ```
 
-A note has one identity across languages. Deriving it from the English path lets the author add a topic without registering routes. Retitling the note keeps bookmarks intact. Moving it requires a [plan for IDs and old URLs](content-model.md#identity-and-visibility).
+A note has one identity across languages. Deriving it from the English path lets the author add a topic without registering routes. Retitling the note keeps bookmarks intact. Moving it requires a [plan for IDs and old URLs](content-and-translation.md#identity-and-visibility).
 
 The [compiler](../scripts/library.mjs) derives each stable ID from the path under `docs/`. Topic and category metadata are optional. The [site configuration](../docusaurus.config.ts) exposes only the current locale's catalog to React. It loads the Docs plugin when there are article routes. A library with only unlisted notes still supports direct links and has an empty public catalog and search index.
 
@@ -81,8 +81,8 @@ If reading, parsing or writing fails, warn the reader and keep pending edits in 
 
 | Change | Start here |
 | --- | --- |
-| Identity, styles or hosting | [Site copy](#change-the-site-copy), [styles](../src/styles/site.css), [URL resolution](../scripts/location.mjs), [Pages settings](development.md#site-address) |
-| Articles, groups and ordering | [Content model](content-model.md), [catalog types](../src/core/model.ts), [sidebars](../sidebars.ts), [locale data](../src/useLibrary.ts) |
+| Identity, styles or hosting | [Site copy](#change-the-site-copy), [styles](../src/styles/site.css), [URL resolution](../scripts/location.mjs), [Pages settings](development-and-deployment.md#site-address) |
+| Articles, groups and ordering | [Content model](content-and-translation.md), [catalog types](../src/core/model.ts), [sidebars](../sidebars.ts), [locale data](../src/useLibrary.ts) |
 | Topic cards, lists and navigation | [Pages](../src/pages), [directory](../src/directory), [shared controls](../src/ui/Shared.tsx), [sidebar](../src/theme/DocSidebarItems/index.tsx), [mobile drawer](../src/theme/Navbar/MobileSidebar/index.tsx) |
 | Search and returning to lists | [Search UI](../src/search/Find.tsx), [ranking](../src/core/search.ts), [list state](../src/directory/useList.tsx) |
 | Articles and interactive content | [Layout](../src/theme/DocItem/Layout/index.tsx), [tools](../src/article/Tools.tsx), [MDX components](../src/theme/MDXComponents), [inline code](../src/theme/CodeInline), [Markdown processing](../scripts/markdown.mjs) |
@@ -196,7 +196,7 @@ Hide public filters at six or fewer entries when there is no query or category. 
 
 - **Copy a link.** [Article tools](../src/article/Tools.tsx) keep the site and locale prefixes. Remove the query and fragment for a whole-note link. Add the chosen `#id` for a section link. Offer manual copying when clipboard access fails.
 - **Switch languages.** Prefer a valid URL fragment. Otherwise restore the relative position in the matching section, then the proportion of the page. Only reuse a saved position for the same note in a different locale within one minute. Mark English fallback content.
-- **Copy a field or code sample.** Copy only the selected table value or code. Keep short examples visible. Label code by language, allow wrapping and fold longer supporting examples. Use [table markers and shared code blocks](content-model.md#tables-and-code) to keep values consistent.
+- **Copy a field or code sample.** Copy only the selected table value or code. Keep short examples visible. Label code by language, allow wrapping and fold longer supporting examples. Use [table markers and shared code blocks](content-and-translation.md#tables-and-code) to keep values consistent.
 - **Inspect a diagram.** The [SVG viewer](../src/theme/MDXComponents/Img.tsx) uses the alt text as its name. Zoom by 25 percentage points from 100% to 500%, pan with arrow keys, reset with `0` and return with Escape. When a local SVG has both read and write lanes, highlight either or show all. Download the original file. Explain the diagram in the article.
 - **Compare outcomes.** A [walkthrough](../src/theme/MDXComponents/index.tsx) presents the input, decisions, optional detail and result. Use [evidence labels](../CONTRIBUTING.md#implementation-walkthroughs). Render the first case as static HTML. An optional `Experiment` on the same page can expose `#experiment` in the toolbar.
 - **Continue reading.** Show background first, then curated notes, incoming references and up to three tag-based suggestions. Deduplicate links. Reveal summaries on hover or keyboard focus. [Back to top](../src/theme/BackToTopButton/index.tsx) appears after `min(60% of viewport height, 420px)` of scrolling, focuses the H1 and preserves the URL.
@@ -216,7 +216,7 @@ English (`en`) is the default. Hong Kong Traditional Chinese uses `zh-Hant` in U
 
 | Change | Where to edit | What to preserve |
 | --- | --- | --- |
-| Site name, tagline or repository | `title`, `tagline` and `repository` in [site.json](../site.json) | Update all three README titles with the site name. Check [deployment overrides](development.md#site-address). |
+| Site name, tagline or repository | `title`, `tagline` and `repository` in [site.json](../site.json) | Update all three README titles with the site name. Check [deployment overrides](development-and-deployment.md#site-address). |
 | Home heading | `locales.<locale>.heading` in [site.json](../site.json) | Supply two nonempty strings. The second uses the accent color. Keep a trailing space on the first English string where needed. |
 | Page description and search hint | `description` and `placeholder` in the same locale | Use examples of the values or commands readers will search for. |
 | Shared labels and accessible names | [useLibrary.ts](../src/useLibrary.ts) and component calls to `t(en, hk, cn)` | Check empty states, menus, announcements, buttons and 404 recovery in each locale. |
@@ -229,7 +229,7 @@ English (`en`) is the default. Hong Kong Traditional Chinese uses `zh-Hant` in U
 Fill in the fields you want to change and remove unused placeholders. Separate the two heading parts with `|`.
 
 ```text
-Read maintenance/DESIGN.md and update the site copy using the values below.
+Read maintenance/design-and-architecture.md and update the site copy using the values below.
 Keep the existing text for omitted fields. Preserve the space between English words.
 Use natural Hong Kong Traditional Chinese and Simplified Chinese for their respective audiences.
 Check the navigation, empty states, accessible names and 404 page in all three languages.
@@ -248,4 +248,4 @@ zh-Hans    <first part | second part>  <description>  <search hint>
 2. If the download fails, check the asset URL against the active project and locale prefixes. For the wrong section, compare `{#id}` across translations and run `npm run check:build` on the matching production build.
 3. Before changing ranking, add a [search test](../tests/search.test.mjs) with an expected ID and fragment, a competing note and a query that should miss. Run `npm run evaluate:search`. [Reader tests](../tests/browser/reader.spec.ts) cover `FIX-42` reaching `#lookup` across locales and retrying a partial index. [Scale tests](../tests/browser/scale.spec.ts) cover a scoped result near the end of a long list.
 
-For a wording issue in one note, follow [Create a note](../CONTRIBUTING.md#create-a-note) and [Translate and check](content-model.md#translate-and-check). For a change to shared search behavior, choose the [relevant tests](development.md#check-a-change) and review [manual acceptance](development.md#manual-acceptance).
+For a wording issue in one note, follow [Create a note](../CONTRIBUTING.md#create-a-note) and [Translate and check](content-and-translation.md#translate-and-check). For a change to shared search behavior, choose the [relevant tests](development-and-deployment.md#check-a-change) and review [manual acceptance](development-and-deployment.md#manual-acceptance).

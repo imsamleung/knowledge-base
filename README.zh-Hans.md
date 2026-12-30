@@ -21,7 +21,7 @@
 3. 打开“所有主题”。空站会显示提示，没有示例文章。返回首页，按 `/`，确认焦点移到搜索框。
 4. 按 Ctrl+C 停止服务器。运行 `npm run note -- --preview concept` 可以查看笔记大纲，不会创建文件。
 
-如果网址不同，请检查[网站前缀](maintenance/development.md#site-address)。需要边改边看时，可以启动[单语言开发服务器](maintenance/development.md#prepare-a-checkout)。
+如果网址不同，请检查[网站前缀](maintenance/development-and-deployment.md#site-address)。需要边改边看时，可以启动[单语言开发服务器](maintenance/development-and-deployment.md#prepare-a-checkout)。
 
 ## 按需查阅指南
 
@@ -30,11 +30,11 @@
 | 需求 | 从这里开始 |
 | --- | --- |
 | **入门教程** · 试用网站 | [在本地预览三种语言](#在本地预览三种语言) |
-| **操作指南** · 编写和维护笔记 | [创建笔记](CONTRIBUTING.md#create-a-note) · [整理主题](maintenance/content-model.md#organize-a-topic) · [翻译与审核](maintenance/content-model.md#translate-and-check) |
-| **操作指南** · 修改网站 | [修改文案](maintenance/DESIGN.md#change-the-site-copy) · [排查搜索问题](maintenance/DESIGN.md#troubleshoot-search) · [预览和排错](maintenance/development.md#preview-and-troubleshoot) |
-| **操作指南** · 验证和发布 | [选择测试](maintenance/development.md#check-a-change) · [手动验收](maintenance/development.md#manual-acceptance) · [Git 流程](maintenance/development.md#git-workflow) · [GitHub Pages](maintenance/development.md#set-up-and-maintain-publication) |
-| **技术参考** · 查阅规范 | [文章字段](maintenance/content-model.md#front-matter) · [布局](maintenance/DESIGN.md#visual-design) · [模块分工](maintenance/DESIGN.md#module-map) · [CI 触发条件](maintenance/development.md#events-and-gates) |
-| **设计说明** · 了解取舍 | [产品原则](maintenance/DESIGN.md#product-principles) · [系统架构](maintenance/DESIGN.md#architecture) · [搜索与排序](maintenance/DESIGN.md#search-and-ranking) · [数据保存与恢复](maintenance/DESIGN.md#storage-and-recovery) |
+| **操作指南** · 编写和维护笔记 | [创建笔记](CONTRIBUTING.md#create-a-note) · [整理主题](maintenance/content-and-translation.md#organize-a-topic) · [翻译与审核](maintenance/content-and-translation.md#translate-and-check) |
+| **操作指南** · 修改网站 | [修改文案](maintenance/design-and-architecture.md#change-the-site-copy) · [排查搜索问题](maintenance/design-and-architecture.md#troubleshoot-search) · [预览和排错](maintenance/development-and-deployment.md#preview-and-troubleshoot) |
+| **操作指南** · 验证和发布 | [选择测试](maintenance/development-and-deployment.md#check-a-change) · [手动验收](maintenance/development-and-deployment.md#manual-acceptance) · [Git 流程](maintenance/development-and-deployment.md#git-workflow) · [GitHub Pages](maintenance/development-and-deployment.md#set-up-and-maintain-publication) |
+| **技术参考** · 查阅规范 | [文章字段](maintenance/content-and-translation.md#front-matter) · [布局](maintenance/design-and-architecture.md#visual-design) · [模块分工](maintenance/design-and-architecture.md#module-map) · [CI 触发条件](maintenance/development-and-deployment.md#events-and-gates) |
+| **设计说明** · 了解取舍 | [产品原则](maintenance/design-and-architecture.md#product-principles) · [系统架构](maintenance/design-and-architecture.md#architecture) · [搜索与排序](maintenance/design-and-architecture.md#search-and-ranking) · [数据保存与恢复](maintenance/design-and-architecture.md#storage-and-recovery) |
 
 ## 参与项目
 

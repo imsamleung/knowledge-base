@@ -53,6 +53,23 @@ test('the real hook checks the index in both directions without modifying partia
   assert.equal(readFileSync(join(root, 'README.md'), 'utf8'), broken);
 });
 
+test('a guide rename must include the updated links in localized READMEs', (t) => {
+  const { put, git, commit } = checkout(t);
+  put('maintenance/layout.md', '# Layout\n');
+  put('README.zh-Hant.md', '[版面](maintenance/layout.md#layout)\n');
+  git('add', '--', 'maintenance/layout.md', 'README.zh-Hant.md');
+  const initial = commit();
+  assert.equal(initial.status, 0, initial.stderr);
+  git('mv', 'maintenance/layout.md', 'maintenance/site-layout.md');
+  put('README.zh-Hant.md', '[版面](maintenance/site-layout.md#layout)\n');
+  const rejected = commit();
+  assert.notEqual(rejected.status, 0);
+  assert.match(rejected.stderr, /README\.zh-Hant\.md.*missing local path maintenance\/layout\.md/);
+  git('add', '--', 'README.zh-Hant.md');
+  const accepted = commit();
+  assert.equal(accepted.status, 0, accepted.stderr);
+});
+
 test('an unstaged ignore change cannot conceal an ignored file in the index', (t) => {
   const { put, git, commit } = checkout(t);
   put('private.db', 'fixture');

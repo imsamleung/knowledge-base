@@ -5,12 +5,12 @@ description: Use when a proposed feature, search result, performance claim or te
 
 # Test the assumption that could change the decision
 
-Start with the [product principles](../../../maintenance/DESIGN.md#product-principles) and the relevant [acceptance criteria](../project-goals/SKILL.md). Identify one variable, the expected improvement for a reader and a result that would disprove it. Check the [owning module](../../../maintenance/DESIGN.md#module-map), existing tests and locked dependencies first. For an external constraint, verify the relevant version against official documentation. Stop when the available evidence answers the question.
+Start with the [product principles](../../../maintenance/design-and-architecture.md#product-principles) and the relevant [acceptance criteria](../project-goals/SKILL.md). Identify one variable, the expected improvement for a reader and a result that would disprove it. Check the [owning module](../../../maintenance/design-and-architecture.md#module-map), existing tests and locked dependencies first. For an external constraint, verify the relevant version against official documentation. Stop when the available evidence answers the question.
 
 ## Choose the smallest useful comparison
 
 - Reproduce the baseline. Keep inputs, locale and operation constant across variants. Change one factor and include a case that should remain unchanged. Use [isolated fixtures](../../../tests/fixture.mjs), fictional data and separate browser profiles. Preserve real notes, translations and personal lists.
-- For ranking, compare the note ID, position and fragment in [search tests](../../../tests/search.test.mjs). Use [browser scenarios](../../../maintenance/development.md#check-a-change) for focus, loading and language switches. For timing claims, report versions, device, data size, cache state, repeat count and variability. If normal variation covers the difference, call the result inconclusive.
+- For ranking, compare the note ID, position and fragment in [search tests](../../../tests/search.test.mjs). Use [browser scenarios](../../../maintenance/development-and-deployment.md#check-a-change) for focus, loading and language switches. For timing claims, report versions, device, data size, cache state, repeat count and variability. If normal variation covers the difference, call the result inconclusive.
 - For a reproducible bug, demonstrate a failing regression test before verifying the fix. Check comprehension and natural wording by reading the page or observing a reader. Do not collect reader activity.
 
 ## Can a query open the table directly?
