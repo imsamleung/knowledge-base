@@ -23,6 +23,8 @@ test('the starter manifest lists regular files and excludes articles, translatio
     'docs/a/b.md',
     'i18n/zh-Hans/source-hashes.json',
     'blog/draft.md',
+    '.agents/skills/example/SKILL.md',
+    '.codex/config.toml',
     'src/labs/a/Details.tsx',
     '.git/config',
     '../site.json',
@@ -45,6 +47,13 @@ test('starter guides keep working links and commands without the source setup pr
     return guide;
   });
   assert.deepEqual(errors, []);
+});
+
+test('only shared guidance is copied into a new site', () => {
+  const source =
+    '# Notes\n<!-- source-only:start -->\nLocal instructions\n<!-- source-only:end -->\nShared\n';
+  assert.equal(starterGuide('AGENTS.md', source), '# Notes\nShared\n');
+  assert.equal(starterGuide('README.md', source), source);
 });
 
 test('the design guide can be reused and rejects unbalanced source-only sections', () => {

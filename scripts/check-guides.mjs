@@ -3,14 +3,37 @@ import { existsSync, readFileSync } from 'node:fs';
 import { posix } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import Slugger from 'github-slugger';
+import { load } from 'js-yaml';
 import { toString } from 'mdast-util-to-string';
+import frontmatter from 'remark-frontmatter';
 import gfm from 'remark-gfm';
 import parse from 'remark-parse';
 import { unified } from 'unified';
 import { visit } from 'unist-util-visit';
 
-const parser = unified().use(parse).use(gfm);
+const parser = unified().use(parse).use(frontmatter).use(gfm);
 const guide = /^(?:[^/]+|maintenance\/.+|\.github\/pull_request_template)\.md$/;
+const skill = /^\.agents\/skills\/([^/]+)\/SKILL\.md$/;
+
+export function isGuide(path) {
+  return guide.test(path) || skill.test(path);
+}
+
+function checkSkill(tree, folder) {
+  const [header, ...body] = tree.children;
+  if (header?.type !== 'yaml') return 'missing skill front matter';
+  let meta;
+  try {
+    meta = load(header.value);
+  } catch {
+    return 'invalid skill YAML';
+  }
+  if (meta?.name !== folder || folder.length > 64 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(folder))
+    return 'skill name must match its lowercase kebab-case folder';
+  if (typeof meta.description !== 'string' || !meta.description.trim() || meta.description.length > 1024)
+    return 'expected a skill description of 1–1024 characters';
+  if (!body.length) return 'missing skill instructions';
+}
 
 export function checkGuides(paths, scripts, read) {
   const errors = [];
@@ -20,11 +43,17 @@ export function checkGuides(paths, scripts, read) {
   for (const file of paths) {
     targets.add(file);
     for (let dir = posix.dirname(file); dir !== '.'; dir = posix.dirname(dir)) targets.add(dir);
-    if (!guide.test(file)) continue;
+    if (!isGuide(file)) continue;
+    const tree = parser.parse(read(file));
+    const folder = skill.exec(file)?.[1];
+    if (folder) {
+      const problem = checkSkill(tree, folder);
+      if (problem) errors.push(file + ': ' + problem);
+    }
     const slugger = new Slugger();
     const ids = new Set();
     headings.set(file, ids);
-    visit(parser.parse(read(file)), (node) => {
+    visit(tree, (node) => {
       const from = file + ':' + node.position.start.line;
       if (node.type === 'heading') ids.add(slugger.slug(toString(node)));
       if (['link', 'image', 'definition'].includes(node.type) && !/^(https?:|mailto:)/i.test(node.url))
@@ -55,5 +84,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const read = (file) => readFileSync(file, 'utf8');
   const { errors, count } = checkGuides(paths, JSON.parse(read('package.json')).scripts, read);
   if (errors.length) throw Error(errors.join('\n'));
-  console.log('Checked local links, headings and npm commands in', count, 'guides');
+  console.log('Checked local links, headings and npm commands in', count, 'guides and skills');
 }

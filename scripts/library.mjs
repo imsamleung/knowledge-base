@@ -11,7 +11,22 @@ import { toString } from 'mdast-util-to-string';
 import Slugger from 'github-slugger';
 import site from '../site.json' with { type: 'json' };
 
-export const locales = Object.keys(site.locales);
+export function siteLocales(config) {
+  const tags = { en: 'en', 'zh-Hant': 'zh-Hant-HK', 'zh-Hans': 'zh-Hans' };
+  const hasText = (value) => typeof value === 'string' && value.trim().length > 0;
+  for (const [locale, tag] of Object.entries(tags)) {
+    const copy = config.locales?.[locale];
+    const path = 'site.json locales.' + locale;
+    if (copy?.htmlLang !== tag) throw Error(path + '.htmlLang must be ' + tag);
+    for (const field of ['label', 'description', 'placeholder'])
+      if (!hasText(copy[field])) throw Error(path + '.' + field + ' needs text');
+    if (!Array.isArray(copy.heading) || copy.heading.length !== 2 || !copy.heading.every(hasText))
+      throw Error(path + '.heading needs two non-empty parts');
+  }
+  return Object.keys(config.locales);
+}
+
+export const locales = siteLocales(site);
 export const kinds = ['concept', 'how-to', 'reference', 'tutorial', 'lab'];
 export const read = (path) => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
 export const json = (file) => (existsSync(file) ? JSON.parse(read(file)) : {});
@@ -55,6 +70,7 @@ export function sources(root) {
 function sections(markdown, file) {
   const slugger = new Slugger();
   const chunks = [{ id: '', title: '', body: '' }];
+  const anchors = [];
   let summary = '';
   let expanded = markdown;
   const translated = file
@@ -82,13 +98,14 @@ function sections(markdown, file) {
       const id = custom?.[1] ?? slugger.slug(title);
       if (!id || chunks.some((s) => s.id === id))
         throw Error(file + ': missing or duplicate section ' + id);
+      if (custom) anchors.push(id);
       chunks.push({ id, title, body: '' });
     } else if (plain) {
       if (!summary && block.type === 'paragraph') summary = plain;
       chunks.at(-1).body += (chunks.at(-1).body ? ' ' : '') + plain;
     }
   }
-  return { chunks, links, summary: Array.from(summary).slice(0, 160).join('') };
+  return { chunks, links, anchors, summary: Array.from(summary).slice(0, 160).join('') };
 }
 
 export function article(file) {
@@ -155,6 +172,12 @@ function checkTranslation(file, source, translated) {
   ]) {
     if (JSON.stringify(source.meta[field]) !== JSON.stringify(translated.meta[field]))
       throw Error(file + ': keep ' + field + ' identical to English');
+  }
+  // Local headings can differ. Explicit source links must keep resolving on a locale switch.
+  if (!source.meta.draft) {
+    const targets = new Set(translated.chunks.map((section) => section.id));
+    for (const id of source.anchors)
+      if (!targets.has(id)) throw Error(file + ': missing English section target {#' + id + '}');
   }
 }
 

@@ -20,6 +20,8 @@ export function starterFiles(list) {
       parts.some((p) => ['', '.', '..', '.git'].includes(p.toLowerCase()))
     )
       throw Error('Invalid starter path: ' + name);
+    if (/^\.(?:agents|codex)\//i.test(name))
+      throw Error('Keep project-specific agent settings out of the starter: ' + name);
     if (
       /^(?:docs|blog|examples|build|dist|node_modules|src\/labs)\//.test(name) &&
       name !== 'docs/.gitkeep'
@@ -37,10 +39,9 @@ export function starterFiles(list) {
   return files;
 }
 
-// The source guide keeps the setup prompts and their navigation together.
-// A generated guide has no markers and can be reused as-is.
+// Keep setup prompts and local skill references in the source project.
 export function starterGuide(file, markdown) {
-  if (file !== 'maintenance/DESIGN.md') return markdown;
+  if (file !== 'maintenance/DESIGN.md' && file !== 'AGENTS.md') return markdown;
   const shared = [];
   let sourceOnly = false;
   for (const line of markdown.split('\n')) {

@@ -3,8 +3,28 @@ import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { compile, docRoot, checkId } from '../scripts/library.mjs';
+import { compile, docRoot, checkId, siteLocales } from '../scripts/library.mjs';
+import site from '../site.json' with { type: 'json' };
 import { workspace } from './workspace.mjs';
+
+test('each edition supplies its language tag and the copy used by the homepage', () => {
+  assert.deepEqual(siteLocales(site), ['en', 'zh-Hant', 'zh-Hans']);
+  const config = structuredClone(site);
+  const hk = config.locales['zh-Hant'];
+  for (const [field, bad] of [
+    ['htmlLang', 'zh-Hant'],
+    ['label', ''],
+    ['description', null],
+    ['placeholder', '  '],
+    ['heading', ['one part']],
+    ['heading', ['Title', '']],
+  ]) {
+    config.locales['zh-Hant'] = { ...hk, [field]: bad };
+    assert.throws(() => siteLocales(config), new RegExp('zh-Hant.*' + field));
+  }
+  delete config.locales['zh-Hant'];
+  assert.throws(() => siteLocales(config), /zh-Hant/);
+});
 
 test('a completely empty source produces no routes, topics or search results in any locale', (t) => {
   const { root } = workspace(t);
@@ -45,6 +65,18 @@ test('the first note creates localized navigation, with English fallback and sec
   assert.equal(data.indexes['zh-Hans'][0].sections[1].id, 'flags');
   assert.deepEqual(data.translations['zh-Hant'].missing, [file]);
   assert.deepEqual(data.translations['zh-Hans'].untracked, [file]);
+});
+
+test('published translations retain explicit section targets without forcing translated headings or order', (t) => {
+  const { root, note } = workspace(t);
+  note('docs/reader/item.md', '', '## About\n\n## Use {#usage}\n\n## Lookup {#lookup}');
+  const path = docRoot('zh-Hant') + '/reader/item.md';
+  note(path, '', '## 簡介\n\n## 使用 {#usage}\n\n## 查閱 {#wrong}');
+  assert.throws(() => compile(root), /zh-Hant.*item\.md.*#lookup/);
+  note(path, '', '## 查閱 {#lookup}\n\n## 介紹\n\n## 使用 {#usage}\n\n## 例子');
+  const { libraries } = compile(root);
+  assert.equal(libraries['zh-Hant'].notes[0].fallback, false);
+  assert.equal(libraries['zh-Hans'].notes[0].fallback, true);
 });
 
 test('ambiguous identities, duplicate aliases and broken references fail early', (t) => {

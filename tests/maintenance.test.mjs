@@ -20,6 +20,32 @@ test('repo guides use valid script names, case-sensitive paths and localized anc
   assert.equal(inspect().errors.length, 3);
 });
 
+test('project skills have discoverable metadata and use the same link and command checks as guides', () => {
+  const path = '.agents/skills/reader-review/SKILL.md';
+  const header = '---\nname: reader-review\ndescription: Compare reader changes\n---\n';
+  const files = {
+    'maintenance/DESIGN.md': '# 取捨',
+    [path]: header + '[Design](../../../maintenance/DESIGN.md#取捨)\n\n`npm run check`',
+  };
+  const inspect = () => checkGuides(Object.keys(files), { check: 'test' }, (p) => files[p]);
+  assert.deepEqual(inspect(), { count: 2, errors: [] });
+  files[path] += '\n[Old anchor](../../../maintenance/DESIGN.md#old)\n\n`npm run retired`';
+  assert.equal(inspect().errors.length, 2);
+  for (const bad of [
+    'No front matter',
+    header,
+    header.replace('reader-review', 'other') + 'Body',
+    header.replace('Compare reader changes', '"   "') + 'Body',
+    header.replace('Compare reader changes', '[') + 'Body',
+  ]) {
+    files[path] = bad;
+    assert.ok(
+      inspect().errors.some((error) => error.includes(path)),
+      bad,
+    );
+  }
+});
+
 test('cleanup previews only generated directories and never follows a link or removes Git sources', (t) => {
   const { root, put } = workspace(t);
   const run = (...args) => execFileSync('git', args, { cwd: root });
