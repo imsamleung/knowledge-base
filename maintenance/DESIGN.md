@@ -1,233 +1,263 @@
-# 三語筆記站設計指南
+# Design guide for a trilingual notes site
 
-[產品設計原則](#產品設計原則) · [更換站名和文案](#更換站名和文案) · [畫面規格](#畫面規格) · [功能與用例](#功能與用例) · [程式架構](#程式架構) · [模組分工](#模組分工) · [搜尋與排序](#搜尋與排序) · [手動驗收](development.md#手動驗收)
+Use this guide to understand a design decision, check the current interface or adapt the design to another site.
+
+| Purpose | Sections |
+| --- | --- |
+| Explanation | [Product principles](#product-principles) · [Architecture](#architecture) · [Search and ranking](#search-and-ranking) · [Storage and recovery](#storage-and-recovery) |
+| Reference | [Module map](#module-map) · [Visual design](#visual-design) · [Reader interactions](#reader-interactions) |
+| How-to | [Change the site copy](#change-the-site-copy) · [Copy prompt](#codex-prompt-for-copy-changes) · [Troubleshoot search](#troubleshoot-search) · [Manual acceptance](development.md#manual-acceptance) |
 
 <!-- source-only:start -->
-[建立另一個空站](#建立另一個空站) · [給 Codex 的指令](#給-codex-的指令) · [套用到已有的 Docusaurus 項目](#已有-docusaurus-項目)
+To reuse this design, [create an empty site](#create-an-empty-site) or use the [Codex prompts](#codex-prompts) for a [new site](#create-a-new-trilingual-site) or an [existing Docusaurus project](#adapt-an-existing-docusaurus-site).
 
 <!-- source-only:end -->
-## 產品設計原則
+## Design rationale
 
-讀者可以從任何一篇筆記或章節開始。設計和覆核時，先選定讀者要做的事，再說明他會看到甚麼、如何返回，以及操作失敗時怎樣復原。
+### Product principles
 
-| 閱讀目的 | 頁面要提供甚麼 | 怎樣覆核 |
+A reader can start at any note or section. Before changing a page, identify what the reader needs to do, how they will return and how they can recover if the action fails.
+
+| Reader's goal | What the page provides | How to review it |
 | --- | --- | --- |
-| 第一次理解概念 | 問題、模型、運作機制、例子及限制。需要背景時提供簡短連結。 | 只打開這篇筆記，讀者能否解釋例子中的結果？ |
-| 查找一個值或步驟 | 可直接連結的章節、答案、適用版本、單位和限制。常用值可複製。 | 直接打開章節，標題有沒有被導覽列遮蓋？讀者能否在安裝工具前找到答案？ |
+| Understand a concept | A question, a model, the mechanism, an example and its limits. Link to background material when useful. | Can someone explain the result after reading this page alone? |
+| Look up a value or procedure | A linkable section with the answer, applicable versions, units and limitations. Make frequently reused values easy to copy. | Open the section directly. Can the reader see its heading and find the answer before installing anything? |
 
-- **按內容量調整介面。** 零篇時保留搜尋、導覽、語言切換及當前語言的空白提示。首篇沿用資料夾建立主題，標籤可省略。文章增加後，用摘要區分相近結果，分清跳轉和篩選，返回清單時還原位置和焦點。
-- **讓讀者自行選擇次序。** 按主題整理筆記，實驗放在文章內供選用。避免強制進度、獎勵和評分。停用 JavaScript 後仍能閱讀正文及第一個實作結果。
-- **照顧不同操作方式。** 導覽用連結，執行動作用按鈕。滑鼠指向時顯示的資訊，也要讓鍵盤和觸控用戶取得。兩種配色均要有清晰焦點、足夠點按範圍，並尊重減少動態效果設定。
-- **保持三語一致。** 控制項及提示跟隨介面語言。缺少譯文時標明英文原文。對應章節共用穩定識別碼，保留技術數值、參數及單位。
-- **保障私人資料。** 公開目錄的篩選可透過網址分享。私人篩選、瀏覽時間和清單留在瀏覽器，提供匯出、合併及復原。保留無法讀取的原始資料。用隔離測試驗證行為，避免追蹤讀者。
+- **Match the size of the library.** Keep navigation, search, language controls and a localized empty state at zero notes. Let the first published note create its topic. As the collection grows, distinguish similar results with summaries, separate jumps from filters and restore position and focus on return.
+- **Let readers choose their route.** Organize notes by topic. Keep experiments optional and on the same page. Avoid required sequences, rewards or scores. Preserve the article and first worked result in static HTML.
+- **Support multiple input methods.** Use links for navigation and buttons for actions. Make hover information available to keyboard and touch users. Preserve visible focus, usable targets and reduced motion in both themes.
+- **Preserve meaning across languages.** Keep controls in the selected language and identify English fallbacks. Use stable section targets and retain technical values, arguments and units.
+- **Protect personal data.** Public directory filters can be shared. Keep personal queries, visit times and collections in the browser. Support export, merge and undo. Preserve unreadable data and use isolated fixtures for research.
 
-## 更換站名和文案
-
-| 要改甚麼 | 修改位置及注意事項 |
-| --- | --- |
-| 站名、標語、預設項目名稱 | [site.json](../site.json) 的 `title`、`tagline` 和 `repository`。正式網址可由環境變數覆蓋。同步修改三份 README 的標題。 |
-| 首頁大標題 | `locales.en.heading`、`locales.zh-Hant.heading`、`locales.zh-Hans.heading` 各含兩段。第二段用強調色。英文第一段末尾按需留空格，中文字直接相連。 |
-| 首頁描述及搜尋框 | 同一語言的 `description` 供頁面描述使用，`placeholder` 應舉出該站讀者會搜尋的資料類型。 |
-| 共用文字及無障礙名稱 | [useLibrary.ts](../src/useLibrary.ts) 集中常用名稱。元件的 `t(en, hk, cn)` 處理局部訊息。Docusaurus 的原生控制項用 [繁中](../i18n/zh-Hant) 和 [簡中](../i18n/zh-Hans) 內的 `code.json` 與 `docusaurus-theme-classic/navbar.json`。 |
-| 識別圖案、顏色、字型 | [mark.svg](../static/img/mark.svg) 同時用於導覽列和瀏覽器圖示。[palette.css](../src/styles/palette.css) 控制主題。改字型時一併更新 [授權檔](../static/licenses)。 |
-| 收藏與瀏覽紀錄 | `storage` 是穩定前綴。在同一網域建立另一個項目時使用不同值。已發佈項目只改站名時保留原值。 |
-
-網站預設語言為 `en`。繁中的路徑代號是 `zh-Hant`，HTML 語言是 `zh-Hant-HK`。簡中兩者均為 `zh-Hans`。切換語言保留所讀頁面。以下路徑均省略網域、項目前綴及可選的語言前綴。
-
-### 給 Codex 的文案修改指令
-
-填上要更改的欄位，刪去其餘括號及提示。每種語言的首頁標題用 `|` 分隔兩段。
-
-```text
-請按 maintenance/DESIGN.md 更新本項目的三語介面文案，使用下方提供的站名、首頁標題、描述和搜尋提示。
-保留英文標題斷詞所需的空格，香港繁中和簡中各自採用自然的用語。檢查導覽、空白提示、按鈕名稱和 404 頁面。
-保留網址、儲存鍵、互動和排版，沒有提供的欄位沿用原文。不要建立文章。執行 npm run verify 和 npm run test:e2e，列出改動及結果。
-
-站名  <全站名稱>
-en  <標題第一段 | 第二段>  <描述>  <搜尋提示>
-zh-Hant  <標題第一段 | 第二段>  <描述>  <搜尋提示>
-zh-Hans  <標題第一段 | 第二段>  <描述>  <搜尋提示>
-```
-
-## 畫面規格
-
-### 首頁與導覽
-
-```text
-[圖案 站名]  主題  我的收藏  瀏覽紀錄                      搜尋  語言  明暗
-
-                         軟件工程筆記
-                  [ 🔍  搜尋筆記、指令、API…      / ]
-                      最近瀏覽的筆記（有才顯示）
-
-按主題瀏覽                                                所有主題 →
-┌───────────────────────────────────────────────────────────────┐
-│                       攤開的書本圖案                          │
-│                       暫時未有筆記                            │
-│                 發佈後，筆記會按主題排列。                    │
-└───────────────────────────────────────────────────────────────┘
-```
-
-- 站名連回首頁。桌面導覽高 3.875rem，左側跟隨閱讀位置顯示選取狀態，右側保留搜尋、語言及明暗切換。頁面本身已有搜尋框時，頂部搜尋只顯示圖示。
-- 首頁 H1 置中，背後為 19px 間距的淡色點陣。搜尋框寬度最多 42rem，高度至少 3.65rem。沒有資料時用虛線圓角框、書本圖案、一行狀態和一句說明。保留「所有主題」入口。
-- 首篇文章發佈後，主題卡取代空白提示。首頁最多列六個主題，窄版最多四個。最近瀏覽只顯示仍存在的一篇。收藏和快速查閱各最多三篇，快速查閱先選不同主題。有資料才顯示該組。
-- 手機把主要導覽放入抽屜，語言、模式和搜尋留在頂部。抽屜內可用 Tab 巡覽，Esc 關閉並將焦點交回開啟按鈕。
-
-### 各頁的資訊次序
-
-| 入口 | 先看到甚麼 | 操作及空白狀態 |
-| --- | --- | --- |
-| [首頁](../src/pages/index.tsx) `/` | 大標題、搜尋、最近瀏覽、按主題瀏覽 | 首頁搜尋接受鍵盤輸入。空站顯示三個常用頁面捷徑，輸入後交代暫時未有筆記。 |
-| [所有主題](../src/pages/topics.tsx) `/topics/` | 頁名、標籤入口、篩選及主題卡 | 卡頭打開主題。分類有獨立連結及篇數。沒有分類或標籤時省去相應項目。 |
-| [主題目錄](../src/directory/TopicPage.tsx) `/topics/<topic>/` | 主題名稱、返回入口、篩選、分類及文章 | 跳至分類保留全部文章，篩選才縮窄結果。只得一篇也保留分類標題。命中別名時顯示摘要及關鍵字。 |
-| [標籤](../src/theme/DocTagsListPage/index.tsx) `/docs/tags/` | 標籤與篇數 | 依 Docusaurus 的永久連結打開[結果頁](../src/theme/DocTagDocListPage/index.tsx)。空站沒有標籤入口。 |
-| [文章](../src/theme/DocItem/Layout/index.tsx) `/docs/<topic>/<slug>/` | 導覽路徑、頁名、類型、核對日期與操作 | 參考資料略過閱讀時間。背景連結在正文前，延伸閱讀、引用及標籤在文末。每篇可以直接打開。 |
-| [我的收藏](../src/pages/bookmarks.tsx) `/bookmarks/` | 頁名、備份、還原、篩選、排序及卡片 | 空白時說明如何收藏，仍可匯入備份。移除按鈕與文章連結分開。 |
-| [瀏覽紀錄](../src/pages/history.tsx) `/history/` | 日期、時間、文章、收藏及移除 | 依本機日期分組，只在有紀錄而且沒有篩選時顯示整批清除。 |
-| [找不到頁面](../src/theme/NotFound/index.tsx) | 404、當前語言標題、搜尋與所有主題 | 由網址前綴辨認語言。搜尋連到該語言的 `/#search`，抵達後聚焦搜尋框。 |
-
-### 顏色、字體與間距
-
-[樣式入口](../src/styles/site.css) 載入[語意色及尺寸](../src/styles/palette.css)，再套入 Infima 變數。第一次進站用深色，讀者可自行切換。程式碼在淺色使用 GitHub 配色，在深色使用 VS Dark。
-
-| CSS 變數 | 淺色 | 深色 | 使用位置 |
-| --- | --- | --- | --- |
-| `--surface-page` | `#fff` | `#0b1120` | 頁面、導覽 |
-| `--surface-sidebar` | `#f8fafc` | `#0f172a` | 側欄、卡片底、表頭 |
-| `--surface-raised` | `#fff` | `#1e293b` | 輸入框、浮層 |
-| `--surface-selected` | `#eef2ff` | `#23304b` | 選取及指向狀態 |
-| `--surface-code` | `#f1f5f9` | `#1c2741` | 行內程式碼 |
-| `--text-primary` | `#0f172a` | `#f1f5f9` | 標題 |
-| `--text-body` | `#26344a` | `#d6deec` | 正文 |
-| `--text-muted` | `#475569` | `#a2b1c8` | 摘要、提示及數字 |
-| `--border-subtle` | `#e2e8f0` | `#28354c` | 分隔線 |
-| `--border-control` | `#79869a` | `#74839d` | 輸入及操作邊界 |
-| `--accent` | `#4f46e5` | `#a5b4fc` | 連結、重點文字 |
-| `--focus-ring` | `#4f46e5` | `#818cf8` | 鍵盤焦點框 |
-| `--success` | `#047454` | `#6ee7bc` | 成功、部分主題圖示 |
-| `--warning` | `#92400e` | `#fbd38d` | 警告、部分主題圖示 |
-| `--danger` | `#b42335` | `#fda4af` | 破壞性操作 |
-
-- 英數使用隨站提供的 Inter，程式碼使用 JetBrains Mono。繁中依次選用 PingFang HK、Noto Sans HK、Noto Sans TC 和 Microsoft JhengHei，簡中選用 PingFang SC、Noto Sans SC 和 Microsoft YaHei。無須載入外部字型服務。
-- 大螢幕首頁標題為 `clamp(2.4rem, 4.4vw, 3.45rem)`，字重 700，行高 1.15。窄版縮至 1.8–2.4rem。文章正文 1.04rem，英文行高 1.75，中文 1.82。螢幕闊度 ≤740px 時正文 1rem。
-- 版面上限 1480px，瀏覽頁 1144px，窄清單 840px，正文 48rem。左右留白為 `clamp(1rem, 3.5vw, 2.75rem)`。主題卡最小欄寬 19.75rem，窄於此值時佔滿一欄，卡間距 1rem。
-- 控制項、面板及卡片的圓角分別為 8、10、14px。主要點按區至少 44px 高，焦點框 2px 並留 3px 間距。顏色過渡 150ms。[減少動態效果](../src/styles/motion.css)會停用動畫、過渡及平滑捲動。
-
-### 響應式配置
-
-| 條件 | 版面變化 |
-| --- | --- |
-| 視窗 ≥1280px | [文章](../src/styles/reader.css)左邊為主題側欄，中間為正文，右邊有 15rem 置頂章節目錄。無章節時釋放右欄。 |
-| 視窗 997–1279px | 左欄 `clamp(256px, 19vw, 272px)`。章節目錄移到正文頂部。只有一節時直接顯示連結，多節才顯示可展開目錄。 |
-| 視窗 ≤996px | 收起側欄和桌面導覽，手機抽屜提供頁面及文章入口。[語言選單](../src/styles/navigation.css)在 ≤560px 顯示圖示。≤359px 隱藏可見站名，保留輔助技術可讀名稱。 |
-| 瀏覽容器 ≤41rem | 首頁只顯示四個主題，收藏及快速查閱改為單欄。收藏頁在容器 ≥39rem 為兩欄，≥60rem 為三欄。 |
-| 目錄容器 ≥60rem | 有 2–8 個分類且沒有篩選時，右側設 16rem 分類跳轉列。更窄或分類更多時改用展開式選單。 |
-| 正文容器 ≤36rem | 兩欄可複製表格逐列上下排列。一般闊表格在本身範圍捲動，鍵盤也可操作。 |
-| 視窗闊度 ≤620px 或高度 ≤500px | 搜尋對話框由 `min(700px, 94vw)`、高度上限 88dvh，改為 96vw、上限 98dvh，保留關閉按鈕。 |
-| 視窗高度 ≤420px | 日期、分類、行內章節目錄和跳轉列取消置頂，為橫向手機留出閱讀空間。 |
-
-斷點分為視窗及容器兩種。測試時要量度實際可用闊度，尤其是開啟側欄、放大字體及橫向觀看時。
-
-## 功能與用例
-
-### 搜尋、篩選與返回
-
-| 讀者操作 | 預期結果 | 主要檔案 |
-| --- | --- | --- |
-| 在首頁按 `/`，或在其他頁按 Ctrl+K、⌘K | 首頁聚焦搜尋框。全站快捷鍵開啟搜尋對話框。`/` 也可聚焦可見的私人清單篩選欄。跳過正在編輯的輸入欄及中文輸入法組字。 | [SearchBar](../src/theme/SearchBar/index.tsx) |
-| 搜尋欄保持空白 | 列出最多三篇最近瀏覽和三篇收藏，去除重複、失效和正在閱讀的項目，再列出所有主題、收藏及紀錄。 | [Find](../src/search/Find.tsx) |
-| 輸入錯誤代碼、帶引號的片語或中文詞語 | 首次有查詢而且有文章時才下載該語言索引。最多顯示十個結果，精確標題連到文章頂部，章節命中可直接跳轉。可縮窄至單一主題，失敗時保留輸入及提供重試。 | [排序規則](#搜尋與排序) |
-| 使用方向鍵、Enter 及 Esc | 上下鍵移動選取項目，Enter 打開選項，Esc 關閉建議或對話框。組字期間 Enter 留給輸入法。 | [搜尋樣式](../src/styles/search.css) |
-| 開啟 `/topics/<topic>/?category=<group>#references` | 只列出該分類及子分類的操作指南和參考資料。清除文字和分類後保留快速查閱範圍。一般分類連結只跳至標題。 | [主題卡](../src/directory/TopicCard.tsx) |
-| 篩選目錄，再進入文章並返回 | 公開篩選使用 `q` 和 `category`，畫面先變，150ms 後更新網址。返回時還原篩選、已顯示批次、捲動及連結焦點。記憶體保留最多 30 個返回位置。 | [清單狀態](../src/directory/useList.tsx) |
-| 在很長的文章側欄定位 | 同層超過 20 個連結時，瀏覽器先顯示目前文章附近的八個，可篩選或展開全部。靜態 HTML 保留完整清單。 | [DocSidebarItems](../src/theme/DocSidebarItems/index.tsx) |
-
-公開清單在計數不多於六個、沒有查詢和分類條件時隱藏篩選欄。零結果提供重設。若重設後輸入框消失，將焦點移到 H1。私人清單有內容便可搜尋，篩選字串只留在記憶體。
-
-### 閱讀與引用
-
-- **複製連結。** [文章工具](../src/article/Tools.tsx)保留網站和語言前綴，移除查詢及原有片段。複製章節時加上指定的 `#id`。剪貼簿不可用時提示手動複製。
-- **切換語言。** 優先沿用有效片段，其次尋找相同章節並按段內比例定位，再退回整頁比例。暫存位置以同一篇文章、不同語言及一分鐘內的切換為限。未有譯文時沿用英文並清楚標示。
-- **查表及複製。** `<!-- copy-column -->` 緊貼兩欄表格，每列首格只放一段行內程式碼。按複製只取該值。普通表格每欄要有表頭，數字欄可用 `---:`。詳見[內容模型](content-model.md#tables-and-code)。
-- **閱讀程式。** 直接顯示短片段。工具列標明語言，支援複製，行太長時可切換自動換行。長程式按用途用 `implementation`、`program` 或 `local` 收合。翻譯可用具名標記共用來源程式，避免複製出不同版本。
-- **放大圖表。** [SVG 檢視器](../src/theme/MDXComponents/Img.tsx)以圖片替代文字命名。用加減鍵按 25% 調整至 100%–500%，方向鍵平移，`0` 重設，Esc 返回。若站內 SVG 同時含 `data-lane="read"` 和 `data-lane="write"`，可分開突顯讀取或寫入路徑，按「全部路徑」還原。下載保留原圖。正文仍須解釋圖表。
-- **對照結果。** [Walkthrough](../src/theme/MDXComponents/index.tsx)顯示輸入、逐步決定、可展開詳情和結果。註明已核對、模擬或示意。第一個情境寫入靜態 HTML。需要操作時才在同一篇加入 `Experiment`，標題旁的入口連到 `#experiment`。空站沒有預設實驗。
-- **延伸閱讀。** 背景概念、手選文章、反向引用和最多三篇相同標籤建議依序去重。滑鼠指向或鍵盤聚焦可預覽摘要。捲過 `min(視窗高度 × 0.6, 420px)` 後才出現[回到頁首](../src/theme/BackToTopButton/index.tsx)，啟動後聚焦 H1 並保留網址。
-
-### 收藏、紀錄與資料安全
-
-1. 收藏按最近加入或本地化標題排序，每次顯示 24 篇。搜尋、主題和多個標籤採交集。按住卡片時暫停套用尚未完成的文字篩選，以免點選目標移位。切換主題清除已選標籤，保留搜尋和排序。第七個以後的標籤可以展開，已選標籤仍可移除。
-2. 紀錄保留最近 50 個不同的文章 ID。跨語言重看只更新同一項的位置與本機時間。沒有時間的項目歸入「較早前」。可以搜尋日期、時間和筆記資料。
-3. 移除後顯示五秒復原提示。鍵盤聚焦復原按鈕時暫停倒數。可在同頁按 Ctrl+Z 或 ⌘Z，編輯欄和對話框內除外。復原會保留其間新增的項目。
-4. 三語共用 `sam-notes-v1`，內容版本為 2。未知 ID 留在資料內，清單只顯示仍可開啟的文章。無法讀取、格式不符或寫入衝突時顯示警告，避免覆蓋原值。
-5. [備份與還原](../src/reading/Backup.tsx)在收藏頁進行。JSON 包含版本、收藏及紀錄的 ID，省略瀏覽時間。匯入上限 12 MiB，保留現有順序、合併及去重。資料只在瀏覽器處理。
-
-## 程式架構
+### Architecture
 
 ```text
 site.json + docs/ + i18n/
-       │
-       └─ scripts/library.mjs → scripts/prepare.mjs
-            ├─ .generated/library.json → Docusaurus 設定、側欄、主題路由
-            └─ .generated/public/search/<locale>.json → 有查詢時載入
+  └─ scripts/library.mjs → scripts/prepare.mjs
+       ├─ .generated/library.json → routes, sidebar and locale catalog
+       └─ .generated/public/search/<locale>.json → loaded on first query
 
-src/pages/ + src/theme/ + src/styles/ → build/（三語靜態頁面）
-       ├─ src/core/                 → 識別、排序、儲存格式
-       ├─ src/directory/、src/search/ → 目錄、篩選、章節搜尋
-       ├─ src/reading/、src/article/  → 個人清單、複製、切換語言
-       └─ scripts/check-build.mjs   → 路由、連結、語言、索引及錨點檢查
+Catalog + src/pages/ + src/theme/ + src/styles/
+  └─ Docusaurus → build/ → scripts/check-build.mjs
+       ├─ static HTML in three languages
+       └─ React adds search, filters, reading tools and personal lists
 ```
 
-[內容編譯器](../scripts/library.mjs)按 `docs/<topic>/<slug>.md` 或 `.mdx` 建立永久 ID。主題及分類設定可省略。[設定檔](../docusaurus.config.ts)只把當前語言的目錄交給 React，有文章路徑時才載入 Docs 外掛。只有未列出的文章時仍可直接開啟該頁，公開目錄和搜尋保持空白。
+A note has one identity across languages. Deriving it from the English path lets the author add a topic without registering routes. Retitling the note keeps bookmarks intact. Moving it requires a [plan for IDs and old URLs](content-model.md#identity-and-visibility).
 
-### 模組分工
+The [compiler](../scripts/library.mjs) derives each stable ID from the path under `docs/`. Topic and category metadata are optional. The [site configuration](../docusaurus.config.ts) exposes only the current locale's catalog to React. It loads the Docs plugin when there are article routes. A library with only unlisted notes still supports direct links and has an empty public catalog and search index.
 
-| 修改目的 | 從這裏開始 |
-| --- | --- |
-| 站名、介面、色彩及發佈路徑 | [文案設定](#更換站名和文案)、[樣式入口](../src/styles/site.css)、[網址計算](../scripts/location.mjs)、[Pages 設定](development.md#site-address) |
-| 文章、分類和排序 | [內容模型](content-model.md)、[目錄型別](../src/core/model.ts)、[側欄](../sidebars.ts)、[目前語言的資料](../src/useLibrary.ts) |
-| 主題卡、目錄、導覽及抽屜 | [頁面](../src/pages)、[目錄](../src/directory)、[共用控制項](../src/ui/Shared.tsx)、[長側欄](../src/theme/DocSidebarItems/index.tsx)、[手機導覽](../src/theme/Navbar/MobileSidebar/index.tsx) |
-| 搜尋及返回清單 | [搜尋介面](../src/search/Find.tsx)、[排序](../src/core/search.ts)、[清單狀態](../src/directory/useList.tsx) |
-| 文章工具、章節及延伸閱讀 | [版面](../src/theme/DocItem/Layout/index.tsx)、[文章工具](../src/article/Tools.tsx)、[MDX 元件](../src/theme/MDXComponents)、[行內程式碼](../src/theme/CodeInline)、[Markdown 處理](../scripts/markdown.mjs) |
-| 收藏、紀錄及復原 | [跨頁狀態](../src/theme/Root.tsx)、[操作及提示](../src/reading/Session.tsx)、[資料格式](../src/core/personal.ts)、[備份](../src/reading/Backup.tsx) |
-| 可複用檔案及建置檢查 | [新站清單](../scripts/starter.txt)、[建立工具](../scripts/new-site.mjs)、[靜態輸出檢查](../scripts/check-build.mjs) |
+### Search and ranking
 
-共用元件保持與主題無關。文章圖片放在筆記旁，專用元件可放在 `src/labs/<topic>/`，兩者均不加入新站清單。內部連結用 `@docusaurus/Link`，資源用 `useBaseUrl`，讓 Docusaurus 補上部署及語言前綴。先輸出可閱讀的靜態 HTML，待 React 接管後才套用網址篩選。瀏覽器儲存、剪貼簿及視窗尺寸只在 effect 或操作事件內讀取。
+Global search answers “Where is this value mentioned?” and indexes individual sections. A list answers “Which of these entries match?” using a smaller set of fields. A query can therefore find a section even when it finds no topic card.
 
-### 搜尋與排序
+The browser downloads the section index only when someone searches a populated library. This keeps the initial page smaller, at the cost of a request on first use. The query stays in the browser. If the request fails, the reader can retry without retyping.
 
-全站搜尋會讀章節，清單只篩選與當前頁面相關的欄位。因此同一個詞在兩處可以有不同結果。
-
-| 入口 | 比對內容 | 狀態 |
+| Entry point | Fields | State |
 | --- | --- | --- |
-| 首頁和搜尋對話框 | 標題、關鍵字、標籤、摘要、ID、主題路徑、章節標題和正文 | 查詢留在控制項 |
-| 所有主題 | 主題名稱、簡介和分類名稱 | 網址 `q`、`#references` |
-| 單一主題 | 分組名稱、文章標題、摘要、網址、關鍵字和標籤 | 網址另可帶 `category` |
-| 側欄 | 同層連結名稱 | 目前分支 |
-| 收藏及紀錄 | 文章資料，收藏另可按主題及標籤篩選，紀錄可查本地日期和時間 | 只留在記憶體 |
+| Home and global dialog | Title, keywords, tags, summary, ID, topic path, section headings and text | Current control |
+| All topics | Topic title, summary and category names | Shareable `q` and `#references` |
+| One topic | Group label, note title, summary, URL, keywords and tags | Also accepts `category` |
+| Sidebar | Sibling link labels | Current branch |
+| Bookmarks and history | Note metadata, plus topic names for bookmarks or local dates and times for history | In memory only |
 
-1. 每種語言的索引按文章 ID 儲存引言及各節的 `id`、`title` 和 `body`。缺譯時使用英文。載入時核對每個公開 ID 恰好一筆且各節格式正確。失敗或不完整的回應不留在快取，讀者可用原查詢重試。
-2. 排序前做 NFKC 正規化、轉小寫、合併空白並處理常用中英文問句。引號保留整個片語。所有不同詞項須在所選範圍的同一篇文章命中。長度一至四的英數詞項要有起始邊界，故 `git` 可找到 `.gitignore`，不會命中 `digit`。
-3. 完整標題命中時連到頁首。其餘結果優先比對標題，再看關鍵字、標籤、摘要及路徑。選擇涵蓋最多詞項的章節，同分時優先考慮章節標題。文章同分時按 ID 排序。只有零結果且查詢為單一未知的 5–32 個英文字母時，才嘗試一次編輯或相鄰字母對調。引號會停用拼字修正。
+1. Each locale's index holds an introduction and sections with `id`, `title` and `body` for each listed note. Missing translations use English. Validate every section and require one row per public ID. Discard failed or incomplete responses so Retry can fetch a fresh copy.
+2. Normalize the query with NFKC, lowercase it, collapse spaces and handle common English and Chinese question forms. Quoted phrases stay together. Every distinct term must match the same note in scope. Terms of one to four ASCII letters or digits require a leading boundary. For example, `git` matches `.gitignore` and skips `digit`.
+3. An exact title opens the note at the top. Other matches favor titles, then keywords and tags, then summaries and paths. Select the section covering the most terms. Prefer heading matches on a tie. Break equal note scores by ID.
+4. If nothing matches a single unknown word of 5–32 English letters, try a one-edit spelling correction, including adjacent transpositions. Quotes disable correction.
 
-### 排查搜尋
+### Storage and recovery
 
-- 先執行 `npm run note -- check`。在 `.generated/library.json` 查文章是否公開，再在 `.generated/public/search/<locale>.json` 查語言和章節。改動路徑或索引內容後重新產生資料並重啟開發伺服器。
-- 下載失敗時核對部署和語言前綴。章節錯誤時先查三語的 `{#id}`，再用相應建置執行 `npm run check:build`。
-- 修改排序前先在[搜尋測試](../tests/search.test.mjs)加入預期文章、章節、競爭結果及不應命中的查詢。用 `npm run evaluate:search` 確認。[閱讀測試](../tests/browser/reader.spec.ts)驗證三語查 `FIX-42` 直達 `#lookup` 和失敗重試，[大型目錄測試](../tests/browser/scale.spec.ts)驗證指定主題內靠近末端的文章仍可找到。
+A shared key keeps a single collection when the reader switches languages. Browsers scope local storage to an origin, so two projects on different paths need different prefixes. The key suffix and the data format have separate versions. Renaming a key would hide existing lists.
 
-### 資料保存與復原
+| Browser storage | Key | Contents |
+| --- | --- | --- |
+| `sessionStorage` | `sam-notes-locale-position` | Article, locale, time, section and relative position for a [language switch](#read-and-cite) |
+| `localStorage` | `sam-notes-v1` | `version: 2`, `bookmarks`, `history` and optional `visitedAt` shared across all three locales on this origin |
 
-`sessionStorage` 的 `sam-notes-locale-position` 記錄切換語言前的文章、語言、時間、章節及相對位置。[切換語言](#閱讀與引用)時優先採用網址的有效章節。`localStorage` 的 `sam-notes-v1` 儲存 `version: 2`、`bookmarks`、`history` 和可選的 `visitedAt`。三語共用同一來源的儲存空間。同一網域下的獨立站點即使路徑不同，也要各自設定 `storage`。
+Read the latest value before editing. Refresh on changes from other tabs and on page restoration. Resolve previous IDs through `former_ids`. Keep unknown IDs in storage and show only available notes in the lists.
 
-修改清單前先讀取最新值。其他分頁寫入或頁面重新顯示時同步。舊 ID 透過 `former_ids` 對應新文章。若讀寫失敗，暫時把修改留在記憶體。若失敗後另一分頁已寫入不同資料，保留該值。提醒讀者先[匯出目前清單](#收藏紀錄與資料安全)，再重新載入並另行檢查原值。
+If reading, parsing or writing fails, warn the reader and keep pending edits in memory. Preserve unreadable values and avoid overwriting changes from another tab after a failed write. [Export the current lists](#bookmarks-history-and-backups) before reloading and inspect the original value separately.
 
-寫作時按[建立筆記](../CONTRIBUTING.md#create-a-note)和[翻譯流程](content-model.md#translate-and-check)操作。改動後按[測試對照表](development.md#check-a-change)選擇指令，再用[手動驗收清單](development.md#手動驗收)檢查空白狀態、直接連結、失敗重試及再次到訪。
+## Interface and code reference
+
+### Module map
+
+| Change | Start here |
+| --- | --- |
+| Identity, styles or hosting | [Site copy](#change-the-site-copy), [styles](../src/styles/site.css), [URL resolution](../scripts/location.mjs), [Pages settings](development.md#site-address) |
+| Articles, groups and ordering | [Content model](content-model.md), [catalog types](../src/core/model.ts), [sidebars](../sidebars.ts), [locale data](../src/useLibrary.ts) |
+| Topic cards, lists and navigation | [Pages](../src/pages), [directory](../src/directory), [shared controls](../src/ui/Shared.tsx), [sidebar](../src/theme/DocSidebarItems/index.tsx), [mobile drawer](../src/theme/Navbar/MobileSidebar/index.tsx) |
+| Search and returning to lists | [Search UI](../src/search/Find.tsx), [ranking](../src/core/search.ts), [list state](../src/directory/useList.tsx) |
+| Articles and interactive content | [Layout](../src/theme/DocItem/Layout/index.tsx), [tools](../src/article/Tools.tsx), [MDX components](../src/theme/MDXComponents), [inline code](../src/theme/CodeInline), [Markdown processing](../scripts/markdown.mjs) |
+| Personal lists and recovery | [Root](../src/theme/Root.tsx), [session](../src/reading/Session.tsx), [storage model](../src/core/personal.ts), [backups](../src/reading/Backup.tsx) |
+| Reusable files and build checks | [Starter manifest](../scripts/starter.txt), [site generator](../scripts/new-site.mjs), [HTML checks](../scripts/check-build.mjs) |
+
+Keep shared components independent of subject matter. Store illustrations beside their notes and topic-specific components in `src/labs/<topic>/`. Exclude both from the starter manifest. Use `@docusaurus/Link` for internal routes and `useBaseUrl` for assets so links work under project and language prefixes.
+
+Render readable HTML first. Apply filters from the URL after hydration so the server and client initially display the same list. Access storage, the clipboard and viewport dimensions in effects or event handlers.
+
+### Visual design
+
+The following values describe the current implementation. When you change a component, compare the rendered page with its linked styles and update the affected values here.
+
+#### Home and navigation
+
+This sketch shows the empty state. The recent note belongs below the search field when one is available.
+
+```text
+[Mark  Site name]  Topics  Bookmarks  History       Search  Language  Theme
+
+                            Engineering notes
+                  [ Search notes, commands, APIs…       / ]
+
+Browse by topic                                             All topics →
+┌───────────────────────────────────────────────────────────────────────┐
+│                               Book icon                               │
+│                              No notes yet                             │
+│           Published notes will appear here, grouped by topic.         │
+└───────────────────────────────────────────────────────────────────────┘
+```
+
+- The brand links home. The 3.875rem desktop bar marks the current section. Search, language and theme controls sit on the right. The home page uses a compact search icon in the bar.
+- Center the two-part H1 on a subtle 19px dot grid. Cap the search field at 42rem wide and give it at least 3.65rem of height. The empty panel has rounded corners, a dashed border, a book icon, a status and a short explanation. Keep **All topics** available.
+- The first listed note replaces the empty panel with a topic card. Show up to six topics, or four in a narrow container. Show the latest available visit and up to three entries each for bookmarks and quick reference. Prefer different topics for quick references. Hide empty groups.
+- On mobile, move navigation into a drawer. Keep language, theme and search in the bar. Support Tab and Shift+Tab in the drawer. Escape closes it and returns focus to the trigger.
+
+#### Page structure
+
+| Page | Reading order | Behavior |
+| --- | --- | --- |
+| [Home](../src/pages/index.tsx) `/` | Heading, search, recent note, topics, optional lists | Focusing search offers shortcuts even on an empty site. Typing then explains that there are no notes. |
+| [All topics](../src/pages/topics.tsx) `/topics/` | Heading, tags link, filter, topic cards | The card heading opens the topic. Category links show counts. Omit absent categories and tags. |
+| [Topic](../src/directory/TopicPage.tsx) `/topics/<topic>/` | Topic name, return link, filters, groups, notes | Jumping keeps the list intact. Filtering narrows it. Preserve the heading for a single group. Show the summary and keywords for matches outside the title. |
+| [Tags](../src/theme/DocTagsListPage/index.tsx) `/docs/tags/` | Labels and counts | Follow Docusaurus permalinks to the [matching notes](../src/theme/DocTagDocListPage/index.tsx). An empty site has no tags link. |
+| [Note](../src/theme/DocItem/Layout/index.tsx) `/docs/<topic>/<slug>/` | Breadcrumbs, title, kind, verification date, actions | Omit reading time on references. Put background links before the body, then related reading, references and tags after it. |
+| [Bookmarks](../src/pages/bookmarks.tsx) `/bookmarks/` | Heading, backup, restore, filters, sorting, cards | Explain how to save a first note and allow restore while empty. Keep removal separate from opening a note. |
+| [History](../src/pages/history.tsx) `/history/` | Local date, time, note, save and remove actions | Offer bulk clearing only for a nonempty, unfiltered history. |
+| [Missing page](../src/theme/NotFound/index.tsx) | 404, localized heading, search and all topics | Infer the locale from the URL. The search link opens `/#search` in that language and focuses the field. |
+
+#### Color, typography and spacing
+
+[Site styles](../src/styles/site.css) load the [palette](../src/styles/palette.css) and map it to Infima. The site starts in dark mode and remembers the reader's theme choice. Code uses the GitHub and VS Dark themes.
+
+| CSS variable | Light | Dark | Use |
+| --- | --- | --- | --- |
+| `--surface-page` | `#fff` | `#0b1120` | Page and navigation |
+| `--surface-sidebar` | `#f8fafc` | `#0f172a` | Sidebar, cards and table headers |
+| `--surface-raised` | `#fff` | `#1e293b` | Inputs and overlays |
+| `--surface-selected` | `#eef2ff` | `#23304b` | Selected or hovered items |
+| `--surface-code` | `#f1f5f9` | `#1c2741` | Inline code |
+| `--text-primary` | `#0f172a` | `#f1f5f9` | Headings |
+| `--text-body` | `#26344a` | `#d6deec` | Body text |
+| `--text-muted` | `#475569` | `#a2b1c8` | Summaries, hints and counts |
+| `--border-subtle` | `#e2e8f0` | `#28354c` | Dividers |
+| `--border-control` | `#79869a` | `#74839d` | Control boundaries |
+| `--accent` | `#4f46e5` | `#a5b4fc` | Links and emphasis |
+| `--focus-ring` | `#4f46e5` | `#818cf8` | Keyboard focus |
+| `--success` | `#047454` | `#6ee7bc` | Success and selected topic icons |
+| `--warning` | `#92400e` | `#fbd38d` | Warnings and selected topic icons |
+| `--danger` | `#b42335` | `#fda4af` | Destructive actions |
+
+- Bundle Inter for Latin text and JetBrains Mono for code. Traditional Chinese fallbacks are PingFang HK, Noto Sans HK, Noto Sans TC and Microsoft JhengHei. Simplified Chinese uses PingFang SC, Noto Sans SC and Microsoft YaHei. No external font service is needed.
+- The home heading uses `clamp(2.4rem, 4.4vw, 3.45rem)`, weight 700 and line height 1.15. Narrow layouts use `clamp(1.8rem, 8.6vw, 2.4rem)`. Article text is 1.04rem with line height 1.75 in English and 1.82 in Chinese. At viewport widths up to 740px the text is 1rem.
+- Limit the site to 1480px, browsing to 1144px, narrow collections to 840px and article text to 48rem. Use `clamp(1rem, 3.5vw, 2.75rem)` gutters. Topic columns have a 19.75rem minimum capped at the available width, with 1rem gaps.
+- Use radii of 8px for controls, 10px for panels and 14px for cards. Aim for a 44px minimum height on primary targets. The focus outline is 2px with a 3px offset. Color changes take 150ms. [Reduced motion](../src/styles/motion.css) disables animations, transitions and smooth scrolling.
+
+#### Responsive layout
+
+Check the available container width as well as the viewport, especially with a sidebar, enlarged text or a phone in landscape.
+
+| Condition | Layout |
+| --- | --- |
+| Viewport ≥1280px | The [reader](../src/styles/reader.css) has a topic sidebar, article and 15rem sticky table of contents. Release the right column when there are no sections. |
+| Viewport 997–1279px | The sidebar is `clamp(256px, 19vw, 272px)` wide. Show a single section link or an expandable table of contents above the text. |
+| Viewport ≤996px | A drawer replaces desktop navigation and the sidebar. [Language controls](../src/styles/navigation.css) switch to an icon at 560px and below. At 359px and below, hide the visible site name and retain its accessible name. |
+| Library container ≤41rem | Limit home to four topics. Stack bookmarks and quick references. |
+| Library container ≥39rem or ≥60rem | The bookmarks page uses two or three columns, respectively. |
+| Directory container ≥60rem | An unfiltered topic with two to eight groups gets a 16rem jump rail. Use a disclosure menu in narrower containers or for more groups. |
+| Article container ≤36rem | Stack the cells of each copyable row. Keep ordinary wide tables scrollable by keyboard within their own regions. |
+| Viewport width ≤620px or height ≤500px | The search dialog changes from `min(700px, 94vw)` with a maximum height of 88dvh to 96vw with a maximum height of 98dvh. Keep the close control available. |
+| Viewport height ≤420px | Release sticky dates, category headings, inline contents and jump navigation to leave space for reading. |
+
+### Reader interactions
+
+#### Search, filter and return
+
+| Action | Expected behavior |
+| --- | --- |
+| Press `/` | [SearchBar](../src/theme/SearchBar/index.tsx) focuses the home search or a visible personal filter when available. Otherwise it opens search. Leave typed slashes and active input method composition alone. |
+| Press Ctrl+K or ⌘K | Open the global dialog. With an empty query, [Find](../src/search/Find.tsx) offers up to three recent notes and three bookmarks, skipping duplicates, unavailable IDs and the current note, then shortcuts to topics, bookmarks and history. |
+| Search for a code, phrase or Chinese term | Fetch the locale's index on the first nonempty query in a populated library. Show up to ten [ranked results](#search-and-ranking). Allow topic scoping when multiple topics exist. On failure keep the query and offer Retry. |
+| Use the keyboard | Up and Down change the selection. Enter opens it. During composition, leave Enter to the input method. Escape dismisses suggestions or closes the dialog. See [search styles](../src/styles/search.css). |
+| Follow `/topics/<topic>/?category=<group>#references` | Limit the group and its descendants to how-to and reference notes. A reset clears the query and category while keeping quick reference active. An ordinary [category link](../src/directory/TopicCard.tsx) only jumps. |
+| Return from a note | [List state](../src/directory/useList.tsx) updates the visible list immediately and the public URL after 150ms. Restore filters, loaded batches, scroll position and link focus on return. Keep up to 30 return positions in memory. |
+| Navigate a long sidebar | With over 20 sibling links, [sidebar items](../src/theme/DocSidebarItems/index.tsx) initially show eight near the active note after hydration. Readers can filter or expand the list. Static HTML includes all links. |
+
+Hide public filters at six or fewer entries when there is no query or category. Offer reset on an empty result. If the input disappears after reset, move focus to the H1. A populated personal list always has a filter and keeps its query in memory.
+
+#### Read and cite
+
+- **Copy a link.** [Article tools](../src/article/Tools.tsx) keep the site and locale prefixes. Remove the query and fragment for a whole-note link. Add the chosen `#id` for a section link. Offer manual copying when clipboard access fails.
+- **Switch languages.** Prefer a valid URL fragment. Otherwise restore the relative position in the matching section, then the proportion of the page. Only reuse a saved position for the same note in a different locale within one minute. Mark English fallback content.
+- **Copy a field or code sample.** Copy only the selected table value or code. Keep short examples visible. Label code by language, allow wrapping and fold longer supporting examples. Use [table markers and shared code blocks](content-model.md#tables-and-code) to keep values consistent.
+- **Inspect a diagram.** The [SVG viewer](../src/theme/MDXComponents/Img.tsx) uses the alt text as its name. Zoom by 25 percentage points from 100% to 500%, pan with arrow keys, reset with `0` and return with Escape. When a local SVG has both read and write lanes, highlight either or show all. Download the original file. Explain the diagram in the article.
+- **Compare outcomes.** A [walkthrough](../src/theme/MDXComponents/index.tsx) presents the input, decisions, optional detail and result. Use [evidence labels](../CONTRIBUTING.md#implementation-walkthroughs). Render the first case as static HTML. An optional `Experiment` on the same page can expose `#experiment` in the toolbar.
+- **Continue reading.** Show background first, then curated notes, incoming references and up to three tag-based suggestions. Deduplicate links. Reveal summaries on hover or keyboard focus. [Back to top](../src/theme/BackToTopButton/index.tsx) appears after `min(60% of viewport height, 420px)` of scrolling, focuses the H1 and preserves the URL.
+
+#### Bookmarks, history and backups
+
+- Show bookmarks in batches of 24, ordered by recent save or localized title. Apply text, topic and all selected tags together. Hold a pending filter while a card is pressed. Changing topics clears selected tags and preserves search and sort. Allow expansion after six tags and keep selected tags removable.
+- Keep the latest 50 distinct note IDs in history. Revisiting a note in another language updates its position and local timestamp. Group entries without a timestamp under **Earlier**. Support searches by local date, time and note details.
+- Offer undo for five seconds after removal. Pause the timer while the button has focus. Support Ctrl+Z or ⌘Z on the same page outside editors and dialogs. Preserve additions made after removal.
+- On the bookmarks page, [Back up and Restore](../src/reading/Backup.tsx) work locally. Export the version and ID lists without visit timestamps. Accept valid version 2 backups up to 12 MiB. Merge without duplicating existing items or changing their order. See [storage and recovery](#storage-and-recovery) for failure handling.
+
+## Change and troubleshoot the site
+
+### Change the site copy
+
+English (`en`) is the default. Hong Kong Traditional Chinese uses `zh-Hant` in URLs and `zh-Hant-HK` in HTML. Simplified Chinese uses `zh-Hans` for both. A language switch should keep the reader on the same page. Paths below omit the origin, deployment prefix and optional language prefix.
+
+| Change | Where to edit | What to preserve |
+| --- | --- | --- |
+| Site name, tagline or repository | `title`, `tagline` and `repository` in [site.json](../site.json) | Update all three README titles with the site name. Check [deployment overrides](development.md#site-address). |
+| Home heading | `locales.<locale>.heading` in [site.json](../site.json) | Supply two nonempty strings. The second uses the accent color. Keep a trailing space on the first English string where needed. |
+| Page description and search hint | `description` and `placeholder` in the same locale | Use examples of the values or commands readers will search for. |
+| Shared labels and accessible names | [useLibrary.ts](../src/useLibrary.ts) and component calls to `t(en, hk, cn)` | Check empty states, menus, announcements, buttons and 404 recovery in each locale. |
+| Docusaurus controls | `code.json` and `docusaurus-theme-classic/navbar.json` under [zh-Hant](../i18n/zh-Hant) and [zh-Hans](../i18n/zh-Hans) | Keep message keys stable. |
+| Mark, colors or fonts | [Site mark and favicon](../static/img/mark.svg), [palette](../src/styles/palette.css) and [font licenses](../static/licenses) | Update license files with any font changes. |
+| Personal lists | `storage` in [site.json](../site.json) | Keep the prefix when renaming a site. Give independent sites on the same origin distinct prefixes. |
+
+#### Codex prompt for copy changes
+
+Fill in the fields you want to change and remove unused placeholders. Separate the two heading parts with `|`.
+
+```text
+Read maintenance/DESIGN.md and update the site copy using the values below.
+Keep the existing text for omitted fields. Preserve the space between English words.
+Use natural Hong Kong Traditional Chinese and Simplified Chinese for their respective audiences.
+Check the navigation, empty states, accessible names and 404 page in all three languages.
+Keep the current URLs, storage key, interactions and layout. Do not create articles.
+Run npm run verify and npm run test:e2e. Report the changed files and results.
+
+Site name  <name>
+en         <first part | second part>  <description>  <search hint>
+zh-Hant    <first part | second part>  <description>  <search hint>
+zh-Hans    <first part | second part>  <description>  <search hint>
+```
+
+### Troubleshoot search
+
+1. Run `npm run note -- check` to validate sources and `npm run prepare:content` to refresh generated data. Check eligibility in `.generated/library.json` and section text in `.generated/public/search/<locale>.json`. Restart the development server after catalog changes.
+2. If the download fails, check the asset URL against the active project and locale prefixes. For the wrong section, compare `{#id}` across translations and run `npm run check:build` on the matching production build.
+3. Before changing ranking, add a [search test](../tests/search.test.mjs) with an expected ID and fragment, a competing note and a query that should miss. Run `npm run evaluate:search`. [Reader tests](../tests/browser/reader.spec.ts) cover `FIX-42` reaching `#lookup` across locales and retrying a partial index. [Scale tests](../tests/browser/scale.spec.ts) cover a scoped result near the end of a long list.
+
+For a wording issue in one note, follow [Create a note](../CONTRIBUTING.md#create-a-note) and [Translate and check](content-model.md#translate-and-check). For a change to shared search behavior, choose the [relevant tests](development.md#check-a-change) and review [manual acceptance](development.md#manual-acceptance).
 <!-- source-only:start -->
 
-## 建立另一個空站
+### Create an empty site
 
-以下建站及移植指令只保留在來源倉庫。從已有提交的來源項目根目錄執行，把 `field-notes` 和 `Field Notes` 換成新資料夾名稱及站名。整段指令可一起貼到終端機。任何一步失敗都會停止，避免誤改已有的目錄。
+Run this from a committed source checkout. Replace `field-notes` and `Field Notes` with the new folder name and title. Choose an unused path outside this repository under an existing parent directory. The folder name must use lowercase letters, digits and single hyphens. If Node 22 is already selected, omit `nvm use`.
 
 ```sh
 (
@@ -244,50 +274,52 @@ src/pages/ + src/theme/ + src/styles/ → build/（三語靜態頁面）
 )
 ```
 
-在瀏覽器開啟 `http://127.0.0.1:4317/field-notes/zh-Hant/`。移除 `zh-Hant/` 可預覽英文，改成 `zh-Hans/` 可預覽簡中。若已使用 [.nvmrc](../.nvmrc) 指定的 Node 22，可略過 `nvm use`。`npm run hooks` 只啟用新倉庫的本機 Git 檢查。
+Open `http://127.0.0.1:4317/field-notes/zh-Hant/`. Remove `zh-Hant/` for English or use `zh-Hans/` for Simplified Chinese. Stop the preview with Ctrl+C. The subshell stops at the first failed step. `npm run hooks` enables Git checks in the new repository only.
 
-[建立工具](../scripts/new-site.mjs)只讀取同一個 `HEAD` 和當中的[檔案清單](../scripts/starter.txt)。先提交想沿用的共用改動。父目錄須已存在，目標須在來源項目以外，使用小寫英數及連字號，且尚未建立。工具會拒絕原有目錄、同名儲存鍵及清單內的符號連結。
+The [generator](../scripts/new-site.mjs) reads the [manifest](../scripts/starter.txt) and its files from the same source commit (`HEAD`). Commit any shared changes you want to reuse first. It rejects an existing destination, a conflicting package name or storage key, and symlinks in the manifest.
 
-| 新站帶入 | 新站另行建立或留空 |
+| Included | Independent or empty |
 | --- | --- |
-| 三語介面、樣式、字型授權、內容工具、測試、維護指南和 GitHub Actions | `main` 沒有提交、分支歷史、標籤或遠端連線 |
-| 來源站已提交的 UI 文案和主題樣式 | 新站名、npm 名稱、獨立的本機儲存鍵和 `local/field-notes` 預覽設定 |
-| 英文及兩個譯文目錄的 `.gitkeep` | 無文章、博客、範例主題、翻譯紀錄、搜尋資料、瀏覽紀錄或既有建置產物 |
+| The three locales, UI, styles, fonts, licenses, authoring tools, tests, maintenance guides and GitHub Actions | An empty `main` branch, no prior commits, tags or remotes |
+| Committed interface copy and theme | New title, package name, storage prefix and local preview settings such as `local/field-notes` |
+| A `.gitkeep` in each article tree | No notes, blog posts, sample topics, review ledgers, personal data or previous build output |
 
-測試資料只在臨時目錄產生。這個項目專用的三個 Skill 和協作設定不會帶入新站。新站保留[文案修改指令](#給-codex-的文案修改指令)及日常維護指南。首次提交前，用 `git status --short --branch` 核對檔案，再按[Git 流程](development.md#git-workflow)逐項暫存和覆核。需要上線時再按[發佈指南](development.md#github-actions-and-pages)設定 GitHub。
+The new site keeps the [copy prompt](#codex-prompt-for-copy-changes). This section, the two prompts below, the three repository skills and the owner's collaboration preferences stay in the source project. Review `git status --short --branch` and follow the [Git workflow](development.md#git-workflow) before the first commit. Configure [Pages](development.md#github-actions-and-pages) when ready to publish.
 
-## 給 Codex 的指令
+### Codex prompts
 
-### 從目前項目建立全新的三語網站
+#### Create a new trilingual site
 
-在來源項目開啟 Codex，可直接貼上整段。示例選用新的資料夾及站名，也可以連同你自己的三語文案一起貼上。
+Paste this into Codex in the source repository. Replace the example folder and name and append any new site copy.
 
 ```text
-請閱讀 maintenance/DESIGN.md、AGENTS.md 和 site.json，以這個項目目前已提交的設計建立另一個 Docusaurus 網站。
-新目錄是 ../field-notes，站名是 Field Notes。先檢查 Git 狀態和目標路徑，保留來源項目及未提交的改動。
-執行 npm run new:site -- ../field-notes "Field Notes"。目標若已存在便停止寫入該目錄。
-之後只修改新站。保留英文預設、香港繁體中文、簡體中文、深淺色模式、導覽、空白畫面、搜尋、目錄、收藏、瀏覽紀錄、閱讀工具、測試和 GitHub Actions。
-用我提供的文案更新 site.json 和需要本地化的介面標籤。未提供的介面文字沿用原有三語版本。
-不要加入文章、假主題、博客、舊譯文、舊 Git 歷史、遠端連線、個人資料或追蹤服務。
-按 .nvmrc 選 Node，執行 npm ci --ignore-scripts --no-fund --no-audit、npm run note -- check --strict 和 npm run verify。
-如未安裝測試瀏覽器，先執行 npx playwright install chromium。執行 npm run test:e2e 和 SITE_BASE_URL=/ npm run test:empty。
-再用 npm run test:first、npm run test:reader 和 npm run test:scale 驗證之後加入內容的情況。測試資料只可出現在臨時目錄。
-檢查 1440px、390px 和 320px 三語畫面。確認正式建置每種語言都沒有文章路徑、主題或索引項目。
-最後列出預覽指令、文案位置、Git 狀態和驗證結果。不要推送或發佈。
+Read maintenance/DESIGN.md, AGENTS.md and site.json. Create a separate Docusaurus site from this project's committed design.
+Use ../field-notes as the new directory and Field Notes as the title. Inspect Git status and the target path first.
+Preserve the source and all uncommitted work. If the destination exists, leave it untouched.
+Run npm run new:site -- ../field-notes "Field Notes". Make subsequent changes only in the new site.
+Keep English as the default, Hong Kong Traditional Chinese and Simplified Chinese, both themes, navigation, empty states, search, topics, personal lists, article tools, tests and GitHub Actions.
+Apply my supplied copy to site.json and localized UI labels. Keep existing text for omitted fields.
+Leave the article trees empty. Exclude demonstration content, old translations, source Git history, remotes, personal data and tracking.
+Select Node using .nvmrc. Run npm ci --ignore-scripts --no-fund --no-audit, npm run hooks, npm run note -- check --strict and npm run verify.
+Install Chromium with npx playwright install chromium if needed. Run npm run test:e2e and SITE_BASE_URL=/ npm run test:empty.
+Use npm run test:first, npm run test:reader and npm run test:scale for populated scenarios. Keep test articles in isolated directories.
+Check all three locales at 1440px, 390px and 320px. Confirm zero production topics, article routes and search entries for each locale.
+Report the preview command, copy locations, Git state, results and any gaps. Do not push or publish.
 ```
 
-### 已有 Docusaurus 項目
+#### Adapt an existing Docusaurus site
 
-以下指令在目標項目使用。把 `<來源項目路徑>` 換成來源倉庫的絕對路徑，或相對於目標項目的路徑。
+Paste this into Codex in the target project. Replace `<source-path>` with an absolute path or one relative to the target project.
 
 ```text
-設計來源在 <來源項目路徑>。請先讀來源的 maintenance/DESIGN.md 和兩個項目的協作規則。
-保留目標站的 Git 歷史、未提交檔案、現有網址、已有內容及品牌。把來源當成唯讀設計參考。
-比對兩邊的 Docusaurus 版本、package.json、鎖檔、語言、路由和 theme 覆寫。列出衝突後逐項合併，不要整份覆蓋。
-對齊三語設定、色彩、字體、導覽、主題目錄、文章版面、搜尋與私人清單。每個外掛只註冊一次，每個首頁只保留一個路由。
-保留目標站原有 storage 鍵。若從未設定，使用一個跟來源站不同的穩定鍵。
-如果目標站沒有文章，維持空白，切勿加入展示內容。有文章才把原本的路由及文案接上新介面，提供舊連結的對照和驗證結果。
-在臨時目錄測試第一篇文章。按目標項目的測試指令執行建置及瀏覽器測試，參照來源的 maintenance/development.md 驗收三語、鍵盤、深淺色和手機版。
-回報改過的檔案、需要覆核的差異、未能執行的測試和本機預覽方法。不要推送或發佈。
+Use <source-path> as a read-only design reference. Read its maintenance/DESIGN.md and the collaboration instructions for both projects.
+Preserve the target's Git history, uncommitted files, URLs, content and branding.
+Compare Docusaurus versions, package.json, lockfiles, locales, routes and theme overrides. Identify conflicts and merge each change individually.
+Adapt the trilingual setup, colors, fonts, navigation, topic directory, article layout, search and personal lists.
+Register each plugin once and keep one home route per locale. Keep the target's existing storage key. If none exists, choose a stable prefix distinct from the source.
+Keep an empty target empty. If it has notes, connect existing routes and copy to the adapted UI. Document and test how previous URLs resolve.
+Test the first note in an isolated directory. Use the target project's build and browser commands.
+Use the source maintenance/development.md to check all three locales, keyboard operation, both themes and mobile layouts.
+Report changed files, differences needing review, tests run or skipped and how to preview locally. Do not push or publish.
 ```
 <!-- source-only:end -->

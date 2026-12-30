@@ -1,26 +1,26 @@
 ---
 name: design-principles
-description: 三語筆記站的文章、導覽、搜尋、翻譯或私人清單有多種可行做法時使用。判斷哪些取捨已定、哪些要交給使用者選擇，以及何時把反覆確認的偏好寫成原則。
+description: Use when choosing or reviewing a reader-facing trade-off in the trilingual notes site. Decide which choices follow an existing principle and which need the owner's input.
 ---
 
-# 誰來作決定
+# Decide who should choose
 
-先指出讀者從哪裏進入、要取得甚麼、失敗時會失去甚麼。用同一個情境對照[產品設計原則](../../../maintenance/DESIGN.md#產品設計原則)及本次要求。
+Identify the reader's entry point, intended result and cost of failure. Compare the options against the [product principles](../../../maintenance/DESIGN.md#product-principles) using the same reader scenario.
 
-- **已有決定就直接做。** 使用者已指定方向、既有原則有明確答案，或只是例行修正，直接處理並驗證。例如譯文漏了英文指定的 `{#lookup}`，補回目標，保留自然的中文標題。
-- **事實未明就先驗證。** 能用程式或小型實驗回答的問題，按[實證研究](../empirical-research/SKILL.md)找證據。技術效果相若時，選範圍小、容易撤回的改動。
-- **新的讀者取捨由使用者選。** 若不同選項會改變讀者看到的內容或操作方式，現有原則又未能決定，先給建議、主要代價及具體例子。等使用者選定才落實這部分，其間繼續不受影響的工作。只要求評估時，交代建議即可。
+- **Apply a settled choice directly.** Follow the owner's explicit direction and fix regressions against established behavior. For example, restore a missing `{#lookup}` target in a translation while keeping its natural heading.
+- **Check an uncertain fact.** Inspect the implementation or run a [small comparison](../empirical-research/SKILL.md). If two implementations deliver the same outcome, prefer the smaller reversible change.
+- **Bring a new product choice to the owner.** When the options change what readers see or can do and no principle settles the trade-off, give a recommendation, its cost and a concrete example. Wait for that choice while continuing independent work. For an assessment alone, stop at the recommendation.
 
-例如「我建議把這節寫成『速查表（Lookup）』，讓搜尋 `lookup` 的讀者直接到表格。代價是手機標題較長。只加關鍵字可保持短標題，但會開到文章頂部。這篇想採用哪一種？」
+For example, “I recommend adding ‘Lookup’ to this translated heading so a search for `lookup` opens the table directly. It lengthens the heading on phones. Adding only a keyword keeps it short but opens the article at the top. Which outcome matters more here?”
 
-## 已有取捨的適用範圍
+## Apply the principle at the right level
 
-- 直接開啟章節的人要看得到答案和限制，從頭讀的人要看得懂來龍去脈。實驗可選做，正文和首個實作結果在停用 JavaScript 後仍可讀。
-- 公開目錄可分享篩選網址。收藏、紀錄及其查詢留在瀏覽器。同步有疑問時保留原值和復原途徑。
-- 先分辨問題出在個別用詞、索引、排序還是畫面。單篇用詞先在該篇處理。若共用邏輯已違反既定行為，直接在共用層修正。
+- A direct link should expose the answer and its limits. A first read should explain why the example works. Keep experiments optional and the first result readable without JavaScript.
+- A public directory filter can be shared. Personal queries and lists stay in the browser. If a write may lose data, preserve the original and a recovery path.
+- Trace a search failure to the wording, index, ranking or interface. Fix an isolated term in its note. Fix shared behavior in the shared layer when it violates an agreed outcome.
 
-## 從個別選擇累積原則
+## Learn from repeated choices
 
-同類取捨在不同情境多次出現，而且使用者的選擇有相同理由時，由 Agent 歸納「在甚麼條件下，為何優先哪個結果，有甚麼例外」。用一個反例檢查適用範圍。只依據能核對的決定，單次選擇、沉默和實驗結果都不足以代表長期偏好。
+When the owner makes comparable choices for the same reason across different cases, infer the narrowest useful rule. State when it applies, what takes priority, why and where it stops. Check a counterexample. A single preference, silence or a successful experiment alone cannot establish a standing rule.
 
-把通則寫在這裏，能觀察的完成條件放入[項目目標](../project-goals/SKILL.md)，可重現的錯誤交給測試。交付時列明新增或修訂的原則、依據及例外。下次在相同範圍直接套用。若決定互相衝突或出現新代價，重新讓使用者選擇。
+Record a durable trade-off here. Put its observable outcome in [project goals](../project-goals/SKILL.md) and cover reproducible failures with tests. At delivery, identify any rule added or changed, the decisions behind it and its exceptions. Apply it directly within that scope. Reopen the choice if evidence conflicts or a new cost appears.

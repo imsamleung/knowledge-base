@@ -1,28 +1,28 @@
 ---
 name: empirical-research
-description: 三語筆記站有新想法、效能疑問、搜尋反例或未知的技術限制時使用。以隔離實驗比較現況和候選方案，分辨可以驗證的事實與仍需使用者決定的取捨。
+description: Use when a proposed feature, search result, performance claim or technical constraint in the notes site needs evidence. Compare the current behavior with a candidate in isolation. Skip routine fixes with a known answer.
 ---
 
-# 用證據縮小選擇範圍
+# Test the assumption that could change the decision
 
-對照[原則](../design-principles/SKILL.md)和[驗收條件](../project-goals/SKILL.md)，先說清楚改變哪一項因素、誰會得到甚麼改善，以及哪個結果會推翻假設。從[實作位置](../../../maintenance/DESIGN.md#模組分工)、測試及鎖定版本查證。涉及外部限制時核對該版本的官方資料。已有充分證據就停。
+Start with the [product principles](../../../maintenance/DESIGN.md#product-principles) and the relevant [acceptance criteria](../project-goals/SKILL.md). Identify one variable, the expected improvement for a reader and a result that would disprove it. Check the [owning module](../../../maintenance/DESIGN.md#module-map), existing tests and locked dependencies first. For an external constraint, verify the relevant version against official documentation. Stop when the available evidence answers the question.
 
-## 選最小的實驗
+## Choose the smallest useful comparison
 
-- 用相同輸入、語言及操作比較現況和候選方案。先重現問題，再改一個因素，保留至少一個應該不變的結果。只在[隔離副本](../../../tests/fixture.mjs)和獨立瀏覽器內用虛構資料，勿收集讀者活動或改動正式內容。
-- 結果排序先查[搜尋測試](../../../tests/search.test.mjs)的文章 ID、名次和章節。焦點、載入時序、語言切換才用相應[瀏覽器情境](../../../maintenance/development.md#check-a-change)。量度效能要記錄版本、裝置、資料量、快取和重複次數。差異在正常波動內時，說明暫時無法分辨。
-- 可穩定重現的缺陷，先讓回歸測試在舊行為下失敗，再驗證修正。測試通過只證明已量度的結果。措辭是否自然、操作是否易懂仍要試讀或觀察。
+- Reproduce the baseline. Keep inputs, locale and operation constant across variants. Change one factor and include a case that should remain unchanged. Use [isolated fixtures](../../../tests/fixture.mjs), fictional data and separate browser profiles. Preserve real notes, translations and personal lists.
+- For ranking, compare the note ID, position and fragment in [search tests](../../../tests/search.test.mjs). Use [browser scenarios](../../../maintenance/development.md#check-a-change) for focus, loading and language switches. For timing claims, report versions, device, data size, cache state, repeat count and variability. If normal variation covers the difference, call the result inconclusive.
+- For a reproducible bug, demonstrate a failing regression test before verifying the fix. Check comprehension and natural wording by reading the page or observing a reader. Do not collect reader activity.
 
-## 搜尋有結果，能否直達章節？
+## Can a query open the table directly?
 
-在 `reader` 副本保留 `fields/values/table` 的 `{#lookup}`。各版本分別用[內容編譯器](../../../scripts/library.mjs)產生索引，交給[搜尋引擎](../../../src/core/search.ts)。比較繁中和簡中查詢 `lookup` 的首個結果。
+Use separate `reader` fixtures for the baseline and each variant. Keep the `fields/values/table` note and its `{#lookup}` target fixed. Run [compile](../../../scripts/library.mjs) for each variant. Build the library with [indexOf](../../../src/core/model.ts). Pass that library and its matching locale index to [makeSearch](../../../src/core/search.ts). Compare the first hit for `lookup` in `zh-Hant` and `zh-Hans`.
 
-| 唯一改動 | 這組資料的觀察 |
+| Change from the baseline | Observed first hit in both Chinese editions |
 | --- | --- |
-| 保留原文「速查表」 | 沒有結果 |
-| 只把 `lookup` 加入 `keywords` | 找到文章，開啟頁首 |
-| 只把標題改成「速查表（Lookup）」 | 直接到 `#lookup` |
+| Keep the localized heading unchanged | No match |
+| Add `lookup` only to `keywords` | Correct note, top of page |
+| Append `（Lookup）` only to the localized heading | Correct note at `#lookup` |
 
-再查 `FIX-42`、中文「速查表」、完整文章標題和虛構代碼 `FIX-99-no-hit`。前兩者要到該節，標題到頁首，虛構代碼無結果。英文版的 `lookup` 仍要到同一節。這個對照能解釋搜尋差異，無法決定所有中文標題是否應加英文。
+Check that `FIX-42` and the original localized heading still lead to the section, the full note title opens the top, `FIX-99-no-hit` returns nothing and English `lookup` still reaches the section. Repeat the comparison when the fixture or ranker changes. These results explain the search effect in this case. They leave the choice of bilingual headings to the owner.
 
-交付時用「條件、觀察、限制、建議」說明結果。證據足夠就結束實驗。只要求研究時保留正式網站原狀。仍有新取捨時，帶着例子讓使用者選擇。
+Report the conditions, observations, limitations and recommendation. If asked only to investigate, leave production files unchanged. For a [new reader-facing choice](../design-principles/SKILL.md), take the evidence and a concrete example back to the owner.

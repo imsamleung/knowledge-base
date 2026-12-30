@@ -2,40 +2,40 @@
 
 [English](README.md) · [繁體中文](README.zh-Hant.md)
 
-这是一个基于 Docusaurus 的三语笔记站。英文、香港繁体中文和简体中文使用相同的界面。即使还没有文章，首页、全部主题、我的收藏、浏览记录和 404 页面均可访问。发布第一篇笔记后，系统会根据文件路径生成主题、侧边栏和搜索索引。
+这是一个基于 Docusaurus 的三语工程笔记站。读者可以直接打开章节、搜索命令，在浏览器中收藏笔记。作者可以从空站开始，先发布英文原文，再逐步添加繁体中文和简体中文译文。
 
-## 预览简体中文版
+## 在本地预览三种语言
 
-准备好 Git 和 npm，使用 [.nvmrc](.nvmrc) 指定的 Node 22。在项目根目录运行以下命令。如果已选好 Node 版本，可以跳过 `nvm use`。
+首次预览只在本地构建网站，不会发布或添加文章。请准备 Git、npm 和 Node 22.14 或更高的 22.x 版本。如果已选好兼容的 Node 版本，可以跳过 `nvm use`。
 
-```sh
-nvm use
-npm ci --ignore-scripts --no-fund --no-audit
-npm run start -- --locale zh-Hans --host 127.0.0.1 --port 4317 --no-open
-```
+1. 在刚下载的项目根目录中，按锁文件安装依赖并启动预览。`npm ci` 会重新创建本地依赖目录。
 
-打开 `http://127.0.0.1:4317/knowledge-base/zh-Hans/`。开发模式一次只加载一种语言。按 Ctrl+C 停止服务后，运行以下命令，即可在同一预览中切换三种语言。
+   ```sh
+   nvm use
+   npm ci --ignore-scripts --no-fund --no-audit
+   npm run build
+   npm run serve -- --host 127.0.0.1 --port 4317 --no-open
+   ```
 
-```sh
-npm run verify
-npm run serve -- --host 127.0.0.1 --port 4317 --no-open
-```
+2. 打开简体中文首页 `http://127.0.0.1:4317/knowledge-base/zh-Hans/`，切换到英文和香港繁体中文。你应该仍在首页，界面控件会随所选语言变化。
+3. 打开“所有主题”。空站会显示提示，没有示例文章。返回首页，按 `/`，确认焦点移到搜索框。
+4. 按 Ctrl+C 停止服务器。运行 `npm run note -- --preview concept` 可以查看笔记大纲，不会创建文件。
 
-英文首页是 `http://127.0.0.1:4317/knowledge-base/`，繁体中文版是 `http://127.0.0.1:4317/knowledge-base/zh-Hant/`。网址前缀取决于 [site.json](site.json) 和[部署配置](maintenance/development.md#site-address)。
+如果网址不同，请检查[网站前缀](maintenance/development.md#site-address)。需要边改边看时，可以启动[单语言开发服务器](maintenance/development.md#prepare-a-checkout)。
 
-## 日常修改
+## 按需查阅指南
 
-- **[修改文案](maintenance/DESIGN.md#更換站名和文案)**　在 [site.json](site.json) 设置站名、各语言的两段式首页标题、描述和搜索提示。已上线的站点请保留 `storage`，方便读者继续使用本地收藏和记录。
-- **写笔记**　运行 `npm run note -- --preview concept` 只会显示大纲。开始写作时，按[写作指南](CONTRIBUTING.md#create-a-note)创建草稿。英文可以先发布，译文审核后再上线。
-- **使用 Git**　先阅读 [.githooks](.githooks)，再运行一次 `npm run hooks` 启用本地检查。提交信息采用 Conventional Commits。本地验证不会发布网站。
+维护指南使用英文编写。以下链接直达相关章节。
 
-## 维护入口
-
-| 工作 | 文档 |
+| 需求 | 从这里开始 |
 | --- | --- |
-| 了解设计、定位代码 | [设计指南](maintenance/DESIGN.md) · [产品原则](maintenance/DESIGN.md#產品設計原則) · [架构](maintenance/DESIGN.md#程式架構) |
-| 写笔记、添加主题、翻译 | [写作](CONTRIBUTING.md) · [内容模型](maintenance/content-model.md) · [翻译](maintenance/content-model.md#translate-and-check) |
-| 检查搜索、收藏和浏览记录 | [搜索与筛选](maintenance/DESIGN.md#搜尋與排序) · [手动验收](maintenance/development.md#手動驗收) |
-| 测试、提交、配置 GitHub Pages | [开发流程](maintenance/development.md) · [自动化和部署](maintenance/development.md#github-actions-and-pages) · [协作指引](AGENTS.md) |
+| **入门教程** · 试用网站 | [在本地预览三种语言](#在本地预览三种语言) |
+| **操作指南** · 编写和维护笔记 | [创建笔记](CONTRIBUTING.md#create-a-note) · [整理主题](maintenance/content-model.md#organize-a-topic) · [翻译与审核](maintenance/content-model.md#translate-and-check) |
+| **操作指南** · 修改网站 | [修改文案](maintenance/DESIGN.md#change-the-site-copy) · [排查搜索问题](maintenance/DESIGN.md#troubleshoot-search) · [预览和排错](maintenance/development.md#preview-and-troubleshoot) |
+| **操作指南** · 验证和发布 | [选择测试](maintenance/development.md#check-a-change) · [手动验收](maintenance/development.md#manual-acceptance) · [Git 流程](maintenance/development.md#git-workflow) · [GitHub Pages](maintenance/development.md#set-up-and-maintain-publication) |
+| **技术参考** · 查阅规范 | [文章字段](maintenance/content-model.md#front-matter) · [布局](maintenance/DESIGN.md#visual-design) · [模块分工](maintenance/DESIGN.md#module-map) · [CI 触发条件](maintenance/development.md#events-and-gates) |
+| **设计说明** · 了解取舍 | [产品原则](maintenance/DESIGN.md#product-principles) · [系统架构](maintenance/DESIGN.md#architecture) · [搜索与排序](maintenance/DESIGN.md#search-and-ranking) · [数据保存与恢复](maintenance/DESIGN.md#storage-and-recovery) |
 
-搜索在浏览器中运行，收藏和浏览记录可以导出为 JSON。维护文档保留在仓库中，不会出现在笔记目录里。
+## 参与项目
+
+如需报告问题或提出修改建议，请参阅[贡献指南](CONTRIBUTING.md)和 [PR 模板](.github/pull_request_template.md)。[AGENTS.md](AGENTS.md) 说明如何与编程助手协作。[维护文档](maintenance)保留在仓库中，不会作为笔记发布。

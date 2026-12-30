@@ -1,14 +1,23 @@
-## Reader or maintainer outcome
+## What changed and why
 
-What can someone do after this change? Include a route or command that demonstrates it.
+<!-- Explain the reader or maintainer problem, the result and any relevant issue. -->
 
-## Review notes
+## How to review
 
-List any changed URLs, storage keys, translations, dependencies or deployment settings. Explain how existing data and direct links are preserved. For a visual change, include the relevant desktop and phone views.
+<!-- Give the starting state, route or command, and the expected result. For UI changes, include desktop and phone views with fictional data. -->
+
+## Impact
+
+<!-- Mention affected locales, direct links, saved data, dependencies or deployment settings where relevant. Describe any migration, fallback or recovery steps. Remove this section if it does not apply. -->
 
 ## Verification
 
-- [ ] The title is a Conventional Commit suitable for squashing.
-- [ ] I ran the checks for this change and listed the results and any gaps below.
-- [ ] I checked affected locales, fallbacks and keyboard behavior where applicable.
-- [ ] I reviewed the staged files for drafts, personal data and generated output.
+- Automated checks and results
+- Manual observations
+- Untested cases and reasons
+
+## Before submitting
+
+- [ ] The PR title follows Conventional Commits.
+- [ ] I reviewed the diff for private data, unintended drafts and generated files.
+- [ ] I checked affected locales, English fallback and keyboard behavior where applicable.

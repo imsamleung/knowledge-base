@@ -2,40 +2,40 @@
 
 [English](README.md) · [简体中文](README.zh-Hans.md)
 
-這是一個用 Docusaurus 建立的三語筆記站。英文、香港繁體中文及簡體中文共用同一套版面。即使未有文章，首頁、所有主題、我的收藏、瀏覽紀錄和找不到頁面都可以使用。發佈第一篇筆記後，系統會按檔案路徑建立主題、側欄及搜尋索引。
+這個 Docusaurus 三語筆記站方便讀者直接打開章節、搜尋指令，並在瀏覽器收藏工程筆記。作者可以由空站開始，先發佈英文原文，再逐步加入繁中和簡中譯文。
 
-## 預覽繁中版
+## 在本機預覽三種語言
 
-先安裝 Git 和 npm，使用 [.nvmrc](.nvmrc) 指定的 Node 22。在項目根目錄執行以下指令。若已選好 Node 版本，可略過 `nvm use`。
+首次預覽只會在本機建置網站，不會發佈或新增文章。請準備 Git、npm 和 Node 22.14 或以上的 22.x 版本。若已選好相容的 Node 版本，可略過 `nvm use`。
 
-```sh
-nvm use
-npm ci --ignore-scripts --no-fund --no-audit
-npm run start -- --locale zh-Hant --host 127.0.0.1 --port 4317 --no-open
-```
+1. 在剛下載的項目根目錄，按鎖檔安裝依賴並啟動預覽。`npm ci` 會重建本機的依賴目錄。
 
-開啟 `http://127.0.0.1:4317/knowledge-base/zh-Hant/`。開發模式每次只載入一種語言。按 Ctrl+C 停止後，執行以下指令便可在同一個預覽切換三種語言。
+   ```sh
+   nvm use
+   npm ci --ignore-scripts --no-fund --no-audit
+   npm run build
+   npm run serve -- --host 127.0.0.1 --port 4317 --no-open
+   ```
 
-```sh
-npm run verify
-npm run serve -- --host 127.0.0.1 --port 4317 --no-open
-```
+2. 開啟香港繁中首頁 `http://127.0.0.1:4317/knowledge-base/zh-Hant/`，切換至英文和簡中。你應該仍在首頁，控制項則會跟隨所選語言。
+3. 開啟「所有主題」。空站會顯示提示，沒有示範文章。返回首頁，按 `/`，確認焦點移到搜尋框。
+4. 按 Ctrl+C 停止伺服器。執行 `npm run note -- --preview concept` 可查看筆記大綱，過程不會建立檔案。
 
-英文首頁是 `http://127.0.0.1:4317/knowledge-base/`，簡中版是 `http://127.0.0.1:4317/knowledge-base/zh-Hans/`。網址前綴取決於 [site.json](site.json) 和[部署設定](maintenance/development.md#site-address)。
+若網址不同，請核對[網站前綴](maintenance/development.md#site-address)。需要一邊修改一邊預覽時，可啟動[單語開發伺服器](maintenance/development.md#prepare-a-checkout)。
 
-## 日常修改
+## 按需要查閱指南
 
-- **[更換文案](maintenance/DESIGN.md#更換站名和文案)**　在 [site.json](site.json) 設定站名、各語言的兩段式首頁標題、描述和搜尋提示。已使用的站點應保留原有 `storage`，方便讀者繼續使用本機收藏和紀錄。
-- **寫筆記**　執行 `npm run note -- --preview concept` 只會顯示大綱。決定動筆後再按照[寫作指南](CONTRIBUTING.md#create-a-note)建立草稿。英文可先發佈，譯文覆核後才上架。
-- **使用 Git**　先閱讀 [.githooks](.githooks)，再執行一次 `npm run hooks` 啟用本機檢查。提交訊息採用 Conventional Commits。本機驗證不會發佈網站。
+維護指南以英文撰寫。以下連結直達相關章節。
 
-## 維護入口
-
-| 工作 | 文檔 |
+| 需要 | 從這裏開始 |
 | --- | --- |
-| 了解設計和修改位置 | [設計指南](maintenance/DESIGN.md) · [產品原則](maintenance/DESIGN.md#產品設計原則) · [程式架構](maintenance/DESIGN.md#程式架構) |
-| 寫筆記、建立主題、翻譯 | [寫作](CONTRIBUTING.md) · [內容模型](maintenance/content-model.md) · [翻譯](maintenance/content-model.md#translate-and-check) |
-| 檢查搜尋、收藏及瀏覽紀錄 | [搜尋與篩選](maintenance/DESIGN.md#搜尋與排序) · [手動驗收](maintenance/development.md#手動驗收) |
-| 測試、提交、設定 GitHub Pages | [開發流程](maintenance/development.md) · [自動化及部署](maintenance/development.md#github-actions-and-pages) · [協作指引](AGENTS.md) |
+| **入門教學** · 試用網站 | [在本機預覽三種語言](#在本機預覽三種語言) |
+| **操作指南** · 撰寫和維護筆記 | [建立筆記](CONTRIBUTING.md#create-a-note) · [整理主題](maintenance/content-model.md#organize-a-topic) · [翻譯與覆核](maintenance/content-model.md#translate-and-check) |
+| **操作指南** · 修改網站 | [更換文案](maintenance/DESIGN.md#change-the-site-copy) · [排查搜尋問題](maintenance/DESIGN.md#troubleshoot-search) · [預覽與排錯](maintenance/development.md#preview-and-troubleshoot) |
+| **操作指南** · 驗證與發佈 | [選擇測試](maintenance/development.md#check-a-change) · [手動驗收](maintenance/development.md#manual-acceptance) · [Git 流程](maintenance/development.md#git-workflow) · [GitHub Pages](maintenance/development.md#set-up-and-maintain-publication) |
+| **技術參考** · 查閱規格 | [文章欄位](maintenance/content-model.md#front-matter) · [版面](maintenance/DESIGN.md#visual-design) · [模組分工](maintenance/DESIGN.md#module-map) · [CI 觸發條件](maintenance/development.md#events-and-gates) |
+| **設計說明** · 了解取捨 | [產品原則](maintenance/DESIGN.md#product-principles) · [程式架構](maintenance/DESIGN.md#architecture) · [搜尋與排序](maintenance/DESIGN.md#search-and-ranking) · [資料保存與復原](maintenance/DESIGN.md#storage-and-recovery) |
 
-搜尋在瀏覽器內執行，收藏及瀏覽紀錄可匯出成 JSON。維護文檔留在倉庫內，不會出現在筆記目錄。
+## 參與項目
+
+如要回報問題或建議改動，請參閱[貢獻指南](CONTRIBUTING.md)及 [PR 範本](.github/pull_request_template.md)。[AGENTS.md](AGENTS.md) 說明如何與編程助手協作。[維護文檔](maintenance)留在倉庫內，不會發佈成筆記。
