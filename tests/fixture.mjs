@@ -85,7 +85,12 @@ export function fixture(root, mode) {
   put('docs/examples/checks/basics.md', source('Basics', 'Check the expected value.', '', 'concept'));
   put(
     'docs/examples/archive/events/incoming.md',
-    source('Incoming events', 'Check a sample event.', '', 'how-to'),
+    source(
+      'Incoming events',
+      '## Check a sample event {#check}',
+      'prerequisites: [examples/checks/basics]',
+      'how-to',
+    ),
   );
   put('docs/examples/checks/http/_category_.json', '{"label":"HTTP","key":"http"}');
   put(
@@ -137,7 +142,11 @@ export function fixture(root, mode) {
     }
     put(
       docRoot(locale) + '/fields/values/table.md',
-      source(title, md.join('\n\n'), 'tags: [inspect]\nrelated: [fields/other]\nkeywords: [test-token]'),
+      source(
+        title,
+        md.join('\n\n'),
+        'tags: [inspect]\nprerequisites: [fields/other]\nrelated: [fields/other, examples/checks/basics]\nkeywords: [test-token]',
+      ),
     );
     put(
       docRoot(locale) + '/examples/checks/http/result.mdx',

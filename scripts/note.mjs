@@ -4,11 +4,11 @@ import { article, checkId, compile, docRoot, json, kinds, locales, read } from '
 
 const [op, first, second] = process.argv.slice(2);
 const outline = {
-  concept: ['Model', 'Mechanism', 'Limits'],
-  'how-to': ['Before you start', 'Steps', 'Check the result'],
-  reference: ['Interface', 'Options', 'Examples'],
+  concept: ['Model', 'Mechanism', 'Example', 'Trade-offs and limits'],
+  'how-to': ['Outcome', 'Before you start', 'Steps', 'Check the result'],
+  reference: ['Interface', 'Options', 'Examples', 'Limits'],
   tutorial: ['Goal', 'Set up', 'Try it', 'Check your work'],
-  lab: ['Question', 'Inputs', 'Run', 'Interpret the result'],
+  lab: ['Question', 'Inputs', 'Run', 'Interpret the result', 'Limits'],
 };
 
 function draft(kind, title) {

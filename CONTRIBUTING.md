@@ -32,6 +32,8 @@ Choose one primary purpose. The five values below are the site's supported artic
 
 For theory, explain the mechanism and trade-offs before naming a product. For a procedure, show the observable effect before the reader changes anything. Treat installation, replay and deeper material as optional whenever the answer can stand alone.
 
+In a reference, put the lookup table or signature near the top. Keep essential limits, version requirements and warnings next to the affected value or command. The site places optional background links after the reference body. For the other four kinds, it shows those links before the body. Keep required setup and safety steps in the article itself.
+
 ### Create a note
 
 1. Check the proposed path across languages and existing links. Use the source ID without `docs/` or an extension. Prefer short lowercase words separated by hyphens. Check [the ID rules](maintenance/content-and-translation.md#identity-and-visibility) before choosing a name.

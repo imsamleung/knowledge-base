@@ -21,6 +21,8 @@ export default function Article({ children }: Props) {
   const ui = useLanguage();
   const { t } = ui;
   const item = byId.get(metadata.id);
+  const reference = item?.kind === 'reference';
+  const background = item?.prerequisites.length ? <Connections note={item} background /> : null;
   const topic = item && topicsById.get(item.topic);
   const group = topic?.groups.find((g) => g.id === item?.group);
   const { change } = useSession();
@@ -104,7 +106,7 @@ export default function Article({ children }: Props) {
                 {item && (
                   <>
                     <span>{typeLabel(item.kind, t)}</span>
-                    {item.kind !== 'reference' && (
+                    {!reference && (
                       <span>
                         {item.minutes}
                         {t(' min read', ' 分鐘', ' 分钟')}
@@ -126,8 +128,9 @@ export default function Article({ children }: Props) {
               </div>
             </div>
             <StorageWarning />
-            {item && <Connections before note={item} />}
+            {!reference && background}
             {children}
+            {reference && background}
           </Content>
         </div>
         {item && <Connections note={item} />}

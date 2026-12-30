@@ -53,11 +53,11 @@ export function Copy({
   );
 }
 
-export function Connections({ note, before = false }: { note: Note; before?: boolean }) {
+export function Connections({ note, background = false }: { note: Note; background?: boolean }) {
   const { byId, notes } = useLibrary();
-  const { t } = useLanguage();
+  const { t, copy } = useLanguage();
   const [opened, setOpened] = useState<string>();
-  const exclude = new Set([note.id, ...(before ? [] : note.prerequisites)]);
+  const exclude = new Set([note.id, ...(background ? [] : note.prerequisites)]);
   function group(title: string, ids: string[], limit = Number.POSITIVE_INFINITY) {
     const items: Note[] = [];
     for (const id of ids) {
@@ -69,7 +69,7 @@ export function Connections({ note, before = false }: { note: Note; before?: boo
     }
     if (!items.length) return null;
     return (
-      <section className="connections">
+      <section className="connections" lang={copy.htmlLang}>
         <h2>{title}</h2>
         <ul>
           {items.map((item) => (
@@ -97,7 +97,7 @@ export function Connections({ note, before = false }: { note: Note; before?: boo
       </section>
     );
   }
-  if (before) return group(t('Background', '背景概念', '背景概念'), note.prerequisites);
+  if (background) return group(t('Background', '背景概念', '背景概念'), note.prerequisites);
   const references = notes.filter(
     (n) =>
       n.related.includes(note.id) || n.prerequisites.includes(note.id) || n.links?.includes(note.id),

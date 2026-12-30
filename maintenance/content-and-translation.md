@@ -46,7 +46,7 @@ sidebar_position: 10
 | `kind` | One of `concept`, `how-to`, `reference`, `tutorial` or `lab`. How-to and reference are included in quick reference. |
 | `description`, `summary` | Plain text. Catalog summaries prefer description, then summary, then up to 160 characters from the first paragraph. |
 | `keywords`, `tags` | Lists of distinct strings. Keywords can be localized. Use stable lowercase hyphenated tag IDs across languages. |
-| `related`, `prerequisites` | Distinct published note IDs without file extensions. No self-links or unavailable targets. Background appears before the body. Related links are shown after it. |
+| `related`, `prerequisites` | Distinct published note IDs without file extensions. No self-links or unavailable targets. References show background links after the answer. Other kinds show them before the body. Related links follow both. |
 | `former_ids` | Distinct prior IDs that do not conflict with any current or other former ID. |
 | `difficulty`, `last_verified` | Optional display text and a quoted calendar date in `YYYY-MM-DD` format. Only set the latter after checking the claim. |
 | `sidebar_position` | Finite number, default 100. Ties use the stable ID. |

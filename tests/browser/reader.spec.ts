@@ -203,6 +203,34 @@ test('removal, undo and a second import never duplicate bookmarks', async ({ pag
   await expect(page.locator('[data-entry]')).toHaveCount(2);
 });
 
+test('static references lead with answers while procedures keep their prerequisites', async ({
+  browser,
+  baseURL,
+}) => {
+  const page = await browser.newPage({ baseURL, javaScriptEnabled: false });
+  try {
+    for (const [prefix, background, related] of [
+      ['', 'Background', 'Related notes'],
+      ['zh-Hant/', '背景概念', '延伸閱讀'],
+      ['zh-Hans/', '背景概念', '延伸阅读'],
+    ]) {
+      await page.goto('./' + prefix + article);
+      const headings = page.locator('article h2');
+      await expect(headings.first()).toHaveAttribute('id', 'lookup');
+      await expect(page.locator('.connections h2').first()).toHaveText(background);
+      await expect(page.locator('.connections h2').nth(1)).toHaveText(related);
+      await expect(page.locator('.connections a[href*="/fields/other/"]')).toHaveCount(1);
+      await expect(headings.nth(2)).toHaveAttribute('id', 'end');
+      await expect(headings.nth(3)).toHaveText(background);
+      await page.goto('./' + prefix + 'docs/examples/archive/events/incoming/');
+      await expect(headings.first()).toHaveText(background);
+      await expect(headings.nth(1)).toHaveAttribute('id', 'check');
+    }
+  } finally {
+    await page.close();
+  }
+});
+
 test('walkthrough changes scenarios and its first result survives without JavaScript', async ({
   page,
   browser,
