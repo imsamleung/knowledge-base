@@ -7,7 +7,17 @@ import { Icon } from '../ui/Icon';
 import { Label } from '../ui/Shared';
 import site from '../../site.json';
 
-export function Copy({ section, text, label }: { section?: string; text?: string; label?: string }) {
+export function Copy({
+  section,
+  text,
+  label,
+  describedBy,
+}: {
+  section?: string;
+  text?: string;
+  label?: string;
+  describedBy?: string;
+}) {
   const { notify } = useSession();
   const { t } = useLanguage();
   const name =
@@ -30,7 +40,14 @@ export function Copy({ section, text, label }: { section?: string; text?: string
     }
   }
   return (
-    <button type="button" className="icon-button copy" onClick={copy} aria-label={name} title={name}>
+    <button
+      type="button"
+      className="icon-button copy"
+      onClick={copy}
+      aria-label={name}
+      aria-describedby={describedBy}
+      title={name}
+    >
       <Icon name={text !== undefined ? 'copy' : 'link'} size={section || text !== undefined ? 16 : 19} />
     </button>
   );

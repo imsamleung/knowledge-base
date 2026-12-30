@@ -166,14 +166,14 @@ Check the available container width as well as the viewport, especially with a s
 
 | Condition | Layout |
 | --- | --- |
-| Viewport ≥1280px | The [reader](../src/styles/reader.css) has a topic sidebar, article and 15rem sticky table of contents. Release the right column when there are no sections. |
+| Viewport ≥1280px | The [reader](../src/styles/reader.css) has a topic sidebar, article and 15rem sticky table of contents. Label the landmarks **Topic navigation** and **On this page** in the reader’s language. Release the right column when there are no sections. |
 | Viewport 997–1279px | The sidebar is `clamp(256px, 19vw, 272px)` wide. Show a single section link or an expandable table of contents above the text. |
 | Viewport ≤996px | A drawer replaces desktop navigation and the sidebar. [Language controls](../src/styles/navigation.css) switch to an icon at 560px and below. At 359px and below, hide the visible site name and retain its accessible name. |
 | Library container ≤41rem | Limit home to four topics. Stack bookmarks and quick references. |
 | Library container ≥39rem or ≥60rem | The bookmarks page uses two or three columns, respectively. |
 | Directory container ≥60rem | An unfiltered topic with two to eight groups gets a 16rem jump rail. Use a disclosure menu in narrower containers or for more groups. |
 | Article container ≤36rem | Stack the cells of each copyable row. Keep ordinary wide tables scrollable by keyboard within their own regions. |
-| Viewport width ≤620px or height ≤500px | The search dialog changes from `min(700px, 94vw)` with a maximum height of 88dvh to 96vw with a maximum height of 98dvh. Keep the close control available. |
+| Viewport width ≤620px or height ≤500px | Home search suggestions push the directory down. Keep the selected link in place until the click completes. The search dialog uses 96vw with a maximum height of 98dvh. Keep the close control available. |
 | Viewport height ≤420px | Release sticky dates, category headings, inline contents and jump navigation to leave space for reading. |
 
 ### Reader interactions

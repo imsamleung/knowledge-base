@@ -134,7 +134,7 @@ export default function Article({ children }: Props) {
         <Footer />
       </article>
       {!!visible.length && (
-        <aside className="article-outline">
+        <aside className="article-outline" aria-label={label}>
           <strong>{label}</strong>
           <TOC toc={visible} minHeadingLevel={2} maxHeadingLevel={6} />
         </aside>

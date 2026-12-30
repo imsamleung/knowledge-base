@@ -50,6 +50,51 @@ test('MDX search, section links and language changes share the rendered ID', asy
   }
 });
 
+test('a section heading names the content and the two sidebars have distinct names', async ({
+  page,
+  isMobile,
+}) => {
+  for (const [locale, sidebar, outline, title, copy] of [
+    ['', 'Topic navigation', 'On this page', 'Lookup table', 'Copy section link'],
+    ['zh-Hant/', '主題目錄', '本頁目錄', '速查表', '複製章節連結'],
+    ['zh-Hans/', '主题目录', '本页目录', '速查表', '复制章节链接'],
+  ]) {
+    await visit(page, locale + article);
+    await expect(page.locator('h2#lookup')).toHaveAccessibleName(title);
+    await expect(page.locator('#lookup .copy')).toHaveAccessibleName(copy);
+    await expect(page.locator('#lookup .copy')).toHaveAccessibleDescription(title);
+    if (isMobile) {
+      await expect(page.locator('.inline-outline summary')).toHaveText(outline);
+    } else {
+      await expect(page.getByRole('complementary', { name: sidebar })).toBeVisible();
+      await expect(page.getByRole('complementary', { name: outline })).toBeVisible();
+    }
+  }
+});
+
+test('phone suggestions leave the directory visible and accept the first tap outside', async ({
+  page,
+  isMobile,
+}) => {
+  for (const [width, height] of [
+    [320, 650],
+    [390, 844],
+    [844, 390],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await visit(page, 'zh-Hant/');
+    await page.locator('#search').fill('FIX-42');
+    await expect(page.locator('.home-search .result')).toBeVisible();
+    const panel = await page.locator('.home-search .suggestions').boundingBox();
+    const link = page.locator('.topic-title').first();
+    expect((await link.boundingBox())!.y).toBeGreaterThanOrEqual(panel!.y + panel!.height);
+    const destination = await link.getAttribute('href');
+    if (isMobile) await link.tap();
+    else await link.click();
+    await expect.poll(() => new URL(page.url()).pathname).toBe(destination);
+  }
+});
+
 test('search retries a truncated index without losing the question', async ({ page }) => {
   await page.route('**/search/en.json', (route) => route.fulfill({ json: [] }), { times: 1 });
   await visit(page);

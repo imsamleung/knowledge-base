@@ -227,6 +227,7 @@ Start at 1440×900 on desktop and 390×844 and 320×650 on mobile. Include 150% 
 
 - [ ] Check the desktop brand, links and actions for overlap. On mobile, navigate the drawer with Tab and Shift+Tab, press Escape and confirm focus returns to its trigger. Language and theme controls remain usable at 320px.
 - [ ] Follow the focus indicator past sticky bars and notices. Check that button names identify their action and target. With a screen reader, verify one main heading, the search field name, result announcements and dialog names.
+- [ ] On a wide article, distinguish the topic navigation from the page outline by name. Read a heading alone, then focus its copy button and confirm it identifies the section. On a phone, open home search suggestions and follow a topic card with one tap.
 - [ ] During Chinese input method composition, Enter should select a candidate without navigating. Type `/` inside an input. Close menus and dialogs with the keyboard and confirm the next focus position.
 - [ ] Enlarge text and check long titles and wide tables. The page should fit the viewport. Tables, code and zoomed diagrams may scroll within their own regions.
 - [ ] Inspect body text, hints, borders and focus in both themes. With reduced motion enabled, **Back to top** should jump immediately.

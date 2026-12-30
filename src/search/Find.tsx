@@ -74,12 +74,14 @@ export function Find({ close }: { close?: () => void }) {
     if (!modal && hash === '#search') input.current?.focus();
     if (modal) return;
     const outside = (event: Event) => {
+      // In-flow suggestions must stay put until the pressed link receives its click.
+      if (event.type === 'focusin' && !(event.target as Element).matches(':focus-visible')) return;
       if (!container.current?.contains(event.target as Node)) setOpen(false);
     };
-    document.addEventListener('pointerdown', outside);
+    document.addEventListener('click', outside, true);
     document.addEventListener('focusin', outside);
     return () => {
-      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('click', outside, true);
       document.removeEventListener('focusin', outside);
     };
   }, [modal, hash]);

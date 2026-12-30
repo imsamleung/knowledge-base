@@ -15,6 +15,14 @@ function SwitchTopic({ activePath, onItemClick, tabIndex }: Props) {
   const history = useHistory();
   const base = useBaseUrl('/');
   const box = useRef<HTMLLIElement>(null);
+  const label = ui.t('Topic navigation', '主題目錄', '主题目录');
+  useEffect(() => {
+    // The theme owns the outer landmark. Keep any label it supplies itself.
+    const sidebar = box.current?.closest('aside');
+    if (!sidebar || sidebar.matches('[aria-label], [aria-labelledby]')) return;
+    sidebar.setAttribute('aria-label', label);
+    return () => sidebar.removeAttribute('aria-label');
+  }, [label]);
   const active = notes.find((n) => base + n.href.slice(1) === activePath)?.topic;
   useEffect(() => {
     const frame = requestAnimationFrame(() => {

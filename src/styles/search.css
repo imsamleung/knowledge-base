@@ -184,11 +184,7 @@ kbd,
   }
   .home-search .suggestions {
     max-height: 50dvh;
-  }
-}
-@media (max-height: 500px) {
-  .home-search .suggestions {
-    position: relative;
+    position: static;
     margin-top: 0.7rem;
   }
 }
