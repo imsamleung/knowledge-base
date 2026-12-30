@@ -1,77 +1,25 @@
-# 三語筆記站設計與重建指令
+# 三語筆記站設計指南
 
-這份規格適用於空白網站，也適用於已有數百篇筆記的知識庫。讀者可以從首頁搜尋一個值、按主題找資料，或直接打開文章的某個章節。文章數量為零時，網站仍有完整的三語介面。
+[產品設計原則](#產品設計原則) · [更換站名和文案](#更換站名和文案) · [畫面規格](#畫面規格) · [功能與用例](#功能與用例) · [程式架構](#程式架構) · [手動驗收](development.md#手動驗收)
 
-[建立另一個空站](#建立另一個空站) · [給 Codex 的指令](#給-codex-的指令) · [更換站名和文案](#更換站名和文案) · [畫面規格](#畫面規格) · [功能與用例](#功能與用例) · [程式架構](#程式架構) · [驗收](#驗收)
+<!-- source-only:start -->
+[建立另一個空站](#建立另一個空站) · [給 Codex 的指令](#給-codex-的指令) · [套用到已有的 Docusaurus 項目](#已有-docusaurus-項目)
 
-## 建立另一個空站
+<!-- source-only:end -->
+## 產品設計原則
 
-**這個倉庫已經是空站。** 只想在這裏寫筆記，可直接看[繁中快速入門](../README.zh-Hant.md)。需要獨立項目時，從已有提交的來源倉庫根目錄執行以下指令。將 `field-notes` 和 `Field Notes` 換成新資料夾名稱及站名。
+讀者可以從任何一篇筆記或章節開始。設計和覆核時，先選定讀者要做的事，再說明他會看到甚麼、如何返回，以及操作失敗時怎樣復原。
 
-```sh
-nvm use
-npm run new:site -- ../field-notes "Field Notes"
-cd ../field-notes
-npm ci --ignore-scripts --no-fund --no-audit
-npm run hooks
-npm run note -- check --strict
-npm run verify
-npm run serve -- --host 127.0.0.1 --port 4317 --no-open
-```
+| 閱讀目的 | 頁面要提供甚麼 | 怎樣覆核 |
+| --- | --- | --- |
+| 第一次理解概念 | 問題、模型、運作機制、例子及限制。需要背景時提供簡短連結。 | 只打開這篇筆記，讀者能否解釋例子中的結果？ |
+| 查找一個值或步驟 | 可直接連結的章節、答案、適用版本、單位和限制。常用值可複製。 | 直接打開章節，標題有沒有被導覽列遮蓋？讀者能否在安裝工具前找到答案？ |
 
-在瀏覽器開啟 `http://127.0.0.1:4317/field-notes/zh-Hant/`。移除 `zh-Hant/` 可預覽英文，改成 `zh-Hans/` 可預覽簡中。若已使用 [.nvmrc](../.nvmrc) 指定的 Node 22，可略過 `nvm use`。`npm run hooks` 只啟用新倉庫的本機 Git 檢查。
-
-[建立工具](../scripts/new-site.mjs)只讀取同一個 `HEAD` 和當中的[檔案清單](../scripts/starter.txt)。先提交想沿用的共用改動。父目錄須已存在，目標須在來源項目以外，使用小寫英數及連字號，且尚未建立。工具會拒絕原有目錄、同名儲存鍵及清單內的符號連結。
-
-| 新站帶入 | 新站另行建立或留空 |
-| --- | --- |
-| 三語介面、樣式、字型授權、內容工具、測試、維護指南和 GitHub Actions | `main` 沒有提交、分支歷史、標籤或遠端連線 |
-| 來源站已提交的 UI 文案和主題樣式 | 新站名、npm 名稱、獨立的本機儲存鍵和 `local/field-notes` 預覽設定 |
-| 英文及兩個譯文目錄的 `.gitkeep` | 無文章、博客、範例主題、翻譯紀錄、搜尋資料、瀏覽紀錄或既有建置產物 |
-
-測試使用的虛構筆記由程式在臨時目錄產生。它們不會出現在新站。更換站名後再按下節調整首頁文案。新站首次提交前可用 `git status --short --branch` 和 `git diff --cached` 檢視內容。日後才按[發佈指南](automation.md)設定 GitHub。
-
-## 給 Codex 的指令
-
-### 從目前項目建立全新的三語網站
-
-在來源項目開啟 Codex，可直接貼上整段。示例選用新的資料夾及站名，也可以連同你自己的三語文案一起貼上。
-
-```text
-請閱讀 maintenance/DESIGN.md、AGENTS.md 和 site.json，以這個項目目前已提交的設計建立另一個 Docusaurus 網站。
-新目錄是 ../field-notes，站名是 Field Notes。先檢查 Git 狀態和目標路徑，保留來源項目及未提交的改動。
-執行 npm run new:site -- ../field-notes "Field Notes"。目標若已存在便停止寫入該目錄。
-之後只修改新站。保留英文預設、香港繁體中文、簡體中文、深淺色模式、導覽、空白畫面、搜尋、目錄、收藏、瀏覽紀錄、閱讀工具、測試和 GitHub Actions。
-用我提供的文案更新 site.json 和需要本地化的介面標籤。未提供的介面文字沿用原有三語版本。
-不要加入文章、假主題、博客、舊譯文、舊 Git 歷史、遠端連線、個人資料或追蹤服務。
-按 .nvmrc 選 Node，執行 npm ci --ignore-scripts、npm run note -- check --strict、npm run verify 和 npm run test:e2e。
-再用 npm run test:first、npm run test:reader 和 npm run test:scale 驗證之後加入內容的情況。測試資料只可出現在臨時目錄。
-檢查 1440px、390px 和 320px 三語畫面。確認正式建置每種語言都沒有文章路徑、主題或索引項目。
-最後列出預覽指令、文案位置、Git 狀態和驗證結果。不要推送或發佈。
-```
-
-### 已有 Docusaurus 項目
-
-以下指令在目標項目使用。先把來源項目放在旁邊，並把第一行改成實際路徑。
-
-```text
-設計來源在 ../knowledge-base。請先讀來源的 maintenance/DESIGN.md 和兩個項目的協作規則。
-保留目標站的 Git 歷史、未提交檔案、現有網址、已有內容及品牌。把來源當成唯讀設計參考。
-比對兩邊的 Docusaurus 版本、package.json、鎖檔、語言、路由和 theme 覆寫。列出衝突後逐項合併，不要整份覆蓋。
-對齊三語設定、色彩、字體、導覽、主題目錄、文章版面、搜尋與私人清單。每個外掛只註冊一次，每個首頁只保留一個路由。
-保留目標站原有 storage 鍵。若從未設定，使用一個跟來源站不同的穩定鍵。
-如果目標站沒有文章，維持空白，切勿加入展示內容。有文章才把原本的路由及文案接上新介面，提供舊連結的對照和驗證結果。
-在臨時目錄測試第一篇文章。完成後執行 npm run verify 及 npm run test:e2e，按設計指南驗收三語、鍵盤、深淺色和手機版。
-回報改過的檔案、需要覆核的差異、未能執行的測試和本機預覽方法。不要推送或發佈。
-```
-
-### 日後只換介面文案
-
-```text
-請按 maintenance/DESIGN.md 更新本項目的三語介面文案，使用下方提供的站名、首頁標題、描述和搜尋提示。
-保留英文標題斷詞所需的空格，香港繁中和簡中各自採用自然的用語。檢查導覽、空白提示、按鈕名稱和 404 頁面。
-保留網址、儲存鍵、互動和排版。不要建立文章。執行 npm run verify 和 npm run test:e2e，列出仍待我提供的文案。
-```
+- **按內容量調整介面。** 零篇時保留搜尋、導覽、語言切換及當前語言的空白提示。首篇沿用資料夾建立主題，標籤可省略。文章增加後，用摘要區分相近結果，分清跳轉和篩選，返回清單時還原位置和焦點。
+- **讓讀者自行選擇次序。** 按主題整理筆記，實驗放在文章內供選用。避免強制進度、獎勵和評分。停用 JavaScript 後仍能閱讀正文及第一個實作結果。
+- **照顧不同操作方式。** 導覽用連結，執行動作用按鈕。滑鼠指向時顯示的資訊，也要讓鍵盤和觸控用戶取得。兩種配色均要有清晰焦點、足夠點按範圍，並尊重減少動態效果設定。
+- **保持三語一致。** 控制項及提示跟隨介面語言。缺少譯文時標明英文原文。對應章節共用穩定識別碼，保留技術數值、參數及單位。
+- **保障私人資料。** 公開目錄的篩選可透過網址分享。私人篩選、瀏覽時間和清單留在瀏覽器，提供匯出、合併及復原。保留無法讀取的原始資料。用隔離測試驗證行為，避免追蹤讀者。
 
 ## 更換站名和文案
 
@@ -85,6 +33,21 @@ npm run serve -- --host 127.0.0.1 --port 4317 --no-open
 | 收藏與瀏覽紀錄 | `storage` 是穩定前綴。在同一網域建立另一個項目時使用不同值。已發佈項目只改站名時保留原值。 |
 
 網站預設語言為 `en`。繁中的路徑代號是 `zh-Hant`，HTML 語言是 `zh-Hant-HK`。簡中兩者均為 `zh-Hans`。切換語言保留所讀頁面。以下路徑均省略網域、項目前綴及可選的語言前綴。
+
+### 給 Codex 的文案修改指令
+
+填上要更改的欄位，刪去其餘括號及提示。每種語言的首頁標題用 `|` 分隔兩段。
+
+```text
+請按 maintenance/DESIGN.md 更新本項目的三語介面文案，使用下方提供的站名、首頁標題、描述和搜尋提示。
+保留英文標題斷詞所需的空格，香港繁中和簡中各自採用自然的用語。檢查導覽、空白提示、按鈕名稱和 404 頁面。
+保留網址、儲存鍵、互動和排版，沒有提供的欄位沿用原文。不要建立文章。執行 npm run verify 和 npm run test:e2e，列出改動及結果。
+
+站名  <全站名稱>
+en  <標題第一段 | 第二段>  <描述>  <搜尋提示>
+zh-Hant  <標題第一段 | 第二段>  <描述>  <搜尋提示>
+zh-Hans  <標題第一段 | 第二段>  <描述>  <搜尋提示>
+```
 
 ## 畫面規格
 
@@ -173,7 +136,7 @@ npm run serve -- --host 127.0.0.1 --port 4317 --no-open
 | --- | --- | --- |
 | 在首頁按 `/`，或在其他頁按 Ctrl+K、⌘K | 首頁聚焦搜尋框。全站快捷鍵開啟搜尋對話框。`/` 也可聚焦可見的私人清單篩選欄。跳過正在編輯的輸入欄及中文輸入法組字。 | [SearchBar](../src/theme/SearchBar/index.tsx) |
 | 搜尋欄保持空白 | 列出最多三篇最近瀏覽和三篇收藏，去除重複、失效和正在閱讀的項目，再列出所有主題、收藏及紀錄。 | [Find](../src/search/Find.tsx) |
-| 輸入錯誤代碼、帶引號的片語或中文詞語 | 首次有查詢而且有文章時才下載該語言索引。最多顯示十個結果，精確標題連到文章頂部，章節命中可直接跳轉。可縮窄至單一主題，失敗時保留輸入及提供重試。 | [排序規則](search.md) |
+| 輸入錯誤代碼、帶引號的片語或中文詞語 | 首次有查詢而且有文章時才下載該語言索引。最多顯示十個結果，精確標題連到文章頂部，章節命中可直接跳轉。可縮窄至單一主題，失敗時保留輸入及提供重試。 | [排序規則](architecture.md#search-and-filtering) |
 | 使用方向鍵、Enter 及 Esc | 上下鍵移動選取項目，Enter 打開選項，Esc 關閉建議或對話框。組字期間 Enter 留給輸入法。 | [搜尋樣式](../src/styles/search.css) |
 | 開啟 `/topics/<topic>/?category=<group>#references` | 只列出該分類及子分類的操作指南和參考資料。清除文字和分類後保留快速查閱範圍。一般分類連結只跳至標題。 | [主題卡](../src/directory/TopicCard.tsx) |
 | 篩選目錄，再進入文章並返回 | 公開篩選使用 `q` 和 `category`，畫面先變，150ms 後更新網址。返回時還原篩選、已顯示批次、捲動及連結焦點。記憶體保留最多 30 個返回位置。 | [清單狀態](../src/directory/useList.tsx) |
@@ -219,38 +182,72 @@ src/pages/ + src/theme/ + src/styles/ → build/（三語靜態頁面）
 
 [內容編譯](../scripts/library.mjs)按 `docs/<topic>/<slug>.md` 或 `.mdx` 建立永久 ID。主題及分類中繼資料均可省略。譯文沿用英文相對路徑。介面元件不需要知道任何實際主題。文章專用程式及資產放在獨立位置，避免列入新站清單。詳見[模組分工](architecture.md#where-to-make-a-change)。
 
-### 之後加入第一篇筆記
+寫作時按[建立筆記](../CONTRIBUTING.md#create-a-note)和[翻譯流程](translation.md)操作。改動後按[測試對照表](development.md#check-a-change)選擇指令，再用[手動驗收清單](development.md#手動驗收)檢查空白狀態、直接連結、失敗重試及再次到訪。
+<!-- source-only:start -->
 
-先預覽大綱。這條指令不會建立檔案。
+## 建立另一個空站
 
-```sh
-npm run note -- --preview concept
-```
-
-確定要開始寫作時，才執行以下示例。可換成自己的文章類型、路徑及標題。
+以下建站及移植指令只保留在來源倉庫。從已有提交的來源項目根目錄執行，把 `field-notes` 和 `Field Notes` 換成新資料夾名稱及站名。整段指令可一起貼到終端機。任何一步失敗都會停止，避免誤改已有的目錄。
 
 ```sh
-npm run note -- concept backend/cache-key "How cache keys work"
+(
+  set -e
+  nvm use
+  target=../field-notes
+  npm run new:site -- "$target" "Field Notes"
+  cd "$target"
+  npm ci --ignore-scripts --no-fund --no-audit
+  npm run hooks
+  npm run note -- check --strict
+  npm run verify
+  npm run serve -- --host 127.0.0.1 --port 4317 --no-open
+)
 ```
 
-這會建立 `docs/backend/cache-key.md` 草稿。寫好後移除 `draft: true` 及 `<!-- draft -->`，重新執行 `npm run verify`。系統會建立 `/topics/backend/` 和 `/docs/backend/cache-key/`。只有英文版本時，中文介面會清楚標明原文語言。[寫作步驟](../CONTRIBUTING.md#create-a-note)及[翻譯流程](translation.md)有完整說明。
+在瀏覽器開啟 `http://127.0.0.1:4317/field-notes/zh-Hant/`。移除 `zh-Hant/` 可預覽英文，改成 `zh-Hans/` 可預覽簡中。若已使用 [.nvmrc](../.nvmrc) 指定的 Node 22，可略過 `nvm use`。`npm run hooks` 只啟用新倉庫的本機 Git 檢查。
 
-## 驗收
+[建立工具](../scripts/new-site.mjs)只讀取同一個 `HEAD` 和當中的[檔案清單](../scripts/starter.txt)。先提交想沿用的共用改動。父目錄須已存在，目標須在來源項目以外，使用小寫英數及連字號，且尚未建立。工具會拒絕原有目錄、同名儲存鍵及清單內的符號連結。
 
-```sh
-npm run verify
-npx playwright install chromium
-npm run test:e2e
-SITE_BASE_URL=/ npm run test:empty
-npm run test:first
-npm run test:reader
-npm run test:scale
+| 新站帶入 | 新站另行建立或留空 |
+| --- | --- |
+| 三語介面、樣式、字型授權、內容工具、測試、維護指南和 GitHub Actions | `main` 沒有提交、分支歷史、標籤或遠端連線 |
+| 來源站已提交的 UI 文案和主題樣式 | 新站名、npm 名稱、獨立的本機儲存鍵和 `local/field-notes` 預覽設定 |
+| 英文及兩個譯文目錄的 `.gitkeep` | 無文章、博客、範例主題、翻譯紀錄、搜尋資料、瀏覽紀錄或既有建置產物 |
+
+測試資料只在臨時目錄產生。新站保留[文案修改指令](#給-codex-的文案修改指令)及日常維護指南。首次提交前，用 `git status --short --branch` 核對檔案，再按[Git 流程](development.md#git-workflow)逐項暫存和覆核。需要上線時再按[發佈指南](automation.md)設定 GitHub。
+
+## 給 Codex 的指令
+
+### 從目前項目建立全新的三語網站
+
+在來源項目開啟 Codex，可直接貼上整段。示例選用新的資料夾及站名，也可以連同你自己的三語文案一起貼上。
+
+```text
+請閱讀 maintenance/DESIGN.md、AGENTS.md 和 site.json，以這個項目目前已提交的設計建立另一個 Docusaurus 網站。
+新目錄是 ../field-notes，站名是 Field Notes。先檢查 Git 狀態和目標路徑，保留來源項目及未提交的改動。
+執行 npm run new:site -- ../field-notes "Field Notes"。目標若已存在便停止寫入該目錄。
+之後只修改新站。保留英文預設、香港繁體中文、簡體中文、深淺色模式、導覽、空白畫面、搜尋、目錄、收藏、瀏覽紀錄、閱讀工具、測試和 GitHub Actions。
+用我提供的文案更新 site.json 和需要本地化的介面標籤。未提供的介面文字沿用原有三語版本。
+不要加入文章、假主題、博客、舊譯文、舊 Git 歷史、遠端連線、個人資料或追蹤服務。
+按 .nvmrc 選 Node，執行 npm ci --ignore-scripts --no-fund --no-audit、npm run note -- check --strict 和 npm run verify。
+如未安裝測試瀏覽器，先執行 npx playwright install chromium。執行 npm run test:e2e 和 SITE_BASE_URL=/ npm run test:empty。
+再用 npm run test:first、npm run test:reader 和 npm run test:scale 驗證之後加入內容的情況。測試資料只可出現在臨時目錄。
+檢查 1440px、390px 和 320px 三語畫面。確認正式建置每種語言都沒有文章路徑、主題或索引項目。
+最後列出預覽指令、文案位置、Git 狀態和驗證結果。不要推送或發佈。
 ```
 
-第一次安裝測試瀏覽器後可以略過安裝指令。`test:e2e` 使用剛建置的網站，其餘四組在臨時目錄自行建置。不同桌面與手機尺寸共用同一套操作檢查。
+### 已有 Docusaurus 項目
 
-- [ ] 空站三個版本各有五個基本頁面。`npm run note -- check --strict` 顯示零篇公開筆記及零條文章路徑。三個搜尋索引均為空陣列。
-- [ ] 1440px 和 390px 在深淺色下都能完成搜尋、切換語言與返回。320px 可以打開抽屜、關閉並繼續鍵盤操作。
-- [ ] 第一篇、未翻譯、草稿、非公開清單文章、長目錄和空結果各有可預期的顯示方式。沒有文章時不會產生假的主題卡。
-- [ ] 頁面重載後保留公開篩選和章節位置。私人查詢、收藏、瀏覽紀錄及還原檔案不會進入網址或建置輸出。
-- [ ] 驗收後工作目錄沒有新增文章、測試資料、匯出檔或個人資料。更詳細的步驟見[手動驗收](../ACCEPTANCE.zh-Hant.md)。
+以下指令在目標項目使用。把 `<來源項目路徑>` 換成來源倉庫的絕對路徑，或相對於目標項目的路徑。
+
+```text
+設計來源在 <來源項目路徑>。請先讀來源的 maintenance/DESIGN.md 和兩個項目的協作規則。
+保留目標站的 Git 歷史、未提交檔案、現有網址、已有內容及品牌。把來源當成唯讀設計參考。
+比對兩邊的 Docusaurus 版本、package.json、鎖檔、語言、路由和 theme 覆寫。列出衝突後逐項合併，不要整份覆蓋。
+對齊三語設定、色彩、字體、導覽、主題目錄、文章版面、搜尋與私人清單。每個外掛只註冊一次，每個首頁只保留一個路由。
+保留目標站原有 storage 鍵。若從未設定，使用一個跟來源站不同的穩定鍵。
+如果目標站沒有文章，維持空白，切勿加入展示內容。有文章才把原本的路由及文案接上新介面，提供舊連結的對照和驗證結果。
+在臨時目錄測試第一篇文章。按目標項目的測試指令執行建置及瀏覽器測試，參照來源的 maintenance/development.md 驗收三語、鍵盤、深淺色和手機版。
+回報改過的檔案、需要覆核的差異、未能執行的測試和本機預覽方法。不要推送或發佈。
+```
+<!-- source-only:end -->

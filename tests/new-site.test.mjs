@@ -4,7 +4,8 @@ import { execFileSync } from 'node:child_process';
 import { chmodSync, existsSync, readFileSync, statSync, symlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { workspace } from './workspace.mjs';
-import { createSite, starterFiles } from '../scripts/new-site.mjs';
+import { checkGuides } from '../scripts/check-guides.mjs';
+import { createSite, starterFiles, starterGuide } from '../scripts/new-site.mjs';
 
 test('the starter manifest lists regular files and excludes articles, translations and experiments', () => {
   const files = starterFiles(readFileSync('scripts/starter.txt', 'utf8'));
@@ -13,6 +14,7 @@ test('the starter manifest lists regular files and excludes articles, translatio
     'scripts/new-site.mjs',
     'scripts/starter.txt',
     'docs/.gitkeep',
+    'maintenance/DESIGN.md',
     'package-lock.json',
     '.github/workflows/site.yml',
   ])
@@ -32,6 +34,32 @@ test('the starter manifest lists regular files and excludes articles, translatio
     assert.throws(() => starterFiles(path));
 });
 
+test('starter guides keep working links and commands without the source setup prompts', () => {
+  const read = (file) => readFileSync(file, 'utf8');
+  const files = starterFiles(read('scripts/starter.txt'));
+  const scripts = JSON.parse(read('package.json')).scripts;
+  const { errors } = checkGuides(files, scripts, (file) => {
+    const guide = starterGuide(file, read(file));
+    assert.doesNotMatch(guide, /source-only:|npm run new:site/, file);
+    assert.doesNotMatch(guide, /\r?\n\r?\n$/, file + ' ends with a blank line');
+    return guide;
+  });
+  assert.deepEqual(errors, []);
+});
+
+test('the design guide can be reused and rejects unbalanced source-only sections', () => {
+  const copy = (text) => starterGuide('maintenance/DESIGN.md', text);
+  const start = '<!-- source-only:start -->\r\n';
+  const end = '<!-- source-only:end -->\r\n';
+  const shared = '# Design\r\n\r\n## Layout\r\n';
+  const section = start + 'Setup\r\n' + end;
+  assert.equal(copy(section + shared + section), shared);
+  assert.equal(copy(shared), shared);
+  assert.throws(() => copy(start + shared), /Unclosed/);
+  assert.throws(() => copy(start + section + end), /Nested/);
+  assert.throws(() => copy(end + shared), /Unexpected/);
+});
+
 test('a starter snapshots only allowed files into a new repository and refuses overwrites', (t) => {
   const { root, put } = workspace(t);
   const source = join(root, 'source');
@@ -44,6 +72,8 @@ test('a starter snapshots only allowed files into a new repository and refuses o
     'docs/.gitkeep': '',
     '.githooks/commit-msg': '#!/bin/sh\nexit 0\n',
     'README.md': '# Example\n\nhttp://127.0.0.1:4317/notes/zh-Hant/\n',
+    'maintenance/DESIGN.md':
+      '# Design\n<!-- source-only:start -->\n## Setup\n<!-- source-only:end -->\n## Copy\n',
   };
   const names = [...Object.keys(files), 'scripts/starter.txt'];
   for (const [name, content] of Object.entries(files)) put('source/' + name, content);
@@ -78,6 +108,7 @@ test('a starter snapshots only allowed files into a new repository and refuses o
   assert.throws(() => createSite(source, destination, 'Changed'), /EEXIST/);
   const read = (file) => readFileSync(join(destination, file), 'utf8');
   assert.equal(read('README.md'), '# My Notes\n\nhttp://127.0.0.1:4317/my-notes/zh-Hant/\n');
+  assert.equal(read('maintenance/DESIGN.md'), '# Design\n## Copy\n');
   assert.equal(JSON.parse(read('site.json')).storage, 'my-notes');
   assert.equal(JSON.parse(read('site.json')).repository, 'local/my-notes');
   assert.equal(JSON.parse(read('package.json')).name, 'my-notes');

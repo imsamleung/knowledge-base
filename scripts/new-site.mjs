@@ -37,6 +37,26 @@ export function starterFiles(list) {
   return files;
 }
 
+// The source guide keeps the setup prompts and their navigation together.
+// A generated guide has no markers and can be reused as-is.
+export function starterGuide(file, markdown) {
+  if (file !== 'maintenance/DESIGN.md') return markdown;
+  const shared = [];
+  let sourceOnly = false;
+  for (const line of markdown.split('\n')) {
+    const marker = line.trim();
+    if (marker === '<!-- source-only:start -->') {
+      if (sourceOnly) throw Error('Nested source-only section in ' + file);
+      sourceOnly = true;
+    } else if (marker === '<!-- source-only:end -->') {
+      if (!sourceOnly) throw Error('Unexpected source-only end in ' + file);
+      sourceOnly = false;
+    } else if (!sourceOnly) shared.push(line);
+  }
+  if (sourceOnly) throw Error('Unclosed source-only section in ' + file);
+  return shared.join('\n');
+}
+
 export function createSite(source, output, title) {
   if (process.env.GIT_DIR || process.env.GIT_WORK_TREE || process.env.GIT_INDEX_FILE)
     throw Error('Run this command outside a Git hook');
@@ -76,8 +96,7 @@ export function createSite(source, output, title) {
   const project = site.repository.split('/')[1];
   for (const [file, content] of files) {
     if (!file.endsWith('.md')) continue;
-    let copy = content
-      .toString()
+    let copy = starterGuide(file, content.toString())
       .replaceAll(':4317/' + project + '/', ':4317/' + name + '/')
       .replaceAll('`' + site.storage + '-v1`', '`' + name + '-v1`')
       .replaceAll('`' + site.storage + '-locale-position`', '`' + name + '-locale-position`');

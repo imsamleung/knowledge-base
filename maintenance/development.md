@@ -1,4 +1,6 @@
-# Development and Git
+# Development, verification and Git
+
+[Setup](#prepare-a-checkout) · [Tests](#check-a-change) · [Preview and troubleshooting](#preview-and-troubleshoot) · [Git workflow](#git-workflow) · [手動驗收](#手動驗收)
 
 ## Prepare a checkout
 
@@ -24,9 +26,9 @@ Development includes drafts and serves one language at a time. Add `--locale zh-
 | --- | --- |
 | Guides only | `npm run check`, test documented commands and open external links |
 | Source or articles | `npm run verify` |
-| Search and relationships | `npm run evaluate:search` and `npm run check:links -- --list` |
+| Search and relationships | `npm run evaluate:search` and `npm run check:links -- --list` · [Search cases](architecture.md#check-search) |
 | Language coverage | `npm run check:i18n` or `npm run note -- check --strict` |
-| Layout, reader behavior or deployments | `npm run test:e2e` after building, then [manual checks](../ACCEPTANCE.zh-Hant.md) |
+| Layout, reader behavior or deployments | `npm run test:e2e` after building, then [manual checks](#手動驗收) |
 | Empty site at the domain root | `SITE_BASE_URL=/ npm run test:empty` |
 | First published note | `npm run test:first` |
 | Full article and personal tools | `npm run test:reader` |
@@ -34,17 +36,7 @@ Development includes drafts and serves one language at a time. Add `--locale zh-
 
 `npm run check` inspects the Git index and non-merge commit subjects, checks formatting, runs Oxlint, checks guide paths, anchors and known npm commands, then validates content. `npm run verify` adds Node tests, a fresh production build with HTML inspection, and strict type checking. Run `npm run format` for code formatting and review the resulting diff.
 
-For browser tests, install the matching Chromium once. The tests start their own static servers. Leave the project preview stopped on those ports.
-
-```sh
-npx playwright install chromium
-npm run verify
-npm run test:e2e
-SITE_BASE_URL=/ npm run test:empty
-npm run test:first
-npm run test:reader
-npm run test:scale
-```
+Before the first browser run, install Chromium with `npx playwright install chromium`. Each suite starts its own static server. Keep its port free.
 
 [Playwright](../playwright.config.ts) uses 1440×900 desktop and 390×844 touch contexts with additional narrow-screen checks. `test:e2e` reads the real build on port 4371. The other four scenarios use ports 4372–4375. To move a single suite, set `NOTES_TEST_PORT=4471` on its command. Use `npm run test:reader -- --grep "shared filters"` to focus a case.
 
@@ -57,7 +49,7 @@ npm run build
 npm run serve -- --host 127.0.0.1 --port 4317 --no-open
 ```
 
-Open `http://127.0.0.1:4317/knowledge-base/` or the [configured prefix](automation.md#site-address). Check a deep link and the language chooser in this all-locale preview. After a successful `npm run verify` you already have a build.
+Skip the build step after a successful `npm run verify`. Open the [local URL for each locale](#手動驗收) under the [configured prefix](automation.md#site-address). Check a deep link and switch languages.
 
 | Symptom | First check |
 | --- | --- |
@@ -86,7 +78,7 @@ Use a focused branch from a verified main and review any existing edits before s
 1. Choose a type from `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style` and `test`. Add a short lowercase kebab-case scope when useful. Describe the effect in an imperative phrase. A breaking change uses `!` and an explanation in the body.
 2. Keep the subject within 72 characters, without a trailing full stop or spaces. Separate an optional body with a blank line. The checker exempts the automated `build(deps)` and `ci(actions)` prefixes from the length limit. Use the same convention in PR titles.
 3. Stage only reviewed paths. Inspect the staged patch, including generated lockfile changes if dependencies changed. The pre-commit guard checks whitespace, ignored files and selected private-value patterns. Review for private data manually as well.
-4. Commit related changes together. The local commit-msg hook checks a proposed message. CI also validates all reachable non-merge commits. A new project has no commits until its first intentional snapshot.
+4. Commit related changes together. The local commit-msg hook checks a proposed message. CI also validates all reachable non-merge commits.
 
 The following example assumes you have already changed the English guide on a focused branch.
 
@@ -100,6 +92,55 @@ npm run check:commits
 git status --short --branch
 ```
 
-For a new reusable file, add its exact path to [the starter manifest](../scripts/starter.txt) in the same commit and exercise [the generator](DESIGN.md#建立另一個空站) from that commit. Keep content, translated bodies, machine settings and experiments out of the manifest. Update package versions and `package-lock.json` together. Rerun verification after dependency changes.
+When adding or moving shared files, update [the starter manifest](../scripts/starter.txt) in the same commit. Keep notes, translated bodies, machine settings and experiments out of it. Update package versions and `package-lock.json` together and rerun verification after dependency changes.
 
-Before any remote operation, inspect `git remote -v` and confirm the intended repository. A fresh history is independent of a previous repository at the same path. Prefer a new empty remote when establishing a new project. Keep any existing shared history intact. [Automation](automation.md) describes branch checks and deployment.
+Before a remote operation, check `git remote -v` and confirm the destination. See [Automation](automation.md) for branch checks and deployment.
+
+## 手動驗收
+
+先按[測試對照表](#check-a-change)執行相關檢查，再啟動[三語預覽](#preview-and-troubleshoot)。使用獨立的瀏覽器設定檔及虛構備份，避免改動日常使用的收藏及紀錄。若已更改[部署路徑](automation.md#site-address)，請替換下表的網址前綴。
+
+| 語言 | 本機網址 | HTML 語言 |
+| --- | --- | --- |
+| English | `http://127.0.0.1:4317/knowledge-base/` | `en` |
+| 繁體中文 | `http://127.0.0.1:4317/knowledge-base/zh-Hant/` | `zh-Hant-HK` |
+| 简体中文 | `http://127.0.0.1:4317/knowledge-base/zh-Hans/` | `zh-Hans` |
+
+桌面以 1440×900 開始，手機測 390×844 和 320×650。額外測一次 150% 字體、短橫向視窗、僅鍵盤及減少動態效果。每個語言至少切換一次深淺色。記錄裝置、瀏覽器、路徑、操作及實際結果。
+
+### 空白網站
+
+- [ ] 執行 `npm run note -- check --strict`。空站應為零篇公開筆記、零條文章路徑。建置檢查列出三種語言，每種五個 HTML 頁面，搜尋索引均為空陣列。
+- [ ] 首頁有站名、兩段式標題、搜尋、按主題瀏覽及空白提示。沒有示範卡、文章、博客、預設標籤、假收藏或虛構紀錄。
+- [ ] 點「所有主題」後可返回首頁。收藏頁交代如何收藏並可還原備份，沒有資料時停用備份。紀錄頁沒有清除按鈕。
+- [ ] 在首頁按 `/`，鍵盤焦點進入搜尋。按 Ctrl+K 或 ⌘K，對話框提供三個常用入口。用方向鍵和 Enter 導覽，按 Esc 關閉。輸入文字後看到當前語言的空白提示。
+- [ ] 切換語言後仍在相同頁面。從每種語言的首頁網址加上 `missing-page/`，應收到 404。確認頁名、返回所有主題及搜尋按鈕。點搜尋後應返回相應語言的首頁並聚焦輸入框。
+- [ ] 關閉 JavaScript 後重新開啟首頁，仍可閱讀標題、空白提示並連到所有主題。
+
+### 導覽和無障礙
+
+- [ ] 1440px 時站名、主要連結及右側操作沒有重疊。手機打開抽屜，可用 Tab、Shift+Tab 巡覽，Esc 關閉後回到觸發按鈕。320px 時仍可切換語言和明暗。
+- [ ] Tab 焦點一直可見，沒有被置頂欄或通知遮蓋。按鈕名稱能交代操作及對象。用讀屏軟件確認每頁一個主要標題、搜尋框名稱、結果狀態和對話框名稱。
+- [ ] 在中文輸入法選字時按 Enter 只會選字。輸入欄內的 `/` 可正常輸入。鍵盤可關閉選單及對話框，焦點有合理去向。
+- [ ] 長標題、放大字體及闊表格不會令整頁橫向捲動。表格、程式碼及放大圖表在各自範圍可捲動。
+- [ ] 深淺模式下可辨識內文、次要資訊、邊界及焦點。啟用減少動態效果後，回到頁首不會平滑捲動。
+
+### 有文章時的測試
+
+空站可用[隔離測試](#check-a-change)驗證以下情境。需要人手覆核時，在獨立的測試副本加入虛構筆記，保留正式內容目錄原狀。
+
+| 情境 | 核對結果 |
+| --- | --- |
+| 首篇英文筆記 | 三語目錄各有一個主題。中文頁保留本地化控制項及英文原文提示。沒有多餘的篩選或空目錄。 |
+| 草稿及未列出的筆記 | 正式建置排除草稿。未列出的筆記可透過直接連結開啟，不會出現在公開目錄或搜尋結果。 |
+| 大型目錄 | 首頁最多六個主題，窄版四個。完整目錄可找到最後一個主題。分類跳轉保留全部文章，篩選才收窄清單。上一頁還原批次、位置及焦點。 |
+| 分享目錄 | 帶 `q`、`category` 和 `#references` 的網址可直接開啟及重載，沒有 React 初始化錯誤。重設篩選保留快速查閱範圍。 |
+| 搜尋失敗 | 模擬索引下載失敗，確認輸入仍在。恢復連線後重試，選擇結果能到正確的語言和章節。 |
+| 直接進入章節 | 標題在置頂欄下方。複製整篇時移除查詢和片段，複製章節保留正確片段。切換語言後仍讀到對應段落。 |
+| 文章工具 | 只複製表格指定值。程式碼展開後可讀，複製不帶工具列文字。放大圖表、切換讀寫路徑、用方向鍵移動、重設並以 Esc 返回。首個實作結果在停用 JavaScript 後可讀。 |
+| 收藏與紀錄 | 同一文章跨語言只佔一個 ID。按住卡片期間不會因搜尋結果更新而移位。私人篩選不寫入網址，收藏、紀錄及備份不會進入建置輸出。紀錄最多 50 篇。移除後可在五秒內復原，聚焦復原按鈕會暫停倒數。 |
+| 備份與故障 | 匯出檔不包含時間。相同檔案連續匯入不會複製項目。錯誤版本或大於 12 MiB 的檔案會被拒絕。無法讀取的本機值保留原狀，並顯示警告。 |
+
+### 交付紀錄
+
+確認工作目錄和暫存區沒有混入個人資料、測試文章、建置檔或截圖。交付時分開列出自動測試、實際人手檢查及未驗證的環境。GitHub 工作流程的結果以相應的 Actions 執行紀錄為準。

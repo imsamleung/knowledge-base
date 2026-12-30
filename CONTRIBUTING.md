@@ -1,6 +1,6 @@
 # Contributing a note
 
-Start from [the product principles](maintenance/product-design-principles.md). A direct link should answer a question without requiring a reader to work through the rest of the site. The empty state is intentional. Experiments with drafts and large collections belong in [isolated tests](maintenance/development.md#check-a-change).
+Start from [the product principles](maintenance/DESIGN.md#產品設計原則). A direct link should answer a question without requiring a reader to work through the rest of the site. Keep test articles and sample collections in [isolated tests](maintenance/development.md#check-a-change).
 
 ## Choose the reader's question
 

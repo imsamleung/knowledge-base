@@ -1,6 +1,6 @@
 # Working on the notes site
 
-This is a trilingual Docusaurus project. A site with no articles is valid. Keep the production content trees empty until the owner supplies or requests content. Read [the product principles](maintenance/product-design-principles.md) before changing the interface or a note.
+This is a trilingual Docusaurus project. Support both empty and populated libraries. Read [the product principles](maintenance/DESIGN.md#產品設計原則) before changing the interface or a note.
 
 ## Start safely
 
@@ -10,7 +10,7 @@ This is a trilingual Docusaurus project. A site with no articles is valid. Keep 
 
 ## Write and translate
 
-- Follow [the writing workflow](CONTRIBUTING.md#create-a-note) and [content model](maintenance/content-model.md). Preview with `npm run note -- --preview concept`. Create a draft only when requested. Use stable lowercase topic and note paths. Registration is automatic.
+- Follow [the writing workflow](CONTRIBUTING.md#create-a-note) and [content model](maintenance/content-model.md). Preview with `npm run note -- --preview concept`. Keep test notes in isolated fixtures. Use stable lowercase topic and note paths. Registration is automatic.
 - Support direct lookup and a first read. Show the input, explanation, result and trade-offs in the article. Keep labs optional. Avoid forced sequences, rewards, progress tracking and reader scores.
 - English is the source locale. Mirror article paths in Hong Kong Traditional Chinese and Simplified Chinese. Translate prose and alt text idiomatically. Preserve behavior fields, stable anchors, commands and inputs. Reuse named snippets. See [translation](maintenance/translation.md) before recording a review.
 - Run `npm run note -- check` and `npm run check:i18n`. English may ship first. Only record a source revision after checking the translation against that exact source.
@@ -19,12 +19,12 @@ This is a trilingual Docusaurus project. A site with no articles is valid. Keep 
 
 - Follow the [module map](maintenance/architecture.md#where-to-make-a-change). Keep reader components independent of subject matter. Use strict TypeScript, React function components, Prettier and [.editorconfig](.editorconfig). Update the starter list for reusable files. Exclude future notes, assets tied to them, local experiments and review ledgers.
 - Respect server rendering. Use effects or event handlers for browser APIs, Docusaurus links and base URLs for internal navigation, and localized labels for visible text and accessible names. Test both color modes, keyboard focus, narrow screens and direct links.
-- Keep the current `sam-notes-v1` version 2 data shared across editions. Preserve unknown IDs and unreadable records. See [search behavior](maintenance/search.md) for the separation between personal filters, public filters and article search.
+- Preserve the [storage key and version 2 format](maintenance/architecture.md#storage-and-recovery) shared across editions. Retain unknown IDs and leave unreadable records intact. See [search behavior](maintenance/architecture.md#search-and-filtering) for the separation between personal filters, public filters and article search.
 - To clear generated files, inspect `npm run clean -- --dry-run` before `npm run clean`. Do not use broad directory cleanup. Standalone type checks need `npm run prepare:content` after a clean.
 
 ## Verify and deliver
 
-- For code or article changes run `npm run verify`. For reader, navigation, integration or deployment changes also run `npm run test:e2e` after building, then the relevant [isolated scenarios](maintenance/development.md#check-a-change). Include `npm run test:scale` for large lists. Use [manual acceptance](ACCEPTANCE.zh-Hant.md) for visual and accessibility review.
+- For code or article changes run `npm run verify`. For reader, navigation, integration or deployment changes also run `npm run test:e2e` after building, then the relevant [isolated scenarios](maintenance/development.md#check-a-change). Include `npm run test:scale` for large lists. Use [manual acceptance](maintenance/development.md#手動驗收) for visual and accessibility review.
 - For repository guides, run `npm run check` and verify documented commands and external links. Review changes in the intended languages.
 - Use [focused Conventional Commits](maintenance/development.md#git-workflow). Stage explicit paths, read `git diff --cached` and run `git diff --cached --check` and `npm run check:git`. Include the lockfile with dependency changes.
 - Only push, tag or publish with explicit authorization. Report the checks run, any gaps, outstanding files and the final Git state.
