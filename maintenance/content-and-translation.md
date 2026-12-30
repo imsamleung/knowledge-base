@@ -176,7 +176,7 @@ Each command creates an ignored working copy under `i18n/<locale>/drafts/`. It r
 
 1. Read the translation on its own. Localize examples, headings, descriptions, keywords, captions and alt text. Compare the meaning with English. Preserve technical values, code, flags, literal errors, units, filenames and inputs. Reuse [named snippets](#tables-and-code).
 2. Keep `kind`, `tags`, `draft`, `unlisted`, `related`, `prerequisites`, `former_ids`, `lab` and `sidebar_position` identical, including array order and the presence of each flag. Retain the verification date unless the evidence changed.
-3. Keep the English relative links, including links to English-only notes. Mirror adjacent illustrations. Retain every explicit English section target such as `{#lookup}` in published translations. The compiler checks these targets. Wording, section order and additional headings may vary.
+3. Keep the English relative links, including links to English-only notes. Mirror adjacent illustrations. Translate heading text and retain the same explicit ID, for example `## Lookup {/* #lookup */}` and `## 查閱 {/* #lookup */}` in MDX. Markdown accepts `{#lookup}` and `<!-- #lookup -->` at the end of a heading. Existing MDX headings with `{#lookup}` remain compatible. The compiler checks targets and duplicate IDs. Wording, section order and additional headings may vary.
 4. For a new translation, confirm that the destination is unused, move the reviewed file into the matching tree and verify the build. The following shell commands use the Traditional Chinese example.
 
    ```sh

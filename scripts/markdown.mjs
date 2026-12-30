@@ -25,6 +25,20 @@ export function expand(text, english = text) {
   }
   const target = english === text ? source : parser.parse(text);
   for (const node of target.children.toReversed()) {
+    // Docusaurus' compatibility plugin strips HTML comments before its heading
+    // plugin runs. Preserve explicit CommonMark IDs for both HTML and search.
+    if (node.type === 'heading') {
+      const last = node.children.at(-1);
+      const id = last?.type === 'html' && /^<!--\s*#([^\s{}]+?)\s*-->$/.exec(last.value)?.[1];
+      if (id)
+        text =
+          text.slice(0, last.position.start.offset) +
+          '{#' +
+          id +
+          '}' +
+          text.slice(last.position.end.offset);
+      continue;
+    }
     const name = marker(node, 'include');
     if (!name) continue;
     const code = blocks.get(name);

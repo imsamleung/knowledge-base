@@ -79,6 +79,55 @@ test('published translations retain explicit section targets without forcing tra
   assert.equal(libraries['zh-Hans'].notes[0].fallback, true);
 });
 
+test('explicit headings keep their IDs and readable titles in Markdown and MDX', (t) => {
+  const { root, note } = workspace(t);
+  for (const [locale, title] of [
+    ['en', 'Lookup'],
+    ['zh-Hant', '查閱'],
+    ['zh-Hans', '查询'],
+  ]) {
+    const dir = docRoot(locale) + '/tools/';
+    note(dir + 'list.md', '', '## ' + title + ' <!-- #list -->');
+    note(
+      dir + 'read.mdx',
+      '',
+      [
+        '## **' + title + '** {/* #lookup */}',
+        '## ' + title + ' {#classic}',
+        '## ' + title + ' {/*#compact*/}',
+        '## Example `{/* #literal */}`',
+        '```mdx\n## Sample {/* #fake */}\n```',
+      ].join('\n\n'),
+    );
+  }
+  const { indexes } = compile(root);
+  for (const [locale, [md, mdx]] of Object.entries(indexes)) {
+    const title = { en: 'Lookup', 'zh-Hant': '查閱', 'zh-Hans': '查询' }[locale];
+    assert.deepEqual(md.sections[1], { id: 'list', title, body: '' });
+    assert.deepEqual(
+      mdx.sections.slice(1, 4).map((s) => [s.id, s.title]),
+      [
+        ['lookup', title],
+        ['classic', title],
+        ['compact', title],
+      ],
+    );
+    assert.equal(mdx.sections.length, 5);
+    assert.equal(mdx.sections[4].title, 'Example {/* #literal */}');
+    assert.match(mdx.sections[4].body, /#fake/);
+  }
+});
+
+test('missing translated MDX targets and mixed-syntax duplicates fail before building', (t) => {
+  const { root, note } = workspace(t);
+  const path = '/tools/reader.mdx';
+  note('docs' + path, '', '## Example {/* #result */}');
+  note(docRoot('zh-Hant') + path, '', '## 範例 {/* #different */}');
+  assert.throws(() => compile(root), /zh-Hant.*reader\.mdx.*#result/);
+  note('docs' + path, '', '## Start {#result}\n\n## End {/* #result */}');
+  assert.throws(() => compile(root), /duplicate section result/);
+});
+
 test('ambiguous identities, duplicate aliases and broken references fail early', (t) => {
   for (const id of [
     'x',

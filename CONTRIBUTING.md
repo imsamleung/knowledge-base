@@ -51,7 +51,7 @@ For theory, explain the mechanism and trade-offs before naming a product. For a 
 
    If the example needs JSX, switch to `.mdx` and remove the HTML draft marker before adding translations or links. Keep the YAML draft flag during editing.
 
-4. Adapt the generated headings. Supply the answer, relevant context, tested examples and primary evidence. Use `## A useful section {#stable-id}` for a shared target. The page supplies H1 from the title. Replace the outline and remove `<!-- draft -->`. To preview drafts, run `npm run start`. Restart after adding a path or changing catalog data. Stop the development server before a production build.
+4. Adapt the generated headings. Supply the answer, relevant context, tested examples and primary evidence. The page supplies H1 from the title. Give sections a stable target such as `## Options {#options}` in Markdown or `## Options {/* #options */}` in MDX. Replace the outline and remove `<!-- draft -->`. To preview drafts, run `npm run start`. Restart after adding a path or changing catalog data. Stop the development server before a production build.
 5. Remove `draft: true` only when the note can ship. Verify production output before staging. A draft committed to a shared repository is still visible to people with repository access.
 
    ```sh

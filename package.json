@@ -55,7 +55,9 @@
   "devDependencies": {
     "@docusaurus/module-type-aliases": "3.10.2",
     "@docusaurus/types": "3.10.2",
+    "@docusaurus/utils": "3.10.2",
     "@playwright/test": "1.66.1",
+    "@slorber/remark-comment": "1.0.0",
     "@types/node": "26.6.12",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
@@ -67,6 +69,7 @@
     "prettier": "3.10.3",
     "remark-frontmatter": "5.0.0",
     "remark-gfm": "4.0.1",
+    "remark-mdx": "3.1.1",
     "remark-parse": "11.0.0",
     "typescript": "7.1.2",
     "unified": "11.0.5",

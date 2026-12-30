@@ -26,6 +26,18 @@ test('copy tables require a single value and a second column', (t) => {
   assert.throws(() => compile(root), /heading/);
 });
 
+test('MDX keeps table markers and examples of heading syntax literal inside code', (t) => {
+  const { root, note } = workspace(t);
+  const sample = '```md\n## Example <!-- #demo -->\n```';
+  const body =
+    '## Fields {/* #fields */}\n\n<!-- copy-column -->\n| Key | Meaning |\n|---|---|\n| `A` | First |';
+  note('docs/cli/flags.mdx', '', body + '\n\n' + sample);
+  const section = compile(root).indexes.en[0].sections[1];
+  assert.equal(section.id, 'fields');
+  assert.match(section.body, /First/);
+  assert.match(section.body, /<!-- #demo -->/);
+});
+
 test('translations search the same code and keep relationships when the destination is English-only', (t) => {
   const { root, note } = workspace(t);
   note('docs/cli/check.md', '', '<!-- shared: line -->\n\n```sh\necho sample\n```');

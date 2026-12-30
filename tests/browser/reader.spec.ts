@@ -31,6 +31,25 @@ for (const prefix of ['', 'zh-Hant/', 'zh-Hans/']) {
   });
 }
 
+test('MDX search, section links and language changes share the rendered ID', async ({ page }) => {
+  await visit(page);
+  await page.locator('#search').fill('MDX-1234');
+  const hit = page.locator('.home-search .result');
+  await expect(hit).toHaveAttribute('href', /\/result\/#result$/);
+  await expect(hit).not.toContainText('/*');
+  await hit.click();
+  for (const [lang, title] of [
+    ['en', 'Lookup table'],
+    ['zh-Hant-HK', '速查表'],
+    ['zh-Hans', '速查表'],
+  ]) {
+    if (lang !== 'en') await switchLanguage(page, lang);
+    await expect(page).toHaveURL(/\/result\/#result$/);
+    await expect(page.locator('h2#result')).toHaveText(title);
+    await expect(page.locator('h2#legacy')).toBeVisible();
+  }
+});
+
 test('search retries a truncated index without losing the question', async ({ page }) => {
   await page.route('**/search/en.json', (route) => route.fulfill({ json: [] }), { times: 1 });
   await visit(page);

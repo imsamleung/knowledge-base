@@ -3,12 +3,14 @@ import { join, posix } from 'node:path';
 import { createHash } from 'node:crypto';
 import { load } from 'js-yaml';
 import { unified } from 'unified';
+import { createSlugger, escapeMarkdownHeadingIds, parseMarkdownHeadingId } from '@docusaurus/utils';
+import comment from '@slorber/remark-comment';
 import { visit } from 'unist-util-visit';
 import { expand, annotateTables } from './markdown.mjs';
 import parse from 'remark-parse';
 import gfm from 'remark-gfm';
+import mdx from 'remark-mdx';
 import { toString } from 'mdast-util-to-string';
-import Slugger from 'github-slugger';
 import site from '../site.json' with { type: 'json' };
 
 export function siteLocales(config) {
@@ -33,7 +35,9 @@ export const json = (file) => (existsSync(file) ? JSON.parse(read(file)) : {});
 export const sourceHash = (text) => createHash('sha256').update(text).digest('hex');
 export const docRoot = (locale) =>
   locale === 'en' ? 'docs' : 'i18n/' + locale + '/docusaurus-plugin-content-docs/current';
-const parser = unified().use(parse).use(gfm);
+const parser = unified().use(parse).use(gfm).use(comment);
+// Register the compatibility comment syntax after MDX, as the site loader does.
+const mdxParser = unified().use(parse).use(mdx).use(gfm).use(comment);
 const segment = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const titleCase = (id) =>
   id
@@ -67,8 +71,21 @@ export function sources(root) {
   return names.sort();
 }
 
+// As in Docusaurus, only a trailing, comment-only MDX expression can set an ID.
+// Matching the flattened heading would also pick up literal inline code.
+function heading(block) {
+  const last = block.children.at(-1);
+  const program = last?.type === 'mdxTextExpression' && last.data?.estree;
+  if (program && !program.body.length && program.comments?.length === 1) {
+    const tag = program.comments[0].value.trim().split(' ')[0];
+    if (tag.startsWith('#') && tag.length > 1)
+      return { text: toString(block.children.slice(0, -1)).trimEnd(), id: tag.slice(1) };
+  }
+  return parseMarkdownHeadingId(toString(block, { includeHtml: false }));
+}
+
 function sections(markdown, file) {
-  const slugger = new Slugger();
+  const slugger = createSlugger();
   const chunks = [{ id: '', title: '', body: '' }];
   const anchors = [];
   let summary = '';
@@ -81,7 +98,9 @@ function sections(markdown, file) {
       markdown,
       translated ? read(join(translated[1], 'docs', translated[2])) : undefined,
     );
-  const tree = parser.parse(expanded);
+  const tree = file.endsWith('.mdx')
+    ? mdxParser.parse(escapeMarkdownHeadingIds(expanded))
+    : parser.parse(expanded);
   annotateTables(tree, expanded);
   const links = [];
   visit(tree, (node) => {
@@ -91,16 +110,16 @@ function sections(markdown, file) {
   });
   for (const block of tree.children) {
     if (block.type === 'html' || block.type === 'definition') continue;
-    const plain = toString(block).trim().replace(/\s+/g, ' ');
     if (block.type === 'heading') {
-      const custom = plain.match(/\s*\{#([^}]+)\}$/);
-      const title = plain.slice(0, custom?.index).trim();
-      const id = custom?.[1] ?? slugger.slug(title);
+      const { text, id: custom } = heading(block);
+      const id = custom ?? slugger.slug(text);
       if (!id || chunks.some((s) => s.id === id))
         throw Error(file + ': missing or duplicate section ' + id);
       if (custom) anchors.push(id);
-      chunks.push({ id, title, body: '' });
-    } else if (plain) {
+      chunks.push({ id, title: text.trim().replace(/\s+/g, ' '), body: '' });
+    } else {
+      const plain = toString(block).trim().replace(/\s+/g, ' ');
+      if (!plain) continue;
       if (!summary && block.type === 'paragraph') summary = plain;
       chunks.at(-1).body += (chunks.at(-1).body ? ' ' : '') + plain;
     }

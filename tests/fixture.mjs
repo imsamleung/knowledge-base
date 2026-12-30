@@ -93,7 +93,7 @@ export function fixture(root, mode) {
       '## ' + section + ' {#lookup}',
       '<!-- copy-column -->\n| ID | ' + value + ' |\n| --- | --- |\n| `FIX-42` | ' + value + ' |',
       '![Diagram](./trace.svg)',
-      '## Details {#details}',
+      '## Details <!-- #details -->',
       locale === 'en'
         ? '<!-- shared: output -->\n\n```bash local\nprintf "fixed"\n```'
         : '<!-- include: output -->',
@@ -114,6 +114,10 @@ export function fixture(root, mode) {
     put(
       docRoot(locale) + '/fields/values/table.md',
       source(title, md.join('\n\n'), 'tags: [inspect]\nrelated: [fields/other]\nkeywords: [test-token]'),
+    );
+    put(
+      docRoot(locale) + '/examples/checks/http/result.mdx',
+      source(title, '## **' + section + '** {/* #result */}\n\nMDX-1234\n\n## ' + value + ' {#legacy}'),
     );
   }
   put(

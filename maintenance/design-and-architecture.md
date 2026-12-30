@@ -245,7 +245,7 @@ zh-Hans    <first part | second part>  <description>  <search hint>
 ### Troubleshoot search
 
 1. Run `npm run note -- check` to validate sources and `npm run prepare:content` to refresh generated data. Check eligibility in `.generated/library.json` and section text in `.generated/public/search/<locale>.json`. Restart the development server after catalog changes.
-2. If the download fails, check the asset URL against the active project and locale prefixes. For the wrong section, compare `{#id}` across translations and run `npm run check:build` on the matching production build.
+2. If the download fails, check the asset URL against the active project and locale prefixes. For the wrong section, compare [explicit heading IDs](content-and-translation.md#review-the-translation) across translations and run `npm run check:build` on the matching production build.
 3. Before changing ranking, add a [search test](../tests/search.test.mjs) with an expected ID and fragment, a competing note and a query that should miss. Run `npm run evaluate:search`. [Reader tests](../tests/browser/reader.spec.ts) cover `FIX-42` reaching `#lookup` across locales and retrying a partial index. [Scale tests](../tests/browser/scale.spec.ts) cover a scoped result near the end of a long list.
 
 For a wording issue in one note, follow [Create a note](../CONTRIBUTING.md#create-a-note) and [Translate and check](content-and-translation.md#translate-and-check). For a change to shared search behavior, choose the [relevant tests](development-and-deployment.md#check-a-change) and review [manual acceptance](development-and-deployment.md#manual-acceptance).
