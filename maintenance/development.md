@@ -1,6 +1,6 @@
-# Development, verification and Git
+# Development, verification and deployment
 
-[Setup](#prepare-a-checkout) · [Tests](#check-a-change) · [Preview and troubleshooting](#preview-and-troubleshoot) · [Git workflow](#git-workflow) · [手動驗收](#手動驗收)
+[Setup](#prepare-a-checkout) · [Tests](#check-a-change) · [Preview and troubleshooting](#preview-and-troubleshoot) · [Git workflow](#git-workflow) · [GitHub Pages](#github-actions-and-pages) · [手動驗收](#手動驗收)
 
 ## Prepare a checkout
 
@@ -25,8 +25,9 @@ Development includes drafts and serves one language at a time. Add `--locale zh-
 | Situation | Run from the project root |
 | --- | --- |
 | Guides only | `npm run check`, test documented commands and open external links |
+| Staged files before a commit | `npm run check:staged` · [What the hook checks](#staged-checks) |
 | Source or articles | `npm run verify` |
-| Search and relationships | `npm run evaluate:search` and `npm run check:links -- --list` · [Search cases](architecture.md#check-search) |
+| Search and relationships | `npm run evaluate:search` and `npm run check:links -- --list` · [Search cases](DESIGN.md#排查搜尋) |
 | Language coverage | `npm run check:i18n` or `npm run note -- check --strict` |
 | Layout, reader behavior or deployments | `npm run test:e2e` after building, then [manual checks](#手動驗收) |
 | Empty site at the domain root | `SITE_BASE_URL=/ npm run test:empty` |
@@ -34,7 +35,9 @@ Development includes drafts and serves one language at a time. Add `--locale zh-
 | Full article and personal tools | `npm run test:reader` |
 | Directory, batch loading and long sidebars | `npm run test:scale` |
 
-`npm run check` inspects the Git index and non-merge commit subjects, checks formatting, runs Oxlint, checks guide paths, anchors and known npm commands, then validates content. `npm run verify` adds Node tests, a fresh production build with HTML inspection, and strict type checking. Run `npm run format` for code formatting and review the resulting diff.
+`npm run check` checks the Git index and non-merge commits, local guide links, heading targets and npm commands, formatting, Oxlint and the content model. It also checks the guides a new site would receive after removing source-only instructions.
+
+`npm run verify` runs those checks, prepares the catalog, then runs strict TypeScript and Node tests before starting the production build. The final HTML inspection checks routes, language, canonical URLs, local links, anchors, assets and search membership. Use `npm run format` to reformat code and review its diff.
 
 Before the first browser run, install Chromium with `npx playwright install chromium`. Each suite starts its own static server. Keep its port free.
 
@@ -49,7 +52,7 @@ npm run build
 npm run serve -- --host 127.0.0.1 --port 4317 --no-open
 ```
 
-Skip the build step after a successful `npm run verify`. Open the [local URL for each locale](#手動驗收) under the [configured prefix](automation.md#site-address). Check a deep link and switch languages.
+Skip the build step after a successful `npm run verify`. Open the [local URL for each locale](#手動驗收) under the [configured prefix](#site-address). Check a deep link and switch languages.
 
 | Symptom | First check |
 | --- | --- |
@@ -77,7 +80,7 @@ Use a focused branch from a verified main and review any existing edits before s
 
 1. Choose a type from `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style` and `test`. Add a short lowercase kebab-case scope when useful. Describe the effect in an imperative phrase. A breaking change uses `!` and an explanation in the body.
 2. Keep the subject within 72 characters, without a trailing full stop or spaces. Separate an optional body with a blank line. The checker exempts the automated `build(deps)` and `ci(actions)` prefixes from the length limit. Use the same convention in PR titles.
-3. Stage only reviewed paths. Inspect the staged patch, including generated lockfile changes if dependencies changed. The pre-commit guard checks whitespace, ignored files and selected private-value patterns. Review for private data manually as well.
+3. Stage only reviewed paths. Inspect the staged patch, including generated lockfile changes if dependencies changed. Review personal data manually as well as running the [staged checks](#staged-checks).
 4. Commit related changes together. The local commit-msg hook checks a proposed message. CI also validates all reachable non-merge commits.
 
 The following example assumes you have already changed the English guide on a focused branch.
@@ -86,7 +89,7 @@ The following example assumes you have already changed the English guide on a fo
 git add -- README.md
 git diff --cached
 git diff --cached --check
-npm run check:git
+npm run check:staged
 git commit -m "docs(readme): explain the local preview"
 npm run check:commits
 git status --short --branch
@@ -94,11 +97,71 @@ git status --short --branch
 
 When adding or moving shared files, update [the starter manifest](../scripts/starter.txt) in the same commit. Keep notes, translated bodies, machine settings and experiments out of it. Update package versions and `package-lock.json` together and rerun verification after dependency changes.
 
-Before a remote operation, check `git remote -v` and confirm the destination. See [Automation](automation.md) for branch checks and deployment.
+Before a remote operation, check `git remote -v` and confirm the destination. A local commit does not publish the site.
+
+### Staged checks
+
+After `npm run hooks`, [pre-commit](../.githooks/pre-commit) runs the same [check](../scripts/check-staged.mjs) as `npm run check:staged`. It reads the Git index in a temporary directory using the installed dependencies. It leaves unstaged edits and generated files in the working tree alone.
+
+- Every staged change gets whitespace, ignored-path and selected private-value checks. The hook checks local links, anchors, script names and the [starter manifest](../scripts/starter.txt) against the files being committed.
+- Changes limited to root Markdown guides, maintenance guides, the PR template or project skills stop there. The [guide checker](../scripts/check-guides.mjs) validates skill names, descriptions and instructions when present.
+- Other changes, including articles, run Prettier, Oxlint, content compilation, TypeScript and Node tests in that order. Correct the first failure, stage the intended fix and retry. Review dependency changes and refresh installed packages when the lockfile changes.
+
+For example, a corrected link in the editor still fails if the staged link is broken. Inspect `git diff --cached` and `git diff` separately. Full production builds and browser tests remain part of [verification](#check-a-change). A fresh clone needs its own hook setup. CI runs independently.
+
+## GitHub Actions and Pages
+
+### Events and gates
+
+The [workflow](../.github/workflows/site.yml) starts with no token permissions. Both validation jobs have read-only content access, disable saved checkout credentials and use the [locked install](../.github/actions/install/action.yml).
+
+| Event | Checks | Publish |
+| --- | --- | --- |
+| PR to `main`, including title edits | Both jobs and the proposed squash title | Never |
+| Merge queue | Both jobs | Never |
+| Push to `main` | Both jobs | After both pass |
+| Manual run | Both jobs | Only from `main` with `publish` enabled |
+| Other branch push without a PR | No push trigger | Never |
+
+**Site and commit checks** uses full history, verifies the actionlint archive digest, passes the PR title through an environment variable, runs `npm run verify` and `npm run test:e2e` and checks for unintended changes. A publishing run uploads that exact `build` directory. **Isolated reader checks** runs all four fixture suites and checks that the checkout remains clean.
+
+Only **Publish to GitHub Pages** gets `pages: write` and `id-token: write`. It uses the `github-pages` environment and the verified artifact without a checkout. Deployments run one at a time. A newer PR run can cancel an older one. See [GitHub Actions guidance](https://docs.github.com/en/actions/reference/security/secure-use) and the [Pages workflow guide](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
+
+### Site address
+
+[The resolver](../scripts/location.mjs) uses `GITHUB_REPOSITORY` in Actions and the `repository` field in [site.json](../site.json) as the local default. An owner site named `owner.github.io` uses `/`. Other repositories default to `/<project>/`. A newly generated `local/<project>` uses `http://127.0.0.1:4317` as its local canonical origin until a host is chosen.
+
+| Repository variable | Meaning | Example |
+| --- | --- | --- |
+| `SITE_URL` | HTTP(S) origin with no path or trailing slash | `https://notes.example.org` |
+| `SITE_BASE_URL` | Site path with both slashes, before language prefixes | `/` or `/reference/` |
+
+Leave the variables unset for ordinary project Pages. For a custom host, configure the domain through the host and set the two matching variables under the repository's Actions variables. These are public site settings. Keep secrets out of them. Rehearse a custom path in a subshell to keep later builds on default settings.
+
+```sh
+(
+  export SITE_URL=https://notes.example.org
+  export SITE_BASE_URL=/reference/
+  npm run verify
+  npm run test:e2e
+)
+```
+
+This overwrites the local build. Run `npm run build` again before serving with the default address.
+
+### Set up and maintain publication
+
+1. Confirm the remote, repository visibility, public files and default branch. Choose **Pages → Build and deployment → Source → GitHub Actions**. Restrict `github-pages` to `main` and add environment approvals if needed.
+2. Allow the pinned actions. Start with a manual run with `publish` off. Protect `main` against force pushes. Require **Site and commit checks** and **Isolated reader checks** for PRs once they have run. Leave deployment out of PR requirements. Use the PR title for squash merges.
+3. Treat a push to `main` as a release. Check the reported Pages URL, language switches, search and a missing route. Record the deployed commit and run URL.
+
+[Dependabot settings](../.github/dependabot.yml) schedule npm and GitHub Actions updates on Mondays, Hong Kong time. Review grouped updates, lockfile changes and upstream releases. Keep action commit IDs and release comments in sync. For actionlint, verify the Linux AMD64 archive against its [release checksum](https://github.com/rhysd/actionlint/releases/tag/v1.7.12) and change both version and digest. Run `actionlint .github/workflows/site.yml` and `node --test tests/automation.test.mjs`. See the [Dependabot reference](https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference) for configuration options.
+
+For PR failures, reproduce the first failing [local check](#check-a-change) or edit the PR title if that alone failed. For deployment failures, check the ref, event, `publish` input, validation jobs, Pages source and environment approvals. Artifacts expire after one day. A new verified run on current `main` can replace one. To undo a release, prepare a focused revert PR on a clean branch with `git revert --no-commit <commit>`. Review and verify before committing. The next verified `main` release publishes the correction.
 
 ## 手動驗收
 
-先按[測試對照表](#check-a-change)執行相關檢查，再啟動[三語預覽](#preview-and-troubleshoot)。使用獨立的瀏覽器設定檔及虛構備份，避免改動日常使用的收藏及紀錄。若已更改[部署路徑](automation.md#site-address)，請替換下表的網址前綴。
+先按[測試對照表](#check-a-change)執行相關檢查，再啟動[三語預覽](#preview-and-troubleshoot)。使用獨立的瀏覽器設定檔及虛構備份，避免改動日常使用的收藏及紀錄。若已更改[部署路徑](#site-address)，請替換下表的網址前綴。
 
 | 語言 | 本機網址 | HTML 語言 |
 | --- | --- | --- |

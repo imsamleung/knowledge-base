@@ -21,7 +21,7 @@ npm run verify
 npm run serve -- --host 127.0.0.1 --port 4317 --no-open
 ```
 
-英文首頁是 `http://127.0.0.1:4317/knowledge-base/`，簡中版是 `http://127.0.0.1:4317/knowledge-base/zh-Hans/`。網址前綴取決於 [site.json](site.json) 和[部署設定](maintenance/automation.md#site-address)。
+英文首頁是 `http://127.0.0.1:4317/knowledge-base/`，簡中版是 `http://127.0.0.1:4317/knowledge-base/zh-Hans/`。網址前綴取決於 [site.json](site.json) 和[部署設定](maintenance/development.md#site-address)。
 
 ## 日常修改
 
@@ -33,9 +33,9 @@ npm run serve -- --host 127.0.0.1 --port 4317 --no-open
 
 | 工作 | 文檔 |
 | --- | --- |
-| 了解設計和修改位置 | [設計指南](maintenance/DESIGN.md) · [產品原則](maintenance/DESIGN.md#產品設計原則) · [程式架構](maintenance/architecture.md) |
-| 寫筆記、建立主題、翻譯 | [寫作](CONTRIBUTING.md) · [內容模型](maintenance/content-model.md) · [翻譯](maintenance/translation.md) |
-| 檢查搜尋、收藏及瀏覽紀錄 | [搜尋與篩選](maintenance/architecture.md#search-and-filtering) · [手動驗收](maintenance/development.md#手動驗收) |
-| 測試、提交、設定 GitHub Pages | [開發流程](maintenance/development.md) · [自動化及部署](maintenance/automation.md) · [協作指引](AGENTS.md) |
+| 了解設計和修改位置 | [設計指南](maintenance/DESIGN.md) · [產品原則](maintenance/DESIGN.md#產品設計原則) · [程式架構](maintenance/DESIGN.md#程式架構) |
+| 寫筆記、建立主題、翻譯 | [寫作](CONTRIBUTING.md) · [內容模型](maintenance/content-model.md) · [翻譯](maintenance/content-model.md#translate-and-check) |
+| 檢查搜尋、收藏及瀏覽紀錄 | [搜尋與篩選](maintenance/DESIGN.md#搜尋與排序) · [手動驗收](maintenance/development.md#手動驗收) |
+| 測試、提交、設定 GitHub Pages | [開發流程](maintenance/development.md) · [自動化及部署](maintenance/development.md#github-actions-and-pages) · [協作指引](AGENTS.md) |
 
 搜尋在瀏覽器內執行，收藏及瀏覽紀錄可匯出成 JSON。維護文檔留在倉庫內，不會出現在筆記目錄。

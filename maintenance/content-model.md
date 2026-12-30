@@ -1,4 +1,6 @@
-# Content model
+# Content model and translation
+
+[Visibility](#identity-and-visibility) · [Metadata](#front-matter) · [Topics](#organize-a-topic) · [Examples](#tables-and-code) · [Translation](#translate-and-check) · [Glossary](#glossary)
 
 The site compiles the English source tree and two mirrors into three catalogs. The same ID connects a file, sidebar, result, bookmark and translation. Start with [the draft command](../CONTRIBUTING.md#create-a-note). All examples on this page are documentation snippets. They do not add content to the site.
 
@@ -73,7 +75,7 @@ For a nested folder like `docs/backend/storage/`, optional `_category_.json` con
 { "label": "Storage", "key": "storage", "position": 20 }
 ```
 
-Choose a unique key within that topic. Without one, nested paths join their segments with `--`. The sidebar and directory read the same [localized category key](translation.md#translate-navigation). The page for a category is a section of the topic directory. A link to `/topics/backend/#topic-backend/storage` jumps to that section. `/topics/backend/?category=storage#references` limits quick references to that category and descendants.
+Choose a unique key within that topic. Without one, nested paths join their segments with `--`. The sidebar and directory read the same [localized category key](#translate-navigation). The page for a category is a section of the topic directory. A link to `/topics/backend/#topic-backend/storage` jumps to that section. `/topics/backend/?category=storage#references` limits quick references to that category and descendants.
 
 ## Tables and code
 
@@ -129,13 +131,75 @@ Set `lab: double` in the front matter if the experiment should have a toolbar sh
 
 ## Translate and check
 
-Mirror the original path, supply local labels and retain the behavioral fields listed in [translation](translation.md). Run the following commands after editing.
+English can ship first. The two Chinese editions use English content until a translation is available. Use Hong Kong Traditional Chinese for `zh-Hant` (HTML `zh-Hant-HK`) and Simplified Chinese for `zh-Hans`. Keep the English path and file extension under `i18n/<locale>/docusaurus-plugin-content-docs/current/`.
+
+For a published `docs/backend/cache-key.md`, prepare only the editions you intend to review.
 
 ```sh
+npm run note -- translate zh-Hant backend/cache-key
+npm run note -- translate zh-Hans backend/cache-key
+```
+
+Each command creates an ignored working copy under `i18n/<locale>/drafts/`. It refuses to overwrite a draft or existing translation. Revise a published file in place on a focused branch.
+
+### Review the translation
+
+1. Read the translation on its own. Localize examples, headings, descriptions, keywords, captions and alt text. Compare the meaning with English. Preserve technical values, code, flags, literal errors, units, filenames and inputs. Reuse [named snippets](#tables-and-code).
+2. Keep `kind`, `tags`, `draft`, `unlisted`, `related`, `prerequisites`, `former_ids`, `lab` and `sidebar_position` identical, including array order and the presence of each flag. Retain the verification date unless the evidence changed.
+3. Keep the English relative links, including links to English-only notes. Mirror adjacent illustrations. Retain every explicit English section target such as `{#lookup}` in published translations. The [compiler](../scripts/library.mjs) checks these targets. Wording, section order and additional headings may vary.
+4. Move the reviewed file into the matching tree. This example assumes the paths above and a new Traditional Chinese translation.
+
+```sh
+mkdir -p i18n/zh-Hant/docusaurus-plugin-content-docs/current/backend
+mv -n i18n/zh-Hant/drafts/backend/cache-key.md i18n/zh-Hant/docusaurus-plugin-content-docs/current/backend/cache-key.md
 npm run note -- check
 npm run check:links -- --list
-npm run check:i18n
 npm run verify
 ```
 
-The link report counts unique destinations in the body, related notes and prerequisites. A note with no incoming references can still be useful through a direct link. The report is a review aid. Use `npm run note -- check --strict` when complete translation coverage is required.
+Open the section directly, switch languages and check the English fallback. Only after comparing that edition to the current English file, record the review.
+
+```sh
+npm run i18n:record -- zh-Hant backend/cache-key
+npm run check:i18n
+```
+
+Review `zh-Hans` independently. Stage each translation with its `i18n/<locale>/source-hashes.json` entry. The SHA-256 digest of the English file after CRLF normalization detects source changes. A human still needs to check accuracy and fluency. Empty catalogs need no ledger.
+
+| Coverage report | Next step |
+| --- | --- |
+| `missing` | No translation yet. Keep the English fallback. |
+| `untracked` | Compare the existing translation with its source before recording. |
+| `stale` | Reconcile the changed English text and record the new review. |
+| `obsolete` | Trace a rename or removal before deleting the unmatched ledger entry. |
+
+Orphan translations, inconsistent behavior fields and missing required section targets fail compilation. Coverage gaps are reported by default. Use `npm run note -- check --strict` or `npm run check:i18n -- --strict` when full coverage is required. The link report counts distinct body, related and prerequisite destinations. A useful direct reference may have no incoming links.
+
+### Translate navigation
+
+Put topic titles and descriptions in [`_topic.json`](#organize-a-topic). Merge category labels into `i18n/<locale>/docusaurus-plugin-content-docs/current.json` beside the `current/` folder. Use `sidebar.<topic>.category.<key>`, for example the following entry.
+
+```json
+{
+  "sidebar.backend.category.storage": {
+    "message": "儲存"
+  }
+}
+```
+
+Follow [the UI copy map](DESIGN.md#更換站名和文案) for the home page, shared labels and Docusaurus controls. Check both themes, accessible names, announcements and empty states.
+
+### Glossary
+
+| English | Hong Kong Traditional Chinese | Simplified Chinese |
+| --- | --- | --- |
+| Notes | 筆記 | 笔记 |
+| All topics | 所有主題 | 所有主题 |
+| Bookmarks | 我的收藏 | 我的收藏 |
+| History | 瀏覽紀錄 | 浏览记录 |
+| Search / filter | 搜尋 / 篩選 | 搜索 / 筛选 |
+| Quick reference | 快速查閱 | 快速查阅 |
+| Source code | 原始碼 | 源代码 |
+| File / folder | 檔案 / 資料夾 | 文件 / 文件夹 |
+| Restore / undo | 還原 / 復原 | 还原 / 撤销 |
+| On this page | 本頁目錄 | 本页目录 |

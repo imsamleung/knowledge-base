@@ -23,11 +23,8 @@ i18n/zh-Hant/code.json
 i18n/zh-Hant/docusaurus-plugin-content-docs/current/.gitkeep
 i18n/zh-Hant/docusaurus-theme-classic/navbar.json
 maintenance/DESIGN.md
-maintenance/architecture.md
-maintenance/automation.md
 maintenance/content-model.md
 maintenance/development.md
-maintenance/translation.md
 package-lock.json
 package.json
 playwright.config.ts

@@ -21,7 +21,7 @@ npm run verify
 npm run serve -- --host 127.0.0.1 --port 4317 --no-open
 ```
 
-The production preview also serves `http://127.0.0.1:4317/knowledge-base/zh-Hant/` and `http://127.0.0.1:4317/knowledge-base/zh-Hans/`. The prefix follows [site.json](site.json) unless [overridden](maintenance/automation.md#site-address).
+The production preview also serves `http://127.0.0.1:4317/knowledge-base/zh-Hant/` and `http://127.0.0.1:4317/knowledge-base/zh-Hans/`. The prefix follows [site.json](site.json) unless [overridden](maintenance/development.md#site-address).
 
 ## Edit the site
 
@@ -37,11 +37,11 @@ Search runs in the browser. Bookmarks and reading history stay in browser storag
 | --- | --- |
 | Write or review a self-contained note | [Contributing](CONTRIBUTING.md) · [Product principles](maintenance/DESIGN.md#產品設計原則) |
 | Configure topics, metadata, links or MDX | [Content model](maintenance/content-model.md) |
-| Review localized copy and source revisions | [Translation](maintenance/translation.md) |
-| Review the UI or find the owning module | [Design](maintenance/DESIGN.md) · [Architecture](maintenance/architecture.md) |
-| Diagnose a missing or badly ranked result | [Search and filtering](maintenance/architecture.md#search-and-filtering) |
+| Review localized copy and source revisions | [Translation](maintenance/content-model.md#translate-and-check) |
+| Review the UI or find the owning module | [Design](maintenance/DESIGN.md) · [Architecture](maintenance/DESIGN.md#程式架構) |
+| Diagnose a missing or badly ranked result | [Search and filtering](maintenance/DESIGN.md#搜尋與排序) |
 | Run isolated tests and review staged changes | [Development](maintenance/development.md) · [Manual checks in Traditional Chinese](maintenance/development.md#手動驗收) |
-| Configure actions, branch checks and Pages | [Automation](maintenance/automation.md) |
+| Configure actions, branch checks and Pages | [Automation](maintenance/development.md#github-actions-and-pages) |
 | Work with a coding assistant | [Contributor instructions](AGENTS.md) |
 
 Only article sources and the UI belong in the published site. Keep these guides at the repository root or in [maintenance](maintenance).

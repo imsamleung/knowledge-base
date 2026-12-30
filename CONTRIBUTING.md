@@ -42,7 +42,7 @@ For theory, explain the mechanism and trade-offs before naming a product. For a 
    npm run verify
    ```
 
-The first published note supplies its topic, article, search entry and sidebar in all editions. The translated editions display the English original until reviewed translations exist. Use [the translation workflow](maintenance/translation.md) for each edition.
+The first published note supplies its topic, article, search entry and sidebar in all editions. The translated editions display the English original until reviewed translations exist. Use [the translation workflow](maintenance/content-model.md#translate-and-check) for each edition.
 
 ## Link and organize
 

@@ -1,6 +1,6 @@
 # 三語筆記站設計指南
 
-[產品設計原則](#產品設計原則) · [更換站名和文案](#更換站名和文案) · [畫面規格](#畫面規格) · [功能與用例](#功能與用例) · [程式架構](#程式架構) · [手動驗收](development.md#手動驗收)
+[產品設計原則](#產品設計原則) · [更換站名和文案](#更換站名和文案) · [畫面規格](#畫面規格) · [功能與用例](#功能與用例) · [程式架構](#程式架構) · [模組分工](#模組分工) · [搜尋與排序](#搜尋與排序) · [手動驗收](development.md#手動驗收)
 
 <!-- source-only:start -->
 [建立另一個空站](#建立另一個空站) · [給 Codex 的指令](#給-codex-的指令) · [套用到已有的 Docusaurus 項目](#已有-docusaurus-項目)
@@ -136,7 +136,7 @@ zh-Hans  <標題第一段 | 第二段>  <描述>  <搜尋提示>
 | --- | --- | --- |
 | 在首頁按 `/`，或在其他頁按 Ctrl+K、⌘K | 首頁聚焦搜尋框。全站快捷鍵開啟搜尋對話框。`/` 也可聚焦可見的私人清單篩選欄。跳過正在編輯的輸入欄及中文輸入法組字。 | [SearchBar](../src/theme/SearchBar/index.tsx) |
 | 搜尋欄保持空白 | 列出最多三篇最近瀏覽和三篇收藏，去除重複、失效和正在閱讀的項目，再列出所有主題、收藏及紀錄。 | [Find](../src/search/Find.tsx) |
-| 輸入錯誤代碼、帶引號的片語或中文詞語 | 首次有查詢而且有文章時才下載該語言索引。最多顯示十個結果，精確標題連到文章頂部，章節命中可直接跳轉。可縮窄至單一主題，失敗時保留輸入及提供重試。 | [排序規則](architecture.md#search-and-filtering) |
+| 輸入錯誤代碼、帶引號的片語或中文詞語 | 首次有查詢而且有文章時才下載該語言索引。最多顯示十個結果，精確標題連到文章頂部，章節命中可直接跳轉。可縮窄至單一主題，失敗時保留輸入及提供重試。 | [排序規則](#搜尋與排序) |
 | 使用方向鍵、Enter 及 Esc | 上下鍵移動選取項目，Enter 打開選項，Esc 關閉建議或對話框。組字期間 Enter 留給輸入法。 | [搜尋樣式](../src/styles/search.css) |
 | 開啟 `/topics/<topic>/?category=<group>#references` | 只列出該分類及子分類的操作指南和參考資料。清除文字和分類後保留快速查閱範圍。一般分類連結只跳至標題。 | [主題卡](../src/directory/TopicCard.tsx) |
 | 篩選目錄，再進入文章並返回 | 公開篩選使用 `q` 和 `category`，畫面先變，150ms 後更新網址。返回時還原篩選、已顯示批次、捲動及連結焦點。記憶體保留最多 30 個返回位置。 | [清單狀態](../src/directory/useList.tsx) |
@@ -178,11 +178,51 @@ src/pages/ + src/theme/ + src/styles/ → build/（三語靜態頁面）
        └─ scripts/check-build.mjs   → 路由、連結、語言、索引及錨點檢查
 ```
 
-[設定檔](../docusaurus.config.ts)啟用 Classic 主題、頁面、網站地圖及自訂資料外掛。只有存在文章路徑才載入 Docs 外掛。目錄和搜尋來自同一次編譯，兩者均排除未列出的文章。文章介面保留 Docusaurus 的路由、翻譯和 Markdown 支援。
+[內容編譯器](../scripts/library.mjs)按 `docs/<topic>/<slug>.md` 或 `.mdx` 建立永久 ID。主題及分類設定可省略。[設定檔](../docusaurus.config.ts)只把當前語言的目錄交給 React，有文章路徑時才載入 Docs 外掛。只有未列出的文章時仍可直接開啟該頁，公開目錄和搜尋保持空白。
 
-[內容編譯](../scripts/library.mjs)按 `docs/<topic>/<slug>.md` 或 `.mdx` 建立永久 ID。主題及分類中繼資料均可省略。譯文沿用英文相對路徑。介面元件不需要知道任何實際主題。文章專用程式及資產放在獨立位置，避免列入新站清單。詳見[模組分工](architecture.md#where-to-make-a-change)。
+### 模組分工
 
-寫作時按[建立筆記](../CONTRIBUTING.md#create-a-note)和[翻譯流程](translation.md)操作。改動後按[測試對照表](development.md#check-a-change)選擇指令，再用[手動驗收清單](development.md#手動驗收)檢查空白狀態、直接連結、失敗重試及再次到訪。
+| 修改目的 | 從這裏開始 |
+| --- | --- |
+| 站名、介面、色彩及發佈路徑 | [文案設定](#更換站名和文案)、[樣式入口](../src/styles/site.css)、[網址計算](../scripts/location.mjs)、[Pages 設定](development.md#site-address) |
+| 文章、分類和排序 | [內容模型](content-model.md)、[目錄型別](../src/core/model.ts)、[側欄](../sidebars.ts)、[目前語言的資料](../src/useLibrary.ts) |
+| 主題卡、目錄、導覽及抽屜 | [頁面](../src/pages)、[目錄](../src/directory)、[共用控制項](../src/ui/Shared.tsx)、[長側欄](../src/theme/DocSidebarItems/index.tsx)、[手機導覽](../src/theme/Navbar/MobileSidebar/index.tsx) |
+| 搜尋及返回清單 | [搜尋介面](../src/search/Find.tsx)、[排序](../src/core/search.ts)、[清單狀態](../src/directory/useList.tsx) |
+| 文章工具、章節及延伸閱讀 | [版面](../src/theme/DocItem/Layout/index.tsx)、[文章工具](../src/article/Tools.tsx)、[MDX 元件](../src/theme/MDXComponents)、[行內程式碼](../src/theme/CodeInline)、[Markdown 處理](../scripts/markdown.mjs) |
+| 收藏、紀錄及復原 | [跨頁狀態](../src/theme/Root.tsx)、[操作及提示](../src/reading/Session.tsx)、[資料格式](../src/core/personal.ts)、[備份](../src/reading/Backup.tsx) |
+| 可複用檔案及建置檢查 | [新站清單](../scripts/starter.txt)、[建立工具](../scripts/new-site.mjs)、[靜態輸出檢查](../scripts/check-build.mjs) |
+
+共用元件保持與主題無關。文章圖片放在筆記旁，專用元件可放在 `src/labs/<topic>/`，兩者均不加入新站清單。內部連結用 `@docusaurus/Link`，資源用 `useBaseUrl`，讓 Docusaurus 補上部署及語言前綴。先輸出可閱讀的靜態 HTML，待 React 接管後才套用網址篩選。瀏覽器儲存、剪貼簿及視窗尺寸只在 effect 或操作事件內讀取。
+
+### 搜尋與排序
+
+全站搜尋會讀章節，清單只篩選與當前頁面相關的欄位。因此同一個詞在兩處可以有不同結果。
+
+| 入口 | 比對內容 | 狀態 |
+| --- | --- | --- |
+| 首頁和搜尋對話框 | 標題、關鍵字、標籤、摘要、ID、主題路徑、章節標題和正文 | 查詢留在控制項 |
+| 所有主題 | 主題名稱、簡介和分類名稱 | 網址 `q`、`#references` |
+| 單一主題 | 分組名稱、文章標題、摘要、網址、關鍵字和標籤 | 網址另可帶 `category` |
+| 側欄 | 同層連結名稱 | 目前分支 |
+| 收藏及紀錄 | 文章資料，收藏另可按主題及標籤篩選，紀錄可查本地日期和時間 | 只留在記憶體 |
+
+1. 每種語言的索引按文章 ID 儲存引言及各節的 `id`、`title` 和 `body`。缺譯時使用英文。載入時核對每個公開 ID 恰好一筆且各節格式正確。失敗或不完整的回應不留在快取，讀者可用原查詢重試。
+2. 排序前做 NFKC 正規化、轉小寫、合併空白並處理常用中英文問句。引號保留整個片語。所有不同詞項須在所選範圍的同一篇文章命中。長度一至四的英數詞項要有起始邊界，故 `git` 可找到 `.gitignore`，不會命中 `digit`。
+3. 完整標題命中時連到頁首。其餘結果優先比對標題，再看關鍵字、標籤、摘要及路徑。選擇涵蓋最多詞項的章節，同分時優先考慮章節標題。文章同分時按 ID 排序。只有零結果且查詢為單一未知的 5–32 個英文字母時，才嘗試一次編輯或相鄰字母對調。引號會停用拼字修正。
+
+### 排查搜尋
+
+- 先執行 `npm run note -- check`。在 `.generated/library.json` 查文章是否公開，再在 `.generated/public/search/<locale>.json` 查語言和章節。改動路徑或索引內容後重新產生資料並重啟開發伺服器。
+- 下載失敗時核對部署和語言前綴。章節錯誤時先查三語的 `{#id}`，再用相應建置執行 `npm run check:build`。
+- 修改排序前先在[搜尋測試](../tests/search.test.mjs)加入預期文章、章節、競爭結果及不應命中的查詢。用 `npm run evaluate:search` 確認。[閱讀測試](../tests/browser/reader.spec.ts)驗證三語查 `FIX-42` 直達 `#lookup` 和失敗重試，[大型目錄測試](../tests/browser/scale.spec.ts)驗證指定主題內靠近末端的文章仍可找到。
+
+### 資料保存與復原
+
+`sessionStorage` 的 `sam-notes-locale-position` 記錄切換語言前的文章、語言、時間、章節及相對位置。[切換語言](#閱讀與引用)時優先採用網址的有效章節。`localStorage` 的 `sam-notes-v1` 儲存 `version: 2`、`bookmarks`、`history` 和可選的 `visitedAt`。三語共用同一來源的儲存空間。同一網域下的獨立站點即使路徑不同，也要各自設定 `storage`。
+
+修改清單前先讀取最新值。其他分頁寫入或頁面重新顯示時同步。舊 ID 透過 `former_ids` 對應新文章。若讀寫失敗，暫時把修改留在記憶體。若失敗後另一分頁已寫入不同資料，保留該值。提醒讀者先[匯出目前清單](#收藏紀錄與資料安全)，再重新載入並另行檢查原值。
+
+寫作時按[建立筆記](../CONTRIBUTING.md#create-a-note)和[翻譯流程](content-model.md#translate-and-check)操作。改動後按[測試對照表](development.md#check-a-change)選擇指令，再用[手動驗收清單](development.md#手動驗收)檢查空白狀態、直接連結、失敗重試及再次到訪。
 <!-- source-only:start -->
 
 ## 建立另一個空站
@@ -214,7 +254,7 @@ src/pages/ + src/theme/ + src/styles/ → build/（三語靜態頁面）
 | 來源站已提交的 UI 文案和主題樣式 | 新站名、npm 名稱、獨立的本機儲存鍵和 `local/field-notes` 預覽設定 |
 | 英文及兩個譯文目錄的 `.gitkeep` | 無文章、博客、範例主題、翻譯紀錄、搜尋資料、瀏覽紀錄或既有建置產物 |
 
-測試資料只在臨時目錄產生。新站保留[文案修改指令](#給-codex-的文案修改指令)及日常維護指南。首次提交前，用 `git status --short --branch` 核對檔案，再按[Git 流程](development.md#git-workflow)逐項暫存和覆核。需要上線時再按[發佈指南](automation.md)設定 GitHub。
+測試資料只在臨時目錄產生。這個項目專用的三個 Skill 和協作設定不會帶入新站。新站保留[文案修改指令](#給-codex-的文案修改指令)及日常維護指南。首次提交前，用 `git status --short --branch` 核對檔案，再按[Git 流程](development.md#git-workflow)逐項暫存和覆核。需要上線時再按[發佈指南](development.md#github-actions-and-pages)設定 GitHub。
 
 ## 給 Codex 的指令
 
