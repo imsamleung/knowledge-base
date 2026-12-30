@@ -25,7 +25,7 @@ inspect('Ignored path in Git:', [
   '-z',
   '--cached',
   '--ignored',
-  '--exclude-from=.gitignore',
+  '--exclude-from=' + (process.argv[2] ?? '.gitignore'),
 ]);
 inspect(
   'Possible private value in:',

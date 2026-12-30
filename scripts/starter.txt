@@ -33,6 +33,7 @@ package.json
 playwright.config.ts
 scripts/check-build.mjs
 scripts/check-guides.mjs
+scripts/check-staged.mjs
 scripts/clean.mjs
 scripts/commits.mjs
 scripts/index-check.mjs
@@ -108,5 +109,6 @@ tests/markdown.test.mjs
 tests/new-site.test.mjs
 tests/personal.test.mjs
 tests/search.test.mjs
+tests/staged.test.mjs
 tests/workspace.mjs
 tsconfig.json
