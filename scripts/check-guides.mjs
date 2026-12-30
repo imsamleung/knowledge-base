@@ -10,7 +10,6 @@ import gfm from 'remark-gfm';
 import parse from 'remark-parse';
 import { unified } from 'unified';
 import { visit } from 'unist-util-visit';
-import { starterFiles, starterGuide } from './new-site.mjs';
 
 const parser = unified().use(parse).use(frontmatter).use(gfm);
 const guide = /^(?:[^/]+|maintenance\/.+|\.github\/pull_request_template)\.md$/;
@@ -79,17 +78,8 @@ export function verifyGuides(paths, root = '.') {
   const read = (file) => readFileSync(join(root, file), 'utf8');
   const { scripts } = JSON.parse(read('package.json'));
   const { errors, count } = checkGuides(paths, scripts, read);
-  // A source-only section can be the only target of an otherwise valid link.
-  const starter = starterFiles(read('scripts/starter.txt'));
-  const available = new Set(paths);
-  for (const path of starter)
-    if (!available.has(path)) errors.push('scripts/starter.txt: missing ' + path);
-  if (!errors.length) {
-    const shared = checkGuides(starter, scripts, (path) => starterGuide(path, read(path)));
-    errors.push(...shared.errors.map((error) => 'New site: ' + error));
-  }
   if (errors.length) throw Error(errors.join('\n'));
-  console.log('Checked', count, 'guides and skills and the new site links');
+  console.log('Checked', count, 'guides and skills');
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

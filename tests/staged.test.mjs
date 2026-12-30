@@ -17,12 +17,10 @@ function checkout(t) {
     'scripts/check-staged.mjs',
     'scripts/check-guides.mjs',
     'scripts/index-check.mjs',
-    'scripts/new-site.mjs',
   ])
     put(file, readFileSync(file, 'utf8'));
   chmodSync(join(root, '.githooks/pre-commit'), 0o755);
   put('.gitignore', 'node_modules\n');
-  put('scripts/starter.txt', 'README.md\n');
   put('README.md', '# Example\n');
   put('package.json', '{}');
   git('add', '--', '.gitignore', '.githooks', 'package.json', 'scripts', 'README.md');
@@ -53,17 +51,6 @@ test('the real hook checks the index in both directions without modifying partia
   assert.equal(accepted.status, 0, accepted.stderr);
   assert.equal(git('show', 'HEAD:README.md'), valid);
   assert.equal(readFileSync(join(root, 'README.md'), 'utf8'), broken);
-});
-
-test('a link into a source-only section fails before it can break the next starter', (t) => {
-  const { put, git, commit } = checkout(t);
-  put('AGENTS.md', '# Work\n<!-- source-only:start -->\n## Local\n<!-- source-only:end -->\n');
-  put('README.md', '[Instructions](AGENTS.md#local)\n');
-  put('scripts/starter.txt', 'README.md\nAGENTS.md\n');
-  git('add', '--', 'AGENTS.md', 'README.md', 'scripts/starter.txt');
-  const rejected = commit();
-  assert.notEqual(rejected.status, 0);
-  assert.match(rejected.stderr, /New site: README\.md.*missing heading AGENTS\.md#local/);
 });
 
 test('an unstaged ignore change cannot conceal an ignored file in the index', (t) => {

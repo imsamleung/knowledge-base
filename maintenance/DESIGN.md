@@ -1,6 +1,6 @@
 # Design guide for a trilingual notes site
 
-Use this guide to understand a design decision, check the current interface or adapt the design to another site.
+Use this guide to understand the design, find the code behind a reader feature or change the interface in all three languages.
 
 | Purpose | Sections |
 | --- | --- |
@@ -8,10 +8,6 @@ Use this guide to understand a design decision, check the current interface or a
 | Reference | [Module map](#module-map) · [Visual design](#visual-design) · [Reader interactions](#reader-interactions) |
 | How-to | [Change the site copy](#change-the-site-copy) · [Copy prompt](#codex-prompt-for-copy-changes) · [Troubleshoot search](#troubleshoot-search) · [Manual acceptance](development.md#manual-acceptance) |
 
-<!-- source-only:start -->
-To reuse this design, [create an empty site](#create-an-empty-site) or use the [Codex prompts](#codex-prompts) for a [new site](#create-a-new-trilingual-site) or an [existing Docusaurus project](#adapt-an-existing-docusaurus-site).
-
-<!-- source-only:end -->
 ## Design rationale
 
 ### Product principles
@@ -91,9 +87,9 @@ If reading, parsing or writing fails, warn the reader and keep pending edits in 
 | Search and returning to lists | [Search UI](../src/search/Find.tsx), [ranking](../src/core/search.ts), [list state](../src/directory/useList.tsx) |
 | Articles and interactive content | [Layout](../src/theme/DocItem/Layout/index.tsx), [tools](../src/article/Tools.tsx), [MDX components](../src/theme/MDXComponents), [inline code](../src/theme/CodeInline), [Markdown processing](../scripts/markdown.mjs) |
 | Personal lists and recovery | [Root](../src/theme/Root.tsx), [session](../src/reading/Session.tsx), [storage model](../src/core/personal.ts), [backups](../src/reading/Backup.tsx) |
-| Reusable files and build checks | [Starter manifest](../scripts/starter.txt), [site generator](../scripts/new-site.mjs), [HTML checks](../scripts/check-build.mjs) |
+| Build and validation | [Content preparation](../scripts/prepare.mjs), [Docusaurus configuration](../docusaurus.config.ts), [HTML checks](../scripts/check-build.mjs) |
 
-Keep shared components independent of subject matter. Store illustrations beside their notes and topic-specific components in `src/labs/<topic>/`. Exclude both from the starter manifest. Use `@docusaurus/Link` for internal routes and `useBaseUrl` for assets so links work under project and language prefixes.
+Keep shared components independent of subject matter. Store illustrations beside their notes and topic-specific components in `src/labs/<topic>/`. Use `@docusaurus/Link` for internal routes and `useBaseUrl` for assets so links work under project and language prefixes.
 
 Render readable HTML first. Apply filters from the URL after hydration so the server and client initially display the same list. Access storage, the clipboard and viewport dimensions in effects or event handlers.
 
@@ -226,7 +222,7 @@ English (`en`) is the default. Hong Kong Traditional Chinese uses `zh-Hant` in U
 | Shared labels and accessible names | [useLibrary.ts](../src/useLibrary.ts) and component calls to `t(en, hk, cn)` | Check empty states, menus, announcements, buttons and 404 recovery in each locale. |
 | Docusaurus controls | `code.json` and `docusaurus-theme-classic/navbar.json` under [zh-Hant](../i18n/zh-Hant) and [zh-Hans](../i18n/zh-Hans) | Keep message keys stable. |
 | Mark, colors or fonts | [Site mark and favicon](../static/img/mark.svg), [palette](../src/styles/palette.css) and [font licenses](../static/licenses) | Update license files with any font changes. |
-| Personal lists | `storage` in [site.json](../site.json) | Keep the prefix when renaming a site. Give independent sites on the same origin distinct prefixes. |
+| Personal lists | `storage` in [site.json](../site.json) | Keep the prefix when renaming the site so existing bookmarks and history remain available. |
 
 #### Codex prompt for copy changes
 
@@ -253,73 +249,3 @@ zh-Hans    <first part | second part>  <description>  <search hint>
 3. Before changing ranking, add a [search test](../tests/search.test.mjs) with an expected ID and fragment, a competing note and a query that should miss. Run `npm run evaluate:search`. [Reader tests](../tests/browser/reader.spec.ts) cover `FIX-42` reaching `#lookup` across locales and retrying a partial index. [Scale tests](../tests/browser/scale.spec.ts) cover a scoped result near the end of a long list.
 
 For a wording issue in one note, follow [Create a note](../CONTRIBUTING.md#create-a-note) and [Translate and check](content-model.md#translate-and-check). For a change to shared search behavior, choose the [relevant tests](development.md#check-a-change) and review [manual acceptance](development.md#manual-acceptance).
-<!-- source-only:start -->
-
-### Create an empty site
-
-Run this from a committed source checkout. Replace `field-notes` and `Field Notes` with the new folder name and title. Choose an unused path outside this repository under an existing parent directory. The folder name must use lowercase letters, digits and single hyphens. If Node 22 is already selected, omit `nvm use`.
-
-```sh
-(
-  set -e
-  nvm use
-  target=../field-notes
-  npm run new:site -- "$target" "Field Notes"
-  cd "$target"
-  npm ci --ignore-scripts --no-fund --no-audit
-  npm run hooks
-  npm run note -- check --strict
-  npm run verify
-  npm run serve -- --host 127.0.0.1 --port 4317 --no-open
-)
-```
-
-Open `http://127.0.0.1:4317/field-notes/zh-Hant/`. Remove `zh-Hant/` for English or use `zh-Hans/` for Simplified Chinese. Stop the preview with Ctrl+C. The subshell stops at the first failed step. `npm run hooks` enables Git checks in the new repository only.
-
-The [generator](../scripts/new-site.mjs) reads the [manifest](../scripts/starter.txt) and its files from the same source commit (`HEAD`). Commit any shared changes you want to reuse first. It rejects an existing destination, a conflicting package name or storage key, and symlinks in the manifest.
-
-| Included | Independent or empty |
-| --- | --- |
-| The three locales, UI, styles, fonts, licenses, authoring tools, tests, maintenance guides and GitHub Actions | An empty `main` branch, no prior commits, tags or remotes |
-| Committed interface copy and theme | New title, package name, storage prefix and local preview settings such as `local/field-notes` |
-| A `.gitkeep` in each article tree | No notes, blog posts, sample topics, review ledgers, personal data or previous build output |
-
-The new site keeps the [copy prompt](#codex-prompt-for-copy-changes). This section, the two prompts below, the three repository skills and the owner's collaboration preferences stay in the source project. Review `git status --short --branch` and follow the [Git workflow](development.md#git-workflow) before the first commit. Configure [Pages](development.md#github-actions-and-pages) when ready to publish.
-
-### Codex prompts
-
-#### Create a new trilingual site
-
-Paste this into Codex in the source repository. Replace the example folder and name and append any new site copy.
-
-```text
-Read maintenance/DESIGN.md, AGENTS.md and site.json. Create a separate Docusaurus site from this project's committed design.
-Use ../field-notes as the new directory and Field Notes as the title. Inspect Git status and the target path first.
-Preserve the source and all uncommitted work. If the destination exists, leave it untouched.
-Run npm run new:site -- ../field-notes "Field Notes". Make subsequent changes only in the new site.
-Keep English as the default, Hong Kong Traditional Chinese and Simplified Chinese, both themes, navigation, empty states, search, topics, personal lists, article tools, tests and GitHub Actions.
-Apply my supplied copy to site.json and localized UI labels. Keep existing text for omitted fields.
-Leave the article trees empty. Exclude demonstration content, old translations, source Git history, remotes, personal data and tracking.
-Select Node using .nvmrc. Run npm ci --ignore-scripts --no-fund --no-audit, npm run hooks, npm run note -- check --strict and npm run verify.
-Install Chromium with npx playwright install chromium if needed. Run npm run test:e2e and SITE_BASE_URL=/ npm run test:empty.
-Use npm run test:first, npm run test:reader and npm run test:scale for populated scenarios. Keep test articles in isolated directories.
-Check all three locales at 1440px, 390px and 320px. Confirm zero production topics, article routes and search entries for each locale.
-Report the preview command, copy locations, Git state, results and any gaps. Do not push or publish.
-```
-
-#### Adapt an existing Docusaurus site
-
-Paste this into Codex in the target project. Replace `<source-path>` with an absolute path or one relative to the target project.
-
-```text
-Use <source-path> as a read-only design reference. Read its maintenance/DESIGN.md and the collaboration instructions for both projects.
-Preserve the target's Git history, uncommitted files, URLs, content and branding.
-Compare Docusaurus versions, package.json, lockfiles, locales, routes and theme overrides. Identify conflicts and merge each change individually.
-Adapt the trilingual setup, colors, fonts, navigation, topic directory, article layout, search and personal lists.
-Register each plugin once and keep one home route per locale. Keep the target's existing storage key. If none exists, choose a stable prefix distinct from the source.
-Keep an empty target empty. If it has notes, connect existing routes and copy to the adapted UI. Document and test how previous URLs resolve.
-Test the first note in an isolated directory. Use the target project's build and browser commands.
-Use the source maintenance/development.md to check all three locales, keyboard operation, both themes and mobile layouts.
-Report changed files, differences needing review, tests run or skipped and how to preview locally. Do not push or publish.
-```
-<!-- source-only:end -->

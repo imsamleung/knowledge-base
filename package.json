@@ -33,7 +33,6 @@
     "test:first": "node tests/isolated.mjs first",
     "test:reader": "node tests/isolated.mjs reader",
     "test:scale": "node tests/isolated.mjs scale",
-    "new:site": "node scripts/new-site.mjs",
     "check:docs": "node scripts/check-guides.mjs",
     "clean": "node scripts/clean.mjs",
     "check:links": "node scripts/note.mjs links",

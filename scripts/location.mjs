@@ -6,9 +6,7 @@ export function siteLocation(repository, env = process.env) {
   const [owner, project] = slug.split('/');
   const userSite = project.toLowerCase() === owner.toLowerCase() + '.github.io';
   const baseUrl = env.SITE_BASE_URL || (userSite ? '/' : '/' + project + '/');
-  const local = !env.GITHUB_REPOSITORY && owner === 'local';
-  const url =
-    env.SITE_URL || (local ? 'http://127.0.0.1:4317' : 'https://' + owner.toLowerCase() + '.github.io');
+  const url = env.SITE_URL || 'https://' + owner.toLowerCase() + '.github.io';
   if (
     !/^\/(?:[a-zA-Z0-9_.~-]+\/)*$/.test(baseUrl) ||
     baseUrl.split('/').some((part) => part === '.' || part === '..')

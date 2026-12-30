@@ -2,9 +2,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { siteLocation } from '../scripts/location.mjs';
 
-test('a starter uses a local origin until a GitHub repository or custom site is selected', () => {
-  const repository = 'local/field-notes';
-  assert.equal(siteLocation(repository, {}).url, 'http://127.0.0.1:4317');
+test('Pages uses the configured repository unless Actions or a custom address overrides it', () => {
+  const repository = 'Owner/notes';
+  const configured = siteLocation(repository, {});
+  assert.equal(configured.baseUrl, '/notes/');
+  assert.equal(configured.url, 'https://owner.github.io');
   const project = siteLocation(repository, { GITHUB_REPOSITORY: 'Author/Project' });
   assert.equal(project.baseUrl, '/Project/');
   assert.equal(project.url, 'https://author.github.io');
@@ -16,6 +18,7 @@ test('a starter uses a local origin until a GitHub repository or custom site is 
   assert.equal(custom.baseUrl, '/guides/v1/');
   assert.equal(custom.url, 'https://notes.example');
 });
+
 test('invalid origins and ambiguous deployment paths stop before rendering', () => {
   for (const prefix of ['relative/', '/missing', '/x/../a/', '//', '/a?a=1/', '/./'])
     assert.throws(() => siteLocation('owner/project', { SITE_BASE_URL: prefix }));

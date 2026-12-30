@@ -2,7 +2,6 @@
 
 The Docusaurus site supports empty and populated libraries in English, Hong Kong Traditional Chinese and Simplified Chinese. Read the [product principles](maintenance/DESIGN.md#product-principles) before changing notes or reader behavior.
 
-<!-- source-only:start -->
 ## Work with the owner
 
 | Decision | Use |
@@ -13,10 +12,9 @@ The Docusaurus site supports empty and populated libraries in English, Hong Kong
 
 Apply settled decisions and routine fixes directly. For a new reader-facing trade-off, offer a recommendation, its cost and an example. Wait for the owner's choice on that point while continuing independent work. When the same rationale recurs across decisions, update the relevant skills, automate reproducible checks and report the rule, evidence and exceptions at delivery.
 
-<!-- source-only:end -->
 ## Before editing
 
-- Inspect `git status --short --branch`, `git diff` and `git diff --cached`. Preserve unrelated edits, Git history and tags, ignored drafts, local databases and exports. Trace moves or deletions across locales, navigation, scripts, tests, the [starter manifest](scripts/starter.txt) and [Pages workflow](.github/workflows/site.yml).
+- Inspect `git status --short --branch`, `git diff` and `git diff --cached`. Preserve unrelated edits, Git history and tags, ignored drafts, local databases and exports. Trace moves or deletions across locales, navigation, scripts, tests and the [Pages workflow](.github/workflows/site.yml).
 - Use Git, npm and [Node 22](.nvmrc). Follow [checkout setup](maintenance/development.md#prepare-a-checkout) for a fresh install. Keep builds and tests offline after installing dependencies and browsers. Site verification needs neither Python nor Docker.
 - Use fictional data in isolated fixtures. Keep secrets, private notes, employer material and personal exports out of Git and published files.
 
@@ -26,13 +24,13 @@ Apply settled decisions and routine fixes directly. For a new reader-facing trad
 - **Articles.** Follow [Create a note](CONTRIBUTING.md#create-a-note) and the [content model](maintenance/content-model.md). Use stable lowercase paths. Make first reads and direct lookups work independently. Show the input, explanation, result and limits. Keep labs optional. Avoid forced sequences, rewards and progress tracking.
 - **Translation.** English may ship first. Mirror source paths, preserve behavioral fields, explicit anchors, commands and inputs, and localize prose and alt text. Reuse named snippets. Run `npm run note -- check` and `npm run check:i18n`. [Record a review](maintenance/content-model.md#review-the-translation) only after comparing the translation with that source revision.
 - **Reader code.** Use the [module map](maintenance/DESIGN.md#module-map), strict TypeScript, React function components, Prettier and [.editorconfig](.editorconfig). Localize visible and accessible labels. Use Docusaurus links and base URLs. Defer browser APIs to effects or event handlers. Keep shared code topic-independent.
-- **Data and reuse.** Preserve the [shared version 2 storage format](maintenance/DESIGN.md#storage-and-recovery), unknown IDs, unreadable values and [private queries](maintenance/DESIGN.md#search-and-ranking). Update the starter manifest for shared files. Exclude note assets, articles, local experiments and review ledgers.
+- **Reader data.** Preserve the [shared version 2 storage format](maintenance/DESIGN.md#storage-and-recovery), unknown IDs, unreadable values and [private queries](maintenance/DESIGN.md#search-and-ranking).
 
 ## Verify and deliver
 
 | Change | Checks |
 | --- | --- |
-| Guides or skills | `npm run check`, verify documented commands and external links, check generated guide links |
+| Guides or skills | Run `npm run check` and verify documented commands and external links |
 | Code or content | `npm run verify` |
 | Reader, navigation, integration or deployment | After building, add `npm run test:e2e`, affected [isolated scenarios](maintenance/development.md#check-a-change) and [manual acceptance](maintenance/development.md#manual-acceptance). Include `npm run test:scale` for large lists. |
 

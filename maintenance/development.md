@@ -98,7 +98,7 @@ npm run check:commits
 git status --short --branch
 ```
 
-When adding or moving shared files, update [the starter manifest](../scripts/starter.txt) in the same commit. Keep notes, translated bodies, machine settings and experiments out of it. Update package versions and `package-lock.json` together and rerun verification after dependency changes.
+Update package versions and `package-lock.json` together and rerun verification after dependency changes.
 
 Before a remote operation, check `git remote -v` and confirm the destination. A local commit does not publish the site.
 
@@ -151,7 +151,7 @@ Use the [site variables](#site-address) in a subshell to keep later builds on th
 | Full article and personal tools | `npm run test:reader` |
 | Directory, batch loading and long sidebars | `npm run test:scale` |
 
-`npm run check` validates the Git index, non-merge commit messages, formatting, Oxlint rules and content. Its `npm run check:docs` step checks local paths, heading targets and npm script names in guides and skills. It repeats the checks on the guides a new site receives after removing source-only instructions. Review external URLs and command arguments separately.
+`npm run check` validates the Git index, non-merge commit messages, formatting, Oxlint rules and content. Its `npm run check:docs` step checks local paths, heading targets and npm script names in guides and skills. Review external URLs and command arguments separately.
 
 `npm run verify` adds catalog preparation, strict TypeScript checks and Node tests before the production build. The final HTML inspection checks routes, language, canonical URLs, local links, anchors, assets and search membership. Use `npm run format` to reformat code and review its diff.
 
@@ -165,7 +165,7 @@ Before the first browser run, install Chromium with `npx playwright install chro
 
 After `npm run hooks`, [pre-commit](../.githooks/pre-commit) runs the same [check](../scripts/check-staged.mjs) as `npm run check:staged`. It reads the Git index in a temporary directory using the installed dependencies. It leaves unstaged edits and generated files in the working tree alone.
 
-- Every staged change gets whitespace, ignored-path and selected private-value checks. The hook checks local links, anchors, script names and the [starter manifest](../scripts/starter.txt) against the files being committed.
+- Every staged change gets whitespace, ignored-path and selected private-value checks. The hook checks local links, anchors and script names against the files being committed.
 - Changes limited to root Markdown guides, maintenance guides, the PR template or project skills stop there. For each skill, the [guide checker](../scripts/check-guides.mjs) checks that its name matches its folder, the description has 1–1024 characters and the body has content. Review when the skill should apply and how it handles a real request separately.
 - Other changes, including articles, run Prettier, Oxlint, content compilation, TypeScript and Node tests in that order. Correct the first failure, stage the intended fix and retry. Review dependency changes and refresh installed packages when the lockfile changes.
 
@@ -193,7 +193,7 @@ Only the **Publish to GitHub Pages** job gets `pages: write` and `id-token: writ
 
 ### Site address
 
-[The resolver](../scripts/location.mjs) uses `GITHUB_REPOSITORY` in Actions and the `repository` field in [site.json](../site.json) as the local default. An owner site named `owner.github.io` uses `/`. Other repositories default to `/<project>/`. A newly generated `local/<project>` uses `http://127.0.0.1:4317` as its local canonical origin until a host is chosen.
+[The resolver](../scripts/location.mjs) uses `GITHUB_REPOSITORY` in Actions and the `repository` field in [site.json](../site.json) as the local default. An owner site named `owner.github.io` uses `/`. Other repositories default to `/<project>/`. The canonical origin defaults to `https://<owner>.github.io`. Running a local preview does not change the canonical URLs.
 
 | Repository variable | Meaning | Example |
 | --- | --- | --- |

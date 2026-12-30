@@ -89,11 +89,11 @@ Follow the [Diátaxis documentation types](https://diataxis.fr/) at the section 
 
 Choose the relevant section in [the documentation index](README.md#find-a-guide). Keep repository guidance outside published article trees. Preserve relative links, use descriptive headings and update the links in all three READMEs when a target changes.
 
-Put shared agent instructions in [AGENTS.md](AGENTS.md). For a project skill, follow the [Agent Skills guidance](https://agentskills.io/skill-creation/best-practices). Describe when it applies and the specific decision it supports. Test the instructions on a realistic case and a case outside their scope. Keep project-only files out of the [starter manifest](scripts/starter.txt).
+Put shared agent instructions in [AGENTS.md](AGENTS.md). For a project skill, follow the [Agent Skills guidance](https://agentskills.io/skill-creation/best-practices). Describe when it applies and the specific decision it supports. Test the instructions on a realistic case and a case outside their scope.
 
 ## Review and submit
 
 1. Work on a [focused branch](maintenance/development.md#git-workflow). Preserve existing edits. For a changed article, read from the start and from the most useful section link. Check the primary evidence before updating `last_verified`.
 2. Run the [checks for your change](maintenance/development.md#check-a-change). For guides, run `npm run check`, verify links and try changed commands in a disposable checkout. For reader changes, test affected locales, fallbacks, enlarged text, keyboard navigation and search by command or alias.
-3. Stage reviewed paths and inspect `git diff --cached`. Check for private data and generated files. If you changed reusable files, review the [new site manifest](scripts/starter.txt).
+3. Stage reviewed paths and inspect `git diff --cached`. Check for private data and generated files.
 4. Use a Conventional Commit title such as `docs(backend): explain how a cache key selects an entry`. In the [pull request template](.github/pull_request_template.md), explain the outcome, how to reproduce it, what was verified and what remains untested.
