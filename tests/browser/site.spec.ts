@@ -67,10 +67,25 @@ test('320px · all language controls remain usable and return to the same page',
   await switchLanguage(page, 'zh-Hans');
   await switchLanguage(page, 'en');
   await expect(page).toHaveURL(/\/bookmarks\/$/);
-  await page.locator('.navbar__toggle').click();
-  await expect(page.locator('.navbar-sidebar')).toBeInViewport();
+  const opener = page.locator('.navbar__toggle');
+  const drawer = page.locator('.navbar-sidebar');
+  const close = drawer.locator('.navbar-sidebar__close');
+  await opener.click();
+  await expect(drawer).toBeInViewport();
+  await expect(close).toBeFocused();
+  const brand = drawer.locator('.navbar__brand');
+  await brand.focus();
+  await page.keyboard.press('Shift+Tab');
+  await expect(drawer.locator('.menu__list a').last()).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(brand).toBeFocused();
   await page.keyboard.press('Escape');
-  await expect(page.locator('.navbar-sidebar')).not.toBeInViewport();
+  await expect(drawer).not.toBeInViewport();
+  await expect(opener).toBeFocused();
+  await opener.press('Enter');
+  await expect(close).toBeFocused();
+  await close.click();
+  await expect(opener).toBeFocused();
 });
 
 test('static routes are readable without JavaScript', async ({ browser, baseURL }) => {

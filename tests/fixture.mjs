@@ -152,7 +152,12 @@ export function fixture(root, mode) {
       docRoot(locale) + '/examples/checks/http/result.mdx',
       source(
         'HTTP · ' + title,
-        '## **' + section + '** {/* #result */}\n\nMDX-1234\n\n## ' + value + ' {#legacy}',
+        [
+          '## **' + section + '** {/* #result */}',
+          '`MDX-1234`',
+          '## ' + value + ' {#legacy}',
+          '```bash\nprintf "' + 'sample '.repeat(30) + 'end"\n```',
+        ].join('\n\n'),
       ),
     );
   }

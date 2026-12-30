@@ -159,6 +159,26 @@ test('copy exact references, open a diagram and return to the heading', async ({
   await expect(page).toHaveURL(/#lookup$/);
 });
 
+test('plain inline code, wrapping and manual copying survive theme upgrades', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', { value: undefined });
+  });
+  await visit(page, 'zh-Hant/docs/examples/checks/http/result/');
+  await expect(page.locator('.markdown p code')).toHaveText('MDX-1234');
+  await expect(page.locator('.copy-value')).toHaveCount(0);
+  const code = page.locator('pre code');
+  await page.getByRole('button', { name: '切換自動換行' }).click();
+  await expect(code).toHaveCSS('white-space', 'pre-wrap');
+  await fits(page);
+  const dialog = page.waitForEvent('dialog');
+  const clicking = page.getByRole('button', { name: '複製程式碼' }).click();
+  const prompt = await dialog;
+  await prompt.dismiss();
+  await clicking;
+  expect(prompt.message()).toBe('請複製以下文字');
+  expect(prompt.defaultValue().trim()).toBe('printf "' + 'sample '.repeat(30) + 'end"');
+});
+
 test('unlisted and draft content stay out of public navigation', async ({ page }) => {
   await visit(page, 'zh-Hant/topics/fields/');
   await expect(page.locator('.note-group li')).toHaveCount(2);
@@ -170,10 +190,33 @@ test('unlisted and draft content stay out of public navigation', async ({ page }
   await expect(page).toHaveURL(/\/zh-Hant\/docs\/fields\/values\/table\/$/);
   await page.locator('.note-body a[href*="/tags/inspect/"]').click();
   await expect(page.locator('.tag-entries li')).toHaveCount(2);
+  await page.locator('.page-heading a').click();
+  await expect(page).toHaveURL(/\/zh-Hant\/docs\/tags\/$/);
+  await expect(page.locator('.tag-list a')).toHaveText('#inspect 2');
+  await page.locator('.tag-list a').click();
+  await expect(page.locator('.tag-entries li')).toHaveCount(2);
   await visit(page, 'docs/fields/secret/');
   await expect(page.locator('.note-actions .bookmark')).toHaveCount(0);
   const missing = await page.request.get('./docs/fields/unpublished/');
   expect(missing.status()).toBe(404);
+});
+
+test('the article drawer cycles through the active panel and closes with Escape', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await visit(page, article);
+  const drawer = page.locator('.navbar-sidebar');
+  const trigger = page.locator('.navbar__toggle');
+  await trigger.click();
+  await expect(drawer.locator('.navbar-sidebar__close')).toBeFocused();
+  await expect(drawer.locator('.topic-switch select')).toBeInViewport();
+  await drawer.locator('.navbar__brand').focus();
+  await page.keyboard.press('Shift+Tab');
+  await expect(drawer.locator('.theme-doc-sidebar-menu :focus')).toHaveCount(1);
+  await page.keyboard.press('Tab');
+  await expect(drawer.locator('.navbar__brand')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
 });
 
 test('removal, undo and a second import never duplicate bookmarks', async ({ page }) => {

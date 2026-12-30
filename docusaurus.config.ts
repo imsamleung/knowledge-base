@@ -97,6 +97,8 @@ if (includeDocs)
     '@docusaurus/plugin-content-docs',
     {
       sidebarPath: './sidebars.ts',
+      docTagsListComponent: '@site/src/directory/TagsPage.tsx',
+      docTagDocListComponent: '@site/src/directory/TagPage.tsx',
       numberPrefixParser: false,
       beforeDefaultRemarkPlugins: [annotations],
       showLastUpdateTime: false,

@@ -83,9 +83,9 @@ If reading, parsing or writing fails, warn the reader and keep pending edits in 
 | --- | --- |
 | Identity, styles or hosting | [Site copy](#change-the-site-copy), [styles](../src/styles/site.css), [URL resolution](../scripts/location.mjs), [Pages settings](development-and-deployment.md#site-address) |
 | Articles, groups and ordering | [Content model](content-and-translation.md), [catalog types](../src/core/model.ts), [sidebars](../sidebars.ts), [locale data](../src/useLibrary.ts) |
-| Topic cards, lists and navigation | [Pages](../src/pages), [directory](../src/directory), [shared controls](../src/ui/Shared.tsx), [sidebar](../src/theme/DocSidebarItems/index.tsx), [mobile drawer](../src/theme/Navbar/MobileSidebar/index.tsx) |
+| Topic cards, lists and navigation | [Pages](../src/pages), [directory](../src/directory), [shared controls](../src/ui/Shared.tsx), [sidebar](../src/theme/DocSidebarItems/index.tsx), [drawer focus](../src/ui/useDrawerFocus.ts) |
 | Search and returning to lists | [Search UI](../src/search/Find.tsx), [ranking](../src/core/search.ts), [list state](../src/directory/useList.tsx) |
-| Articles and interactive content | [Layout](../src/theme/DocItem/Layout/index.tsx), [tools](../src/article/Tools.tsx), [MDX components](../src/theme/MDXComponents), [inline code](../src/theme/CodeInline), [Markdown processing](../scripts/markdown.mjs) |
+| Articles and interactive content | [Layout](../src/theme/DocItem/Layout/index.tsx), [tools](../src/article/Tools.tsx), [MDX components](../src/theme/MDXComponents), [copyable values](../src/theme/MDXComponents/Code.tsx), [Markdown processing](../scripts/markdown.mjs) |
 | Personal lists and recovery | [Root](../src/theme/Root.tsx), [session](../src/reading/Session.tsx), [storage model](../src/core/personal.ts), [backups](../src/reading/Backup.tsx) |
 | Build and validation | [Content preparation](../scripts/prepare.mjs), [Docusaurus configuration](../docusaurus.config.ts), [HTML checks](../scripts/check-build.mjs) |
 
@@ -127,7 +127,7 @@ Browse by topic                                             All topics →
 | [Home](../src/pages/index.tsx) `/` | Heading, search, recent note, topics, optional lists | Focusing search offers shortcuts even on an empty site. Typing then explains that there are no notes. |
 | [All topics](../src/pages/topics.tsx) `/topics/` | Heading, tags link, filter, topic cards | Count visible topics and notes separately. The card heading opens the topic. Category links show note counts. Omit absent categories and tags. |
 | [Topic](../src/directory/TopicPage.tsx) `/topics/<topic>/` | Topic name, return link, filters, groups, notes | Jumping keeps the list intact. Omit the repeated topic heading when only the root group remains. Keep named category headings. Show the summary and keywords for matches outside the title. |
-| [Tags](../src/theme/DocTagsListPage/index.tsx) `/docs/tags/` | Labels and counts | Follow Docusaurus permalinks to the [matching notes](../src/theme/DocTagDocListPage/index.tsx). An empty site has no tags link. |
+| [Tags](../src/directory/TagsPage.tsx) `/docs/tags/` | Labels and counts | Follow Docusaurus permalinks to the [matching notes](../src/directory/TagPage.tsx). An empty site has no tags link. |
 | [Note](../src/theme/DocItem/Layout/index.tsx) `/docs/<topic>/<slug>/` | Breadcrumbs, title, kind, verification date, actions | Omit reading time on references. Show the answer before background links on references. Keep prerequisites above other kinds of notes. |
 | [Bookmarks](../src/pages/bookmarks.tsx) `/bookmarks/` | Heading, backup, restore, filters, sorting, cards | Explain how to save a first note and allow restore while empty. Keep removal separate from opening a note. |
 | [History](../src/pages/history.tsx) `/history/` | Local date, time, note, save and remove actions | Offer bulk clearing only for a nonempty, unfiltered history. |

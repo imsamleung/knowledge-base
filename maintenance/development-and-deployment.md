@@ -100,6 +100,8 @@ git status --short --branch
 
 Update package versions and `package-lock.json` together and rerun verification after dependency changes.
 
+For a Docusaurus upgrade, run `npx docusaurus swizzle @docusaurus/theme-classic --list --typescript`. Compare the installed theme with the [override test](../tests/theme.test.mjs). Prefer plugin options and supported wrappers. Check the article layout, code copying and wrapping, back-to-top focus, sidebar filtering and language menu before accepting a change to that test. The code toolbar uses the theme’s internal context to copy the same code that Prism displays.
+
 Before a remote operation, check `git remote -v` and confirm the destination. A local commit does not publish the site.
 
 ### Set up and maintain publication

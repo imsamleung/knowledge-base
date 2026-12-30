@@ -1,13 +1,13 @@
 import Link from '@docusaurus/Link';
 import BackToTop from '@theme/BackToTopButton';
-import type { Props } from '@theme/DocTagsListPage';
+import type { PropTagsListPage } from '@docusaurus/plugin-content-docs';
 import { PageMetadata } from '@docusaurus/theme-common';
-import { useLanguage } from '../../useLibrary';
-import { matchesFilter } from '../../core/search';
-import { Filter, NoMatch, useList } from '../../directory/useList';
-import { More } from '../../ui/Shared';
+import { useLanguage } from '../useLibrary';
+import { matchesFilter } from '../core/search';
+import { Filter, NoMatch, useList } from './useList';
+import { More } from '../ui/Shared';
 
-export default function Tags({ tags }: Props) {
+export default function Tags({ tags }: PropTagsListPage) {
   const ui = useLanguage();
   const state = useList();
   const title = ui.t('Tags', '標籤', '标签');

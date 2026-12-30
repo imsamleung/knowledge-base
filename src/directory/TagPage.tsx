@@ -1,15 +1,15 @@
 import Link from '@docusaurus/Link';
 import BackToTop from '@theme/BackToTopButton';
-import type { Props } from '@theme/DocTagDocListPage';
+import type { PropTagDocList } from '@docusaurus/plugin-content-docs';
 import Unlisted from '@theme/ContentVisibility/Unlisted';
 import { PageMetadata } from '@docusaurus/theme-common';
-import { useLanguage, useLibrary } from '../../useLibrary';
-import { matchesFilter, noteText } from '../../core/search';
-import { typeLabel } from '../../core/model';
-import { Filter, NoMatch, useList } from '../../directory/useList';
-import { Label } from '../../ui/Shared';
+import { useLanguage, useLibrary } from '../useLibrary';
+import { matchesFilter, noteText } from '../core/search';
+import { typeLabel } from '../core/model';
+import { Filter, NoMatch, useList } from './useList';
+import { Label } from '../ui/Shared';
 
-export default function TagPage({ tag }: Props) {
+export default function TagPage({ tag }: { tag: PropTagDocList }) {
   const ui = useLanguage();
   const { byId, pathLabel } = useLibrary();
   const state = useList();
