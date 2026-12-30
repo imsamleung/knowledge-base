@@ -203,6 +203,55 @@ test('phone-sized reader preserves its measure with enlarged text', async ({ pag
     .toBeGreaterThan(61);
 });
 
+test('breadcrumbs link each real section and skip empty ancestors', async ({ page }) => {
+  await visit(page, 'zh-Hant/docs/examples/checks/http/result/');
+  const trail = page.locator('.trail nav');
+  await expect(trail.locator('a')).toHaveText(['主題', '例子', '檢查', 'HTTP 回應']);
+  await expect(trail.getByText('HTTP 回應')).toHaveAttribute('href', /#topic-examples\/checks\/http$/);
+  await trail.getByText('檢查').click();
+  await expect(page).toHaveURL(/\/topics\/examples\/#topic-examples\/checks$/);
+  await expect(page.locator('[id="topic-examples/checks"]')).toBeInViewport();
+  await visit(page, 'docs/examples/archive/events/incoming/');
+  await expect(trail).toContainText('Archive');
+  await expect(trail.locator('a')).toHaveText(['Topics', 'Examples', 'Events']);
+});
+
+test('nested category labels are translated while the shared URL stays stable', async ({ page }) => {
+  for (const [prefix, query, label, count] of [
+    ['', 'HTTP', 'Checks / HTTP', '1 topic · 1 note'],
+    ['zh-Hant/', 'HTTP', '檢查 / HTTP 回應', '1 個主題 · 1 篇筆記'],
+    ['zh-Hans/', 'HTTP', '检查 / HTTP 响应', '1 个主题 · 1 篇笔记'],
+  ]) {
+    await visit(page, prefix + 'topics/?q=' + query + '#references');
+    await expect(page.locator('.filter .count')).toHaveText(count);
+    await page.locator('.topic-sections a').click();
+    await expect(page).toHaveURL(/\?category=checks%2Fhttp#references$/);
+    const chip = page.locator('.filters button:not([aria-pressed])');
+    await expect(chip).toContainText(label);
+    await expect(page.locator('.note-group li')).toHaveCount(1);
+    await chip.click();
+    await expect(page.locator('.note-group li')).toHaveCount(2);
+    await expect(page.locator('.filters button[aria-pressed]')).toHaveAttribute('aria-pressed', 'true');
+    await page.locator('.filters button[aria-pressed]').click();
+    await expect(page.locator('.note-group li')).toHaveCount(4);
+    await expect(page).toHaveURL(/\/topics\/examples\/$/);
+    await fits(page);
+  }
+});
+
+test('category-only links display the known parent name even without a direct group', async ({
+  page,
+}) => {
+  await visit(page, 'topics/examples/?category=archive');
+  await expect(page.locator('.filters button')).toHaveText('Archive ×');
+  await expect(page.locator('.note-group li')).toHaveCount(1);
+  await visit(page, 'topics/examples/?category=unknown');
+  await expect(page.locator('.filters button')).toHaveText('Unknown category ×');
+  await page.locator('.empty-state button').click();
+  await expect(page.locator('.note-group li')).toHaveCount(4);
+  await expect(page.locator('main h1')).toBeFocused();
+});
+
 test('shared filters survive reload without a hydration error', async ({ page }) => {
   await visit(page, 'topics/fields/?q=missing&category=values#references');
   await expect(page.locator('.filter input')).toHaveValue('missing');

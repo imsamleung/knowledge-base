@@ -277,13 +277,17 @@
 }
 .filter {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 1rem;
   justify-content: space-between;
   margin-block: 0.5rem 1.125rem;
 }
+.filter .filter-box {
+  flex-basis: min(100%, 12rem);
+}
 .count {
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .directory {
   container: directory / inline-size;
@@ -336,6 +340,7 @@
 }
 .note-group {
   margin: 1.6rem 0;
+  scroll-margin-top: calc(var(--ifm-navbar-height) + 0.7rem);
 }
 .note-group h2,
 .day h2 {

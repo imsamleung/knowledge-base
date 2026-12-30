@@ -3,7 +3,7 @@ import { Page, Empty, More } from '../ui/Shared';
 import { TopicCard } from '../directory/TopicCard';
 import { useList, NoMatch, Filter } from '../directory/useList';
 import { matchesFilter } from '../core/search';
-import { isQuick } from '../core/model';
+import { isQuick, topicSize } from '../core/model';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
 
 export default function Topics() {
@@ -21,8 +21,9 @@ export default function Topics() {
     });
     return groups.length ? [{ ...topic, groups }] : [];
   });
-  const total =
+  const filterableEntries =
     topics.length + topics.flatMap((topic) => topic.groups.filter((group) => group.id)).length;
+  const visibleNotes = filtered.reduce((n, topic) => n + topicSize(topic), 0);
   return (
     <Page
       title={state.quick ? ui.quick : ui.allTopics}
@@ -41,8 +42,8 @@ export default function Topics() {
         <>
           <Filter
             state={state}
-            total={total}
-            count={filtered.length + filtered.flatMap((t) => t.groups.filter((g) => g.id)).length}
+            total={filterableEntries}
+            count={ui.topicCount(filtered.length) + ' · ' + ui.noteCount(visibleNotes)}
           />
           {filtered.length ? (
             <div className="topic-grid expanded">

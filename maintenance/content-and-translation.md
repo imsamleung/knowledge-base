@@ -132,6 +132,8 @@ Use these localized terms when reviewing labels and examples. Keep maintenance i
 
 ### Organize a topic
 
+Start with a topic and add a category when readers need to choose between groups. For example, `docs/backend/http/cache-control.md` can use `kind: reference` for lookup and `tags: [caching]` to connect to other topics. Prefer headings for details within the same answer. Add deeper folders only when the extra choice helps readers. Breadcrumbs show each level and link to categories with their own listed notes.
+
 Add a listed note under `docs/<topic>/`. The directory name supplies the default label. To customize the topic card, add `_topic.json` in that directory. For example, `docs/backend/_topic.json` can define three labels and a display position.
 
 ```json

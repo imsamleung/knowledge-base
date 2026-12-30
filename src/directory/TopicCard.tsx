@@ -1,5 +1,5 @@
 import Link from '@docusaurus/Link';
-import { groupLink, topicPath, type Topic } from '../core/model';
+import { groupLink, topicPath, topicSize, type Topic } from '../core/model';
 import { useLanguage } from '../useLibrary';
 import { Icon, topicIcon } from '../ui/Icon';
 
@@ -12,9 +12,9 @@ export function TopicCard({
   expanded?: boolean;
   quick?: boolean;
 }) {
-  const { t } = useLanguage();
+  const { noteCount } = useLanguage();
   const href = topicPath(topic.id);
-  const size = topic.groups.reduce((total, g) => total + g.ids.length, 0);
+  const size = topicSize(topic);
   const Heading = expanded ? 'h2' : 'h3';
   return (
     <section className="topic-card" data-icon={topic.icon}>
@@ -24,10 +24,7 @@ export function TopicCard({
             <Icon name={topicIcon(topic.icon)} size={22} />
           </span>
           <Heading>{topic.title}</Heading>
-          <span
-            className="topic-count"
-            aria-label={t(size + ' notes', size + ' 篇筆記', size + ' 篇笔记')}
-          >
+          <span className="topic-count" aria-label={noteCount(size)}>
             {size}
           </span>
           <Icon name="arrow" size={17} />

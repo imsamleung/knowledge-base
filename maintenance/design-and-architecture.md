@@ -125,8 +125,8 @@ Browse by topic                                             All topics →
 | Page | Reading order | Behavior |
 | --- | --- | --- |
 | [Home](../src/pages/index.tsx) `/` | Heading, search, recent note, topics, optional lists | Focusing search offers shortcuts even on an empty site. Typing then explains that there are no notes. |
-| [All topics](../src/pages/topics.tsx) `/topics/` | Heading, tags link, filter, topic cards | The card heading opens the topic. Category links show counts. Omit absent categories and tags. |
-| [Topic](../src/directory/TopicPage.tsx) `/topics/<topic>/` | Topic name, return link, filters, groups, notes | Jumping keeps the list intact. Filtering narrows it. Preserve the heading for a single group. Show the summary and keywords for matches outside the title. |
+| [All topics](../src/pages/topics.tsx) `/topics/` | Heading, tags link, filter, topic cards | Count visible topics and notes separately. The card heading opens the topic. Category links show note counts. Omit absent categories and tags. |
+| [Topic](../src/directory/TopicPage.tsx) `/topics/<topic>/` | Topic name, return link, filters, groups, notes | Jumping keeps the list intact. Omit the repeated topic heading when only the root group remains. Keep named category headings. Show the summary and keywords for matches outside the title. |
 | [Tags](../src/theme/DocTagsListPage/index.tsx) `/docs/tags/` | Labels and counts | Follow Docusaurus permalinks to the [matching notes](../src/theme/DocTagDocListPage/index.tsx). An empty site has no tags link. |
 | [Note](../src/theme/DocItem/Layout/index.tsx) `/docs/<topic>/<slug>/` | Breadcrumbs, title, kind, verification date, actions | Omit reading time on references. Put background links before the body, then related reading, references and tags after it. |
 | [Bookmarks](../src/pages/bookmarks.tsx) `/bookmarks/` | Heading, backup, restore, filters, sorting, cards | Explain how to save a first note and allow restore while empty. Keep removal separate from opening a note. |
@@ -190,7 +190,7 @@ Check the available container width as well as the viewport, especially with a s
 | Return from a note | [List state](../src/directory/useList.tsx) updates the visible list immediately and the public URL after 150ms. Restore filters, loaded batches, scroll position and link focus on return. Keep up to 30 return positions in memory. |
 | Navigate a long sidebar | With over 20 sibling links, [sidebar items](../src/theme/DocSidebarItems/index.tsx) initially show eight near the active note after hydration. Readers can filter or expand the list. Static HTML includes all links. |
 
-Hide public filters at six or fewer entries when there is no query or category. Offer reset on an empty result. If the input disappears after reset, move focus to the H1. A populated personal list always has a filter and keeps its query in memory.
+Hide public filters at six or fewer entries when there is no query or category. Only offer quick reference when it can narrow the list or is already active. Use localized labels for selected categories and stable path IDs in URLs. Offer reset on an empty result. If the input disappears after reset, move focus to the H1. A populated personal list always has a filter and keeps its query in memory.
 
 #### Read and cite
 

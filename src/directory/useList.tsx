@@ -101,14 +101,18 @@ export function useList(personal = false) {
     if (next.q !== undefined && (!personal || !next.q)) setTerm(next.q);
     if (personal && next.q === undefined) setTerm(values.q);
   }
-  function reset() {
-    update(defaults);
-    requestAnimationFrame(() =>
+  function focusFilter(previousControl?: HTMLElement) {
+    requestAnimationFrame(() => {
+      if (previousControl?.isConnected) return;
       (
         document.querySelector<HTMLElement>('main .filter input') ??
         document.querySelector<HTMLElement>('main h1')
-      )?.focus(),
-    );
+      )?.focus();
+    });
+  }
+  function reset() {
+    update(defaults);
+    focusFilter();
   }
   // Static HTML has no query string or fragment. Apply the URL only after
   // React has attached to the same list that the server rendered.
@@ -120,6 +124,7 @@ export function useList(personal = false) {
     personal,
     update,
     reset,
+    focusFilter,
     more: () => update({ limit: values.limit + page }),
   };
 }
@@ -133,7 +138,7 @@ export function Filter({
 }: {
   state: ListState;
   total: number;
-  count: number;
+  count: number | string;
   always?: boolean;
 }) {
   const ui = useLanguage();
@@ -151,7 +156,10 @@ export function Filter({
           type="search"
           onChange={(e) => state.update({ q: e.target.value })}
           onKeyDown={(e) => {
-            if (e.key === 'Escape') state.update({ q: '' });
+            if (e.key === 'Escape') {
+              state.update({ q: '' });
+              state.focusFilter(e.currentTarget);
+            }
           }}
         />
         {state.values.q && (
@@ -161,7 +169,7 @@ export function Filter({
             aria-label={ui.clear}
             onClick={() => {
               state.update({ q: '' });
-              document.querySelector<HTMLInputElement>('main .filter input')?.focus();
+              state.focusFilter();
             }}
           >
             <Icon name="close" />
@@ -169,7 +177,7 @@ export function Filter({
         )}
       </label>
       <span className="count" role="status">
-        {count} / {total}
+        {typeof count === 'number' ? count + ' / ' + total : count}
       </span>
     </div>
   );

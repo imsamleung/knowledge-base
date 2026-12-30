@@ -51,12 +51,19 @@ export default function Article({ children }: Props) {
                 <Link to={topicPath(topic.id)}>{topic.title}</Link>
               </>
             )}
-            {group?.id && topic && (
-              <>
-                <Icon name="right" size={14} />
-                <Link to={topicPath(topic.id) + '#' + groupLink(topic.id, group.id)}>{group.title}</Link>
-              </>
-            )}
+            {topic &&
+              group?.segments.map((segment) => (
+                <span className="trail-step" key={segment.id}>
+                  <Icon name="right" size={14} />
+                  {topic.groups.some((g) => g.id === segment.id) ? (
+                    <Link to={topicPath(topic.id) + '#' + groupLink(topic.id, segment.id)}>
+                      {segment.title}
+                    </Link>
+                  ) : (
+                    segment.title
+                  )}
+                </span>
+              ))}
           </nav>
           {visible.length === 1 && (
             <a className="only-heading" href={'#' + visible[0].id}>

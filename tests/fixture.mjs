@@ -9,8 +9,16 @@ export function fixture(root, mode) {
     mkdirSync(dirname(path), { recursive: true });
     writeFileSync(path, content);
   };
-  const source = (name, body, headers = '') =>
-    '---\ntitle: ' + JSON.stringify(name) + '\nkind: reference\n' + headers + '\n---\n\n' + body + '\n';
+  const source = (name, body, headers = '', kind = 'reference') =>
+    '---\ntitle: ' +
+    JSON.stringify(name) +
+    '\nkind: ' +
+    kind +
+    '\n' +
+    headers +
+    '\n---\n\n' +
+    body +
+    '\n';
   for (const item of [
     'src',
     'scripts',
@@ -71,6 +79,16 @@ export function fixture(root, mode) {
   }
   if (mode !== 'reader') throw Error('Unknown fixture');
   put(
+    'docs/examples/_topic.json',
+    JSON.stringify({ title: { en: 'Examples', 'zh-Hant': '例子', 'zh-Hans': '示例' } }),
+  );
+  put('docs/examples/checks/basics.md', source('Basics', 'Check the expected value.', '', 'concept'));
+  put(
+    'docs/examples/archive/events/incoming.md',
+    source('Incoming events', 'Check a sample event.', '', 'how-to'),
+  );
+  put('docs/examples/checks/http/_category_.json', '{"label":"HTTP","key":"http"}');
+  put(
     'docs/fields/_topic.json',
     JSON.stringify({
       title: { en: 'Field notes', 'zh-Hant': '欄位筆記', 'zh-Hans': '字段笔记' },
@@ -104,7 +122,13 @@ export function fixture(root, mode) {
     if (locale !== 'en') {
       put(
         docRoot(locale) + '.json',
-        JSON.stringify({ 'sidebar.fields.category.values': { message: category } }),
+        JSON.stringify({
+          'sidebar.fields.category.values': { message: category },
+          'sidebar.examples.category.checks': { message: locale === 'zh-Hant' ? '檢查' : '检查' },
+          'sidebar.examples.category.http': {
+            message: locale === 'zh-Hant' ? 'HTTP 回應' : 'HTTP 响应',
+          },
+        }),
       );
       cpSync(
         join(root, 'docs/fields/values/trace.svg'),
@@ -117,7 +141,10 @@ export function fixture(root, mode) {
     );
     put(
       docRoot(locale) + '/examples/checks/http/result.mdx',
-      source(title, '## **' + section + '** {/* #result */}\n\nMDX-1234\n\n## ' + value + ' {#legacy}'),
+      source(
+        'HTTP · ' + title,
+        '## **' + section + '** {/* #result */}\n\nMDX-1234\n\n## ' + value + ' {#legacy}',
+      ),
     );
   }
   put(
@@ -140,6 +167,7 @@ export function fixture(root, mode) {
         '<Experiment><details><summary>Try</summary>Extra</details></Experiment>',
       ].join('\n\n'),
       'lab: run',
+      'lab',
     ),
   );
 }

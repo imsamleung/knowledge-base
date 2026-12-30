@@ -15,8 +15,10 @@ test('home remains short and every topic is reachable from the directory', async
   await expect(page.locator('.topic-card:visible')).toHaveCount(isMobile ? 4 : 6);
   await page.locator('.browse-heading a').click();
   await expect(page.locator('.topic-card')).toHaveCount(20);
+  await expect(page.locator('.filter .count')).toHaveText('20 topics · 364 notes');
   await page.locator('.filter input').fill('Service 19');
   await expect(page.locator('.topic-card')).toHaveCount(1);
+  await expect(page.locator('.filter .count')).toHaveText('1 topic · 16 notes');
   await expect(page).toHaveURL(/q=Service\+19/);
   await page.locator('.topic-title').click();
   await expect(page.locator('.note-group li')).toHaveCount(16);

@@ -219,6 +219,15 @@ main:has(.reading-layout) > .container {
   margin-bottom: 1.35rem;
   justify-content: space-between;
 }
+.trail-step {
+  display: inline-flex;
+  align-items: center;
+  gap: inherit;
+  min-width: 0;
+}
+.trail-step svg {
+  flex: none;
+}
 .trail,
 .trail a,
 .facts {

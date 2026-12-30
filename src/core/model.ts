@@ -38,6 +38,19 @@ export function groupLink(topic: string, group: string) {
 export function topicPath(topic: string) {
   return '/topics/' + topic + '/';
 }
+export function topicSize(topic: Topic) {
+  return topic.groups.reduce((total, group) => total + group.ids.length, 0);
+}
+export function categoryLabel(topic: Topic, id: string) {
+  // Shared URLs may name an ancestor with no notes of its own.
+  const group = topic.groups.find((g) => g.id === id || g.id.startsWith(id + '/'));
+  if (!group) return undefined;
+  if (group.id === id) return group.title;
+  return group.segments
+    .slice(0, id.split('/').length)
+    .map((s) => s.title)
+    .join(' / ');
+}
 export function indexOf(catalog: Catalog) {
   const byId = new Map(catalog.notes.map((note) => [note.id, note]));
   const topicsById = new Map(catalog.topics.map((t) => [t.id, t]));

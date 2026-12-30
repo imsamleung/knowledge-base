@@ -21,6 +21,8 @@ export function useLanguage() {
       locale,
       copy: site.locales[locale],
       topics: t('Topics', '主題', '主题'),
+      noteCount: (n: number) => t(n === 1 ? '1 note' : n + ' notes', n + ' 篇筆記', n + ' 篇笔记'),
+      topicCount: (n: number) => t(n === 1 ? '1 topic' : n + ' topics', n + ' 個主題', n + ' 个主题'),
       allTopics: t('All topics', '所有主題', '所有主题'),
       history: t('History', '瀏覽紀錄', '浏览记录'),
       bookmarks: t('Bookmarks', '我的收藏', '我的收藏'),
