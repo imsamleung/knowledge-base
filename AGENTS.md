@@ -9,6 +9,7 @@ The Docusaurus site supports empty and populated libraries in English, Hong Kong
 | Which reader outcome takes priority? | [Design principles](.agents/skills/design-principles/SKILL.md) |
 | What evidence would show the change is ready? | [Project goals](.agents/skills/project-goals/SKILL.md) |
 | Which uncertain claim needs a comparison? | [Empirical research](.agents/skills/empirical-research/SKILL.md) |
+| How should an authorized fix reach Pages? | [Ship a reader fix](.agents/skills/ship-site-fix/SKILL.md) |
 
 Apply settled decisions and routine fixes directly. For a new reader-facing trade-off, offer a recommendation, its cost and an example. Wait for the owner's choice on that point while continuing independent work. When the same rationale recurs across decisions, update the relevant skills, automate reproducible checks and report the rule, evidence and exceptions at delivery.
 
