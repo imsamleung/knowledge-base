@@ -431,3 +431,39 @@ test('shared filters survive reload without a hydration error', async ({ page })
   await ready(page);
   await expect(page.locator('.note-group li')).toHaveCount(1);
 });
+
+test('All topics and browser back restore the filters from the current URL', async ({ page }) => {
+  await visit(page, 'topics/?q=absent#references');
+  await expect(page.locator('.topic-card')).toHaveCount(0);
+  await page.locator('.page-heading a').click();
+  await expect(page).toHaveURL(/\/topics\/$/);
+  await expect(page.locator('.topic-card')).toHaveCount(2);
+  await page.goBack();
+  await expect(page.locator('.filter input')).toHaveValue('absent');
+  await expect(page.locator('.topic-card')).toHaveCount(0);
+});
+
+test('a public filter survives immediate navigation, back and reload', async ({ page }) => {
+  await visit(page, 'topics/fields/?q=old');
+  const input = page.locator('.filter input');
+  await input.fill('test-token');
+  await page.locator('.note-group li a').click();
+  await expect(page.locator('article')).toBeVisible();
+  await page.goBack();
+  await expect(input).toHaveValue('test-token');
+  await expect(page).toHaveURL(/\?q=test-token$/);
+  await page.reload();
+  await ready(page);
+  await expect(input).toHaveValue('test-token');
+  await expect(page.locator('.note-group li')).toHaveCount(1);
+});
+
+test('Escape during input method composition leaves the filter intact', async ({ page }) => {
+  await visit(page, 'zh-Hant/topics/?q=HTTP');
+  const input = page.locator('.filter input');
+  await input.focus();
+  await input.dispatchEvent('keydown', { key: 'Escape', isComposing: true });
+  await expect(input).toHaveValue('HTTP');
+  await input.press('Escape');
+  await expect(page).toHaveURL(/\/topics\/$/);
+});
