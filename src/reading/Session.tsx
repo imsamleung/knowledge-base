@@ -16,7 +16,7 @@ import { useLanguage, useLibrary } from '../useLibrary';
 import { Icon } from '../ui/Icon';
 
 type Store = ReturnType<typeof createStore>;
-type Undo = { run: () => void; path: string; message: string; target?: string };
+type Undo = { run: () => void; path: string; message: string; list: Collection; target?: string };
 type Controls = {
   store: Store;
   discard: (list: Collection, id?: string) => void;
@@ -68,8 +68,10 @@ export function Session({ children }: { children: ReactNode }) {
       discard(list, id) {
         const before = store.get().data;
         store.change(remove(list, id));
+        setToast(undefined);
         setUndo({
           path: pathname,
+          list,
           target: id,
           run: () => store.change(restore(list, before, id)),
           message: !id
@@ -99,6 +101,7 @@ export function Session({ children }: { children: ReactNode }) {
 
 function UndoNotice({ item, close }: { item: Undo; close: () => void }) {
   const { t } = useLanguage();
+  const { data } = useSession();
   const [remaining, setRemaining] = useState(5000);
   const [paused, setPaused] = useState(false);
   const left = useRef(5000);
@@ -106,6 +109,10 @@ function UndoNotice({ item, close }: { item: Undo; close: () => void }) {
   useEffect(() => {
     closeRef.current = close;
   });
+  useEffect(() => {
+    // A new save, backup import or another tab can already have restored it.
+    if (item.target && data[item.list].includes(item.target)) closeRef.current();
+  }, [data, item]);
   useEffect(() => {
     left.current = 5000;
     setRemaining(5000);
@@ -117,7 +124,11 @@ function UndoNotice({ item, close }: { item: Undo; close: () => void }) {
       const row = Array.from(document.querySelectorAll<HTMLElement>('[data-entry]')).find(
         (el) => el.dataset.entry === item.target,
       );
-      (row?.querySelector<HTMLElement>('a') ?? document.querySelector<HTMLElement>('main h1'))?.focus();
+      (
+        row?.querySelector<HTMLElement>('a') ??
+        document.querySelector<HTMLElement>('.note-actions .bookmark') ??
+        document.querySelector<HTMLElement>('main h1')
+      )?.focus();
     });
   }
   useEffect(() => {

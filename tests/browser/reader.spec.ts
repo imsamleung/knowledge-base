@@ -236,6 +236,11 @@ test('removal, undo and a second import never duplicate bookmarks', async ({ pag
   const input = page.locator('input[type=file]');
   await input.setInputFiles(file);
   await expect(page.locator('.saved-card')).toHaveCount(2);
+  await page.locator('.remove').first().click();
+  await expect(page.locator('.undo')).toBeVisible();
+  await input.setInputFiles(file);
+  await expect(page.locator('.saved-card')).toHaveCount(2);
+  await expect(page.locator('.undo')).toHaveCount(0, { timeout: 1500 });
   await input.setInputFiles(file);
   await expect(page.locator('.saved-card')).toHaveCount(2);
   await visit(page, 'history/');
@@ -244,6 +249,46 @@ test('removal, undo and a second import never duplicate bookmarks', async ({ pag
   await expect(page.locator('[data-entry]')).toHaveCount(0);
   await page.locator('.undo button').click();
   await expect(page.locator('[data-entry]')).toHaveCount(2);
+});
+
+test('saving a bookmark again dismisses its pending removal', async ({ page }) => {
+  await visit(page, article);
+  const bookmark = page.locator('.note-actions .bookmark');
+  await bookmark.click();
+  await bookmark.click();
+  await expect(page.locator('.undo')).toBeVisible();
+  await bookmark.click();
+  await expect(bookmark).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.toast')).toHaveText(['Bookmarked'], { timeout: 1200 });
+  const other = await page.context().newPage();
+  await visit(other, 'zh-Hant/' + article);
+  await bookmark.click();
+  await expect(page.locator('.undo')).toBeVisible();
+  const translated = other.locator('.note-actions .bookmark');
+  await expect(translated).toHaveAttribute('aria-pressed', 'false');
+  await translated.click();
+  await expect(bookmark).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.undo')).toHaveCount(0, { timeout: 1500 });
+  await other.close();
+});
+
+test('large text leaves the undo action on screen and focus pauses its timer', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 650 });
+  await page.clock.install();
+  await visit(page, article);
+  await page.evaluate(() => (document.documentElement.style.fontSize = '150%'));
+  const bookmark = page.locator('.note-actions .bookmark');
+  await bookmark.click();
+  await bookmark.click();
+  const undo = page.locator('.undo button');
+  await undo.focus();
+  await page.clock.fastForward(6000);
+  await expect(undo).toBeFocused();
+  await expect(page.locator('.toast')).toHaveCount(1);
+  await expect(page.locator('.undo')).toBeInViewport({ ratio: 1 });
+  await undo.press('Enter');
+  await expect(bookmark).toHaveAttribute('aria-pressed', 'true');
+  await expect(bookmark).toBeFocused();
 });
 
 test('static references lead with answers while procedures keep their prerequisites', async ({
