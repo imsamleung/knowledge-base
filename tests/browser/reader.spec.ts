@@ -465,7 +465,7 @@ test('category-only links display the known parent name even without a direct gr
   await expect(page.locator('main h1')).toBeFocused();
 });
 
-test('shared filters survive reload without a hydration error', async ({ page }) => {
+test('resetting shared filters keeps the quick reference scope', async ({ page }) => {
   await visit(page, 'topics/fields/?q=missing&category=values#references');
   await expect(page.locator('.filter input')).toHaveValue('missing');
   await expect(page.locator('.note-group li')).toHaveCount(0);
@@ -473,12 +473,20 @@ test('shared filters survive reload without a hydration error', async ({ page })
   await expect(page.locator('.note-group li')).toHaveCount(2);
   await expect(page).toHaveURL(/\/topics\/fields\/#references$/);
   await expect(page.locator('.filters button[aria-pressed]')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('shared filters survive reload without a hydration error', async ({ page, isMobile }) => {
   await visit(page, 'zh-Hant/topics/?q=欄位#references');
   await expect(page.locator('.topic-card')).toHaveCount(1);
   await expect(page.locator('.filter input')).toHaveValue('欄位');
-  await page.locator('.topic-sections a').click();
+  const section = page.locator('.topic-sections a');
+  if (isMobile) await section.tap();
+  else await section.click();
   await expect(page).toHaveURL(/\?category=values#references$/);
   await expect(page.locator('.note-group li')).toHaveCount(1);
+  // Finish the old page's speculative requests before deliberately unloading
+  // it. WebKit can report a cancelled preload as an uncaught ChunkLoadError.
+  await page.waitForLoadState('networkidle');
   await page.reload();
   await ready(page);
   await expect(page.locator('.note-group li')).toHaveCount(1);
