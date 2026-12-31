@@ -74,7 +74,14 @@ export default function TopicPage({ topicId }: { topicId: string }) {
           )}
         </div>
         {jump && (
-          <details className={'jump-menu' + (groups.length <= 8 ? ' wide-jump' : '')}>
+          <details
+            className={'jump-menu' + (groups.length <= 8 ? ' wide-jump' : '')}
+            onKeyDown={(event) => {
+              if (event.key !== 'Escape' || !event.currentTarget.open) return;
+              event.currentTarget.open = false;
+              event.currentTarget.querySelector('summary')?.focus();
+            }}
+          >
             <summary>{jumpLabel}</summary>
             <nav onClick={(event) => event.currentTarget.parentElement?.removeAttribute('open')}>
               {sections}

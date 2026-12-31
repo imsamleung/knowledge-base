@@ -38,7 +38,9 @@ export default function SearchBar() {
         return;
       event.preventDefault();
       const search = document.querySelector<HTMLInputElement>('[data-personal-filter],#search');
-      if (search && search.getBoundingClientRect().bottom > 60) search.focus();
+      const drawer = document.querySelector('.navbar__toggle[aria-expanded="true"]');
+      const bar = document.querySelector('.navbar')?.getBoundingClientRect().bottom ?? 0;
+      if (!drawer && search && search.getBoundingClientRect().bottom > bar) search.focus();
       else setOpen(true);
     };
     window.addEventListener('keydown', hotkey);
@@ -61,7 +63,10 @@ export default function SearchBar() {
         aria-haspopup="dialog"
         type="button"
         aria-label={ui.search}
-        onClick={() => setOpen(true)}
+        onClick={(event) => {
+          event.currentTarget.focus();
+          setOpen(true);
+        }}
       >
         <Icon name="search" size={20} />
         <span>{ui.search}</span>

@@ -3,6 +3,8 @@ import { defineConfig } from '@playwright/test';
 import site from './site.json';
 const { baseUrl: base } = siteLocation(site.repository);
 const scenario = process.env.NOTES_SCENARIO || 'site';
+const browser = process.env.NOTES_BROWSER || 'chromium';
+if (!['chromium', 'chrome', 'webkit'].includes(browser)) throw Error('Unknown NOTES_BROWSER');
 const port = Number(process.env.NOTES_TEST_PORT || 4371);
 if (!Number.isInteger(port) || port < 1024 || port > 65535) throw Error('Invalid NOTES_TEST_PORT');
 const baseURL = 'http://127.0.0.1:' + port + base;
@@ -22,7 +24,8 @@ export default defineConfig({
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     reducedMotion: 'reduce',
-    browserName: 'chromium',
+    browserName: browser === 'webkit' ? 'webkit' : 'chromium',
+    channel: browser === 'chrome' ? 'chrome' : undefined,
   },
   projects: [
     { name: 'desktop', use: { viewport: { width: 1440, height: 900 } } },

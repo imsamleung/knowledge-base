@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import site from '../../site.json';
-import { fits, ready, visit, switchLanguage, test, expect } from './driver';
+import { fits, linkTab, ready, visit, switchLanguage, test, expect } from './driver';
 const { libraries, routes } = JSON.parse(
   readFileSync((process.env.NOTES_TEST_ROOT || '.') + '/.generated/library.json', 'utf8'),
 );
@@ -73,6 +73,64 @@ for (const [locale, copy] of Object.entries(site.locales)) {
     await expect(page).toHaveURL(/\/history\/$/);
   });
 }
+
+test('Escape closes home suggestions from their links and keeps the input ready', async ({
+  page,
+  browserName,
+}) => {
+  await visit(page);
+  const input = page.locator('#search');
+  await input.focus();
+  await page.keyboard.press(linkTab(browserName));
+  await expect(page.locator('.home-search [role=option]').first()).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(input).toHaveAttribute('aria-expanded', 'false');
+  await expect(input).toBeFocused();
+  await input.press('ArrowDown');
+  await expect(page.locator('.home-search [aria-selected=true]')).toHaveCount(1);
+});
+
+test('slash in an open drawer keeps search and dismissal above the page', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await visit(page);
+  const opener = page.locator('.navbar__toggle');
+  const close = page.locator('.navbar-sidebar__close');
+  await opener.click();
+  await expect(close).toBeFocused();
+  await page.keyboard.press('/');
+  await expect(page.locator('#global-search')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(close).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(opener).toBeFocused();
+});
+
+test('large text keeps the site name and search usable near the desktop breakpoint', async ({
+  page,
+}) => {
+  await visit(page, 'topics/');
+  await page.evaluate(async () => {
+    document.documentElement.style.fontSize = '150%';
+    await document.fonts.ready;
+  });
+  const search = page.locator('.nav-search');
+  const title = page.locator('.navbar__items .navbar__title').first();
+  for (const width of [320, 375, 997, 1081, 1440]) {
+    await page.setViewportSize({ width, height: 760 });
+    await expect(search).toHaveAccessibleName('Search');
+    await expect(title).toBeVisible();
+    expect(await title.evaluate((el) => el.scrollWidth - el.clientWidth), String(width)).toBe(0);
+    expect(await title.evaluate((el) => el.scrollHeight - el.clientHeight), String(width)).toBe(0);
+    if (width === 1440) await expect(search.locator('kbd')).toBeVisible();
+    else await expect(search.locator('kbd')).toBeHidden();
+    await search.click();
+    await expect(page.locator('#global-search')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(search).toBeFocused();
+    await fits(page);
+  }
+});
 
 test('320px · all language controls remain usable and return to the same page', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 690 });

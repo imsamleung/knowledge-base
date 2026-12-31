@@ -1,4 +1,4 @@
-import { fits, visit, test, expect } from './driver';
+import { fits, linkTab, visit, test, expect } from './driver';
 import site from '../../site.json';
 const ids = Array.from(
   { length: 60 },
@@ -52,6 +52,11 @@ test('a directory jump keeps the list, filtering narrows it and reset restores a
   await visit(page, 'topics/service-01/');
   await expect(page.locator('.note-group li')).toHaveCount(60);
   await page.locator('.jump-menu summary').click();
+  await page.locator('.jump-menu nav a').first().focus();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.jump-menu summary')).toBeFocused();
+  await expect(page.locator('.jump-menu nav')).not.toBeVisible();
+  await page.locator('.jump-menu summary').press('Enter');
   await page.locator('.jump-menu nav a').last().click();
   await expect(page).toHaveURL(/#topic-service-01\/route-\d+$/);
   await expect(page.locator('.note-group li')).toHaveCount(60);
@@ -62,6 +67,28 @@ test('a directory jump keeps the list, filtering narrows it and reset restores a
   await page.locator('.empty-state button').click();
   await expect(page.locator('.note-group li')).toHaveCount(60);
   await fits(page);
+});
+
+test('reverse tabbing exposes each note below the sticky category heading', async ({
+  page,
+  browserName,
+}) => {
+  await visit(page, 'topics/service-01/');
+  const links = page.locator('.note-group li a');
+  const previous = links.nth(20);
+  await links.nth(21).focus();
+  await previous.evaluate((node) =>
+    window.scrollBy({ top: node.getBoundingClientRect().top + 5, behavior: 'instant' }),
+  );
+  await page.keyboard.press(linkTab(browserName, true));
+  await expect(previous).toBeFocused();
+  const heading = page.locator('.note-group h2').first();
+  await expect
+    .poll(async () => {
+      const bar = (await heading.boundingBox())!;
+      return (await previous.boundingBox())!.y - bar.y - bar.height;
+    })
+    .toBeGreaterThanOrEqual(0);
 });
 
 test('bookmark batches, sort, long-tail tags and query remain private', async ({ page }) => {

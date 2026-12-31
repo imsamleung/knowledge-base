@@ -1,5 +1,5 @@
 import site from '../../site.json';
-import { visit, ready, fits, switchLanguage, test, expect } from './driver';
+import { visit, ready, fits, linkTab, switchLanguage, test, expect } from './driver';
 const id = 'fields/values/table';
 const article = 'docs/' + id + '/';
 const key = site.storage + '-v1';
@@ -104,8 +104,55 @@ test('search retries a truncated index without losing the question', async ({ pa
   await expect(page.locator('.result')).toHaveCount(1);
 });
 
-test('copy exact references, open a diagram and return to the heading', async ({ page, context }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+test('tabbing out of phone suggestions keeps the next link below the navbar', async ({
+  page,
+  browserName,
+}) => {
+  await page.setViewportSize({ width: 320, height: 650 });
+  await visit(page, article);
+  await visit(page);
+  await page.evaluate(() => (document.documentElement.style.fontSize = '150%'));
+  await page.locator('#search').focus();
+  await page.locator('.home-search .results a').last().focus();
+  await page.keyboard.press(linkTab(browserName));
+  const link = page.locator('.recent a').first();
+  await expect(link).toBeFocused();
+  await expect(page.locator('.home-search .suggestions')).toHaveCount(0);
+  const bar = (await page.locator('.navbar').boundingBox())!;
+  await expect.poll(async () => (await link.boundingBox())!.y).toBeGreaterThanOrEqual(bar.height);
+});
+
+test('leaving the inline outline reveals the focused article action', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 720 });
+  await visit(page, article);
+  const outline = page.locator('.inline-outline');
+  await outline.locator('summary').click();
+  await outline.locator('a').last().focus();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.note-actions .bookmark')).toBeFocused();
+  await expect(outline).not.toHaveAttribute('open', '');
+});
+
+test('copy exact references, open a diagram and return to the heading', async ({
+  page,
+  context,
+  browserName,
+}) => {
+  if (browserName === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  else {
+    // WebKit cannot grant clipboard permissions. Capture writes only in this test page.
+    await page.addInitScript(() => {
+      let copied = '';
+      Object.defineProperty(navigator, 'clipboard', {
+        value: {
+          writeText: async (value: string) => {
+            copied = value;
+          },
+          readText: async () => copied,
+        },
+      });
+    });
+  }
   await visit(page, article + '?via=test#lookup');
   await page.locator('.copy-value button').click();
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('FIX-42');
@@ -148,8 +195,13 @@ test('copy exact references, open a diagram and return to the heading', async ({
   await expect(diagram).toHaveAttribute('src', original!);
   await page.keyboard.press('=');
   await expect(dialog).toContainText('125%');
+  await expect(dialog.getByRole('button', { name: 'Reset zoom · 125%' })).toBeVisible();
+  const stage = dialog.locator('.diagram-stage');
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(() => stage.evaluate((node) => node.scrollLeft)).toBeGreaterThan(0);
   await page.keyboard.press('0');
   await expect(dialog).toContainText('100%');
+  await expect.poll(() => stage.evaluate((node) => node.scrollLeft)).toBe(0);
   await page.keyboard.press('Escape');
   await expect(dialog).not.toBeVisible();
   await expect(page.locator('.diagram-open')).toBeFocused();

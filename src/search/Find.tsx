@@ -72,11 +72,23 @@ export function Find({ close }: { close?: () => void }) {
   }, [load, url, library, rank, attempt]);
   useEffect(() => {
     if (!modal && hash === '#search') input.current?.focus();
-    if (modal) return;
+  }, [modal, hash]);
+  useEffect(() => {
+    if (modal || !open) return;
     const outside = (event: Event) => {
       // In-flow suggestions must stay put until the pressed link receives its click.
-      if (event.type === 'focusin' && !(event.target as Element).matches(':focus-visible')) return;
-      if (!container.current?.contains(event.target as Node)) setOpen(false);
+      const target = event.target;
+      if (!(target instanceof Element) || container.current?.contains(target)) return;
+      if (event.type === 'focusin') {
+        if (!target.matches(':focus-visible')) return;
+        // On short screens closing the results moves the next link up by a whole panel.
+        if (target.closest('main'))
+          requestAnimationFrame(() => {
+            if (document.activeElement === target) target.scrollIntoView({ block: 'nearest' });
+          });
+      }
+      setOpen(false);
+      select(-1);
     };
     document.addEventListener('click', outside, true);
     document.addEventListener('focusin', outside);
@@ -84,7 +96,7 @@ export function Find({ close }: { close?: () => void }) {
       document.removeEventListener('click', outside, true);
       document.removeEventListener('focusin', outside);
     };
-  }, [modal, hash]);
+  }, [modal, open]);
   function dismiss() {
     if (close) close();
     else {
@@ -145,7 +157,18 @@ export function Find({ close }: { close?: () => void }) {
             ? ui.noResults
             : t('Results', '搜尋結果', '搜索结果') + ' · ' + hits.length;
   return (
-    <div ref={container} className={modal ? 'dialog-search' : 'home-search'} role="search">
+    <div
+      ref={container}
+      className={modal ? 'dialog-search' : 'home-search'}
+      role="search"
+      onKeyDown={(event) => {
+        if (event.key !== 'Escape' || typing.current || event.nativeEvent.isComposing) return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (!modal) input.current?.focus();
+        dismiss();
+      }}
+    >
       <div className="query-box">
         <Icon name="search" size={22} />
         <input
@@ -176,13 +199,6 @@ export function Find({ close }: { close?: () => void }) {
           }}
           onKeyDown={(event) => {
             if (typing.current || event.nativeEvent.isComposing) return;
-            if (event.key === 'Escape') {
-              event.preventDefault();
-              event.stopPropagation();
-              dismiss();
-              if (!modal) input.current?.blur();
-              return;
-            }
             if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && size) {
               event.preventDefault();
               setOpen(true);

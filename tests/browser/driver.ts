@@ -14,6 +14,12 @@ export const test = base.extend({
 });
 export { expect };
 
+// On macOS WebKit, Option+Tab includes links in sequential keyboard navigation.
+export function linkTab(browserName: string, reverse = false) {
+  const modifier = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+' : '';
+  return modifier + (reverse ? 'Shift+Tab' : 'Tab');
+}
+
 export async function visit(page: Page, route = '') {
   const response = await page.goto('./' + route);
   expect(response?.ok(), route).toBe(true);

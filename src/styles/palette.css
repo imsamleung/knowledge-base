@@ -143,6 +143,19 @@ summary svg {
   outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
 }
+main :is(a, button, input, select, summary, [tabindex]) {
+  scroll-margin-block-start: calc(var(--ifm-navbar-height) + 0.55rem);
+}
+@media (min-height: 421px) {
+  main :is(.note-group, .day) li :is(a, button) {
+    scroll-margin-block-start: calc(var(--ifm-navbar-height) + 3.75rem);
+  }
+}
+@media (min-height: 421px) and (max-width: 1279px) {
+  main .note-body:has(.inline-outline) :is(a, button, summary, [tabindex]) {
+    scroll-margin-block-start: calc(var(--ifm-navbar-height) + 3.75rem);
+  }
+}
 ::selection {
   background: var(--surface-selected);
   color: var(--text-primary);
