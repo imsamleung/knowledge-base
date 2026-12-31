@@ -93,7 +93,10 @@ test('bookmark batches, sort, long-tail tags and query remain private', async ({
   await fits(page);
 });
 
-test('history limits the saved IDs and restores a cleared list', async ({ page }) => {
+test('undo restores a full history without dropping a newer visit from another tab', async ({
+  page,
+  context,
+}) => {
   await page.addInitScript(
     ({ key, ids }) =>
       localStorage.setItem(key, JSON.stringify({ version: 2, bookmarks: [], history: ids })),
@@ -109,8 +112,19 @@ test('history limits the saved IDs and restores a cleared list', async ({ page }
   await field.fill('');
   await page.getByRole('button', { name: 'Clear history' }).click();
   await expect(page.locator('[data-entry]')).toHaveCount(0);
-  await page.locator('.undo button').click();
+  const undo = page.locator('.undo button');
+  await undo.focus();
+  const second = await context.newPage();
+  try {
+    await visit(second, 'docs/' + ids[50] + '/');
+    await expect(page.locator('[data-entry]')).toHaveAttribute('data-entry', ids[50]);
+  } finally {
+    await second.close();
+  }
+  await undo.click();
   await expect(page.locator('[data-entry]')).toHaveCount(50);
+  await expect(page.locator('[data-entry]').first()).toHaveAttribute('data-entry', ids[50]);
+  await expect(page.locator('[data-entry]').last()).toHaveAttribute('data-entry', ids[48]);
   await fits(page);
 });
 
