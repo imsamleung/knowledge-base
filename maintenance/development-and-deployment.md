@@ -104,6 +104,8 @@ For a Docusaurus upgrade, run `npx docusaurus swizzle @docusaurus/theme-classic 
 
 Before a remote operation, check `git remote -v` and confirm the destination. A local commit does not publish the site.
 
+For a requested reader fix, follow [Ship a reader fix](../.agents/skills/ship-site-fix/SKILL.md) from a failing example through [release verification](#verify-a-release). Keep independent changes in separate PRs so each published version can be checked on its own.
+
 ### Set up and maintain publication
 
 See the [event and deployment conditions](#events-and-gates) before enabling publication. A push to `main` can publish the site.
@@ -145,6 +147,7 @@ Use the [site variables](#site-address) in a subshell to keep later builds on th
 | Guides or skills only | `npm run check`, run the changed examples in isolation and open external links |
 | Staged files before a commit | `npm run check:staged` · [What the hook checks](#staged-checks) |
 | Source or articles | `npm run verify` |
+| Full reader verification, including all four isolated libraries | `npm run verify:reader`, then [manual acceptance](#manual-acceptance) |
 | Search and relationships | `npm run evaluate:search` and `npm run check:links -- --list` · [Search cases](design-and-architecture.md#troubleshoot-search) |
 | Language coverage | `npm run check:i18n` reports gaps. Use `npm run note -- check --strict` to fail on gaps. |
 | Layout, reader behavior or deployments | `npm run test:e2e` after building, then [manual checks](#manual-acceptance) |
@@ -160,6 +163,8 @@ Use the [site variables](#site-address) in a subshell to keep later builds on th
 Before the first browser run, install Chromium with `npx playwright install chromium`. Each suite starts its own static server. Keep its port free.
 
 [Playwright](../playwright.config.ts) uses 1440×900 desktop and 390×844 touch contexts with additional narrow-screen checks. `test:e2e` reads the real build on port 4371. The other four scenarios use ports 4372–4375. To move a single suite, set `NOTES_TEST_PORT=4471` on its command. Use `npm run test:reader -- --grep "shared filters"` to focus a case.
+
+`npm run verify:reader` runs `npm run verify`, the real build's browser suite and each isolated scenario in table order. It stops on the first failure. The default browser is Chromium. With the corresponding browsers installed, run `NOTES_BROWSER=chrome npm run test:e2e` or `NOTES_BROWSER=webkit npm run test:reader` to repeat a suite in a separate profile. The WebKit copy test captures writes inside its test page. Use Chromium to verify clipboard permissions.
 
 [Isolated projects](../tests/isolated.mjs) copy the UI and build configuration into temporary workspaces, point them to the installed modules and generate fictional input. Empty, first and reader builds run all locales. Scale builds English with 20 topics and 364 notes. The runner removes the temporary workspace on exit. Failure traces and screenshots may remain in `test-results/`. Treat them as local debugging data.
 
@@ -192,6 +197,17 @@ The [workflow](../.github/workflows/site.yml) starts with no token permissions. 
 The **Site and commit checks** job uses full history, verifies the actionlint archive digest, passes the PR title through an environment variable, runs `npm run verify` and `npm run test:e2e` and checks for unintended changes. A publishing run uploads that exact `build` directory. The **Isolated reader checks** job runs all four fixture suites and checks that the checkout remains clean.
 
 Only the **Publish to GitHub Pages** job gets `pages: write` and `id-token: write`. It uses the `github-pages` environment and the verified artifact without a checkout. Deployments run one at a time. A newer PR run can cancel an older one. See [GitHub Actions guidance](https://docs.github.com/en/actions/reference/security/secure-use) and the [Pages workflow guide](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
+
+### Verify a release
+
+The [release check](../scripts/check-release.mjs) reads GitHub through an authenticated `gh` CLI. It is separate from offline site verification. Confirm the repository in [site.json](../site.json) or `GITHUB_REPOSITORY` matches the intended remote. Use full 40-character commit IDs.
+
+| When | Command and expected evidence |
+| --- | --- |
+| Before merging a same-repository PR | `npm run check:release -- pr "$pr" "$head"` checks the reviewed head, the tested base against current `main`, the squash title, review state and merge readiness. Both validation jobs must pass and deployment must be skipped. |
+| After a merge | `npm run check:release -- pages "$merged"` checks the resulting commit on `main`. Both validation jobs and deployment must pass in the matching push run. |
+
+Each command prints the matching run URL when available and exits unsuccessfully on missing, incomplete or conflicting evidence. Neither command changes GitHub. Open the deployed site and check the affected routes, language switching, search and a missing page before starting another release.
 
 ### Site address
 
@@ -227,7 +243,7 @@ Start at 1440×900 on desktop and 390×844 and 320×650 on mobile. Include 150% 
 
 ### Navigation and accessibility
 
-- [ ] Check the desktop brand, links and actions for overlap. On mobile, navigate the drawer with Tab and Shift+Tab, press Escape and confirm focus returns to its trigger. Language and theme controls remain usable at 320px.
+- [ ] Check the desktop brand, links and actions for overlap. At 150% text size, check the full name and search icon at 997px and 1081px. On mobile, navigate the drawer with Tab and Shift+Tab, press Escape and confirm focus returns to its trigger. Language and theme controls remain usable at 320px.
 - [ ] Follow the focus indicator past sticky bars and notices. Check that button names identify their action and target. With a screen reader, verify one main heading, the search field name, result announcements and dialog names.
 - [ ] On a wide article, distinguish the topic navigation from the page outline by name. Read a heading alone, then focus its copy button and confirm it identifies the section. On a phone, open home search suggestions and follow a topic card with one tap.
 - [ ] During Chinese input method composition, Enter should select a candidate without navigating. Type `/` inside an input. Close menus and dialogs with the keyboard and confirm the next focus position.

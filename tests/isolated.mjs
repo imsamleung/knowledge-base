@@ -21,7 +21,10 @@ try {
   const build = [resolve('node_modules/@docusaurus/core/bin/docusaurus.mjs'), 'build'];
   if (mode === 'scale') build.push('--locale', 'en');
   run(build);
-  if (mode !== 'scale') run(['scripts/check-build.mjs']);
+  if (mode !== 'scale') {
+    run(['scripts/build-404.mjs']);
+    run(['scripts/check-build.mjs']);
+  }
   run([resolve('node_modules/typescript/bin/tsc'), '--noEmit']);
   run(['node_modules/@playwright/test/cli.js', 'test', ...process.argv.slice(3)], process.cwd());
 } finally {

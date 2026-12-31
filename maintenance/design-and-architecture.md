@@ -87,7 +87,7 @@ If reading, parsing or writing fails, warn the reader and keep pending edits in 
 | Search and returning to lists | [Search UI](../src/search/Find.tsx), [ranking](../src/core/search.ts), [list state](../src/directory/useList.tsx) |
 | Articles and interactive content | [Layout](../src/theme/DocItem/Layout/index.tsx), [tools](../src/article/Tools.tsx), [MDX components](../src/theme/MDXComponents), [copyable values](../src/theme/MDXComponents/Code.tsx), [Markdown processing](../scripts/markdown.mjs) |
 | Personal lists and recovery | [Root](../src/theme/Root.tsx), [session](../src/reading/Session.tsx), [storage model](../src/core/personal.ts), [backups](../src/reading/Backup.tsx) |
-| Build and validation | [Content preparation](../scripts/prepare.mjs), [Docusaurus configuration](../docusaurus.config.ts), [HTML checks](../scripts/check-build.mjs) |
+| Build and validation | [Content preparation](../scripts/prepare.mjs), [Docusaurus configuration](../docusaurus.config.ts), [localized 404 fallback](../scripts/build-404.mjs), [HTML checks](../scripts/check-build.mjs) |
 
 Keep shared components independent of subject matter. Store illustrations beside their notes and topic-specific components in `src/labs/<topic>/`. Use `@docusaurus/Link` for internal routes and `useBaseUrl` for assets so links work under project and language prefixes.
 
@@ -115,7 +115,7 @@ Browse by topic                                             All topics →
 └───────────────────────────────────────────────────────────────────────┘
 ```
 
-- The brand links home. The 3.875rem desktop bar marks the current section. Search, language and theme controls sit on the right. The home page uses a compact search icon in the bar.
+- The brand links home. The 3.875rem desktop bar marks the current section. Search, language and theme controls sit on the right. Use a compact search icon on home, on mobile and below 46rem of available bar width. Keep the full site name, wrapping it on phones and hiding the decorative mark if needed. The search button keeps its accessible name and keyboard shortcut.
 - Center the two-part H1 on a subtle 19px dot grid. Cap the search field at 42rem wide and give it at least 3.65rem of height. The empty panel has rounded corners, a dashed border, a book icon, a status and a short explanation. Keep **All topics** available.
 - The first listed note replaces the empty panel with a topic card. Show up to six topics, or four in a narrow container. Show the latest available visit and up to three entries each for bookmarks and quick reference. Prefer different topics for quick references. Hide empty groups.
 - On mobile, move navigation into a drawer. Keep language, theme and search in the bar. Support Tab and Shift+Tab in the drawer. Escape closes it and returns focus to the trigger.
@@ -131,7 +131,7 @@ Browse by topic                                             All topics →
 | [Note](../src/theme/DocItem/Layout/index.tsx) `/docs/<topic>/<slug>/` | Breadcrumbs, title, kind, verification date, actions | Omit reading time on references. Show the answer before background links on references. Keep prerequisites above other kinds of notes. |
 | [Bookmarks](../src/pages/bookmarks.tsx) `/bookmarks/` | Heading, backup, restore, filters, sorting, cards | Explain how to save a first note and allow restore while empty. Keep removal separate from opening a note. |
 | [History](../src/pages/history.tsx) `/history/` | Local date, time, note, save and remove actions | Offer bulk clearing only for a nonempty, unfiltered history. |
-| [Missing page](../src/theme/NotFound/index.tsx) | 404, localized heading, search and all topics | Infer the locale from the URL. The search link opens `/#search` in that language and focuses the field. |
+| [Missing page](../src/theme/NotFound/index.tsx) | 404, localized heading, search and all topics | Pages serves one root 404. Before hydration, select the markup and scripts for the URL's locale. Keep the original address and status. Without JavaScript the root fallback stays in English. The search link opens `/#search` in the selected language and focuses the field. |
 
 #### Color, typography and spacing
 
@@ -168,7 +168,8 @@ Check the available container width as well as the viewport, especially with a s
 | --- | --- |
 | Viewport ≥1280px | The [reader](../src/styles/reader.css) has a topic sidebar, article and 15rem sticky table of contents. Label the landmarks **Topic navigation** and **On this page** in the reader’s language. Release the right column when there are no sections. |
 | Viewport 997–1279px | The sidebar is `clamp(256px, 19vw, 272px)` wide. Show a single section link or an expandable table of contents above the text. |
-| Viewport ≤996px | A drawer replaces desktop navigation and the sidebar. [Language controls](../src/styles/navigation.css) switch to an icon at 560px and below. At 359px and below, hide the visible site name and retain its accessible name. |
+| Viewport ≤996px | A drawer replaces desktop navigation and the sidebar. [Language controls](../src/styles/navigation.css) switch to an icon at 560px and below. Allow the site name to wrap. When the navigation container is narrower than `calc(210px + 3.5rem)`, hide the decorative mark to leave room for the name and four touch targets. |
+| Library container <19.75rem | Reduce topic card spacing. Place a history title on its own row above the time and actions. |
 | Library container ≤41rem | Limit home to four topics. Stack bookmarks and quick references. |
 | Library container ≥39rem or ≥60rem | The bookmarks page uses two or three columns, respectively. |
 | Directory container ≥60rem | An unfiltered topic with two to eight groups gets a 16rem jump rail. Use a disclosure menu in narrower containers or for more groups. |
@@ -187,7 +188,7 @@ Check the available container width as well as the viewport, especially with a s
 | Search for a code, phrase or Chinese term | Fetch the locale's index on the first nonempty query in a populated library. Show up to ten [ranked results](#search-and-ranking). Allow topic scoping when multiple topics exist. On failure keep the query and offer Retry. |
 | Use the keyboard | Up and Down change the selection. Enter opens it. During composition, leave Enter to the input method. Escape dismisses suggestions or closes the dialog. See [search styles](../src/styles/search.css). |
 | Follow `/topics/<topic>/?category=<group>#references` | Limit the group and its descendants to how-to and reference notes. A reset clears the query and category while keeping quick reference active. An ordinary [category link](../src/directory/TopicCard.tsx) only jumps. |
-| Return from a note | [List state](../src/directory/useList.tsx) updates the visible list immediately and the public URL after 150ms. Restore filters, loaded batches, scroll position and link focus on return. Keep up to 30 return positions in memory. |
+| Return from a note | [List state](../src/directory/useList.tsx) updates the visible list immediately and the public URL after 150ms or before following a link. Restore filters, loaded batches, scroll position and link focus on return. Keep up to 30 return positions in memory. |
 | Navigate a long sidebar | With over 20 sibling links, [sidebar items](../src/theme/DocSidebarItems/index.tsx) initially show eight near the active note after hydration. Readers can filter or expand the list. Static HTML includes all links. |
 
 Hide public filters at six or fewer entries when there is no query or category. Only offer quick reference when it can narrow the list or is already active. Use localized labels for selected categories and stable path IDs in URLs. Offer reset on an empty result. If the input disappears after reset, move focus to the H1. A populated personal list always has a filter and keeps its query in memory.
@@ -197,7 +198,7 @@ Hide public filters at six or fewer entries when there is no query or category. 
 - **Copy a link.** [Article tools](../src/article/Tools.tsx) keep the site and locale prefixes. Remove the query and fragment for a whole-note link. Add the chosen `#id` for a section link. Offer manual copying when clipboard access fails.
 - **Switch languages.** Prefer a valid URL fragment. Otherwise restore the relative position in the matching section, then the proportion of the page. Only reuse a saved position for the same note in a different locale within one minute. Mark English fallback content.
 - **Copy a field or code sample.** Copy only the selected table value or code. Keep short examples visible. Label code by language, allow wrapping and fold longer supporting examples. Use [table markers and shared code blocks](content-and-translation.md#tables-and-code) to keep values consistent.
-- **Inspect a diagram.** The [SVG viewer](../src/theme/MDXComponents/Img.tsx) uses the alt text as its name. Zoom by 25 percentage points from 100% to 500%, pan with arrow keys, reset with `0` and return with Escape. When a local SVG has both read and write lanes, highlight either or show all. Download the original file. Explain the diagram in the article.
+- **Inspect a diagram.** The [SVG viewer](../src/theme/MDXComponents/Img.tsx) uses the alt text as its name. Zoom by 25 percentage points from 100% to 500% and pan with arrow keys. Press `0` to reset both zoom and position. Escape returns focus to the original diagram button. When a local SVG has both read and write lanes, highlight either or show all. Download the original file. Explain the diagram in the article.
 - **Compare outcomes.** A [walkthrough](../src/theme/MDXComponents/index.tsx) presents the input, decisions, optional detail and result. Use [evidence labels](../CONTRIBUTING.md#implementation-walkthroughs). Render the first case as static HTML. An optional `Experiment` on the same page can expose `#experiment` in the toolbar.
 - **Continue reading.** After the body and background, show curated notes, incoming references and up to three tag-based suggestions. Deduplicate links. Reveal summaries on hover or keyboard focus. [Back to top](../src/theme/BackToTopButton/index.tsx) appears after `min(60% of viewport height, 420px)` of scrolling, focuses the H1 and preserves the URL.
 
@@ -205,7 +206,7 @@ Hide public filters at six or fewer entries when there is no query or category. 
 
 - Show bookmarks in batches of 24, ordered by recent save or localized title. Apply text, topic and all selected tags together. Hold a pending filter while a card is pressed. Changing topics clears selected tags and preserves search and sort. Allow expansion after six tags and keep selected tags removable.
 - Keep the latest 50 distinct note IDs in history. Revisiting a note in another language updates its position and local timestamp. Group entries without a timestamp under **Earlier**. Support searches by local date, time and note details.
-- Offer undo for five seconds after removal. Pause the timer while the button has focus. Support Ctrl+Z or ⌘Z on the same page outside editors and dialogs. Preserve additions made after removal.
+- Offer undo for five seconds after removal. Pause the timer while the button has focus. Support Ctrl+Z or ⌘Z on the same page outside editors and dialogs. Preserve newer visits when enforcing the limit. Dismiss a removal notice if another tab, a save or an import already restored that item.
 - On the bookmarks page, [Back up and Restore](../src/reading/Backup.tsx) work locally. Export the version and ID lists without visit timestamps. Accept valid version 2 backups up to 12 MiB. Merge without duplicating existing items or changing their order. See [storage and recovery](#storage-and-recovery) for failure handling.
 
 ## Change and troubleshoot the site

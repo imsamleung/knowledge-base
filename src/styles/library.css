@@ -464,6 +464,9 @@
 .toast {
   pointer-events: auto;
   display: flex;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: center;
   align-items: center;
   justify-content: center;
   gap: 1rem;
@@ -475,7 +478,9 @@
   font-size: 0.925rem;
 }
 .undo {
-  padding-block: 0.25rem;
+  flex-wrap: wrap;
+  gap: 0.125rem 0.55rem;
+  padding: 0.25rem 0.55rem;
 }
 .undo button {
   color: var(--accent);
@@ -559,6 +564,28 @@
   }
   .page-heading {
     margin-bottom: 1rem;
+  }
+}
+@container library (width < 19.75rem) {
+  .topic-title {
+    padding-inline: 0.85rem;
+  }
+  .topic-title > div {
+    gap: 0.45rem;
+  }
+  .day li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  .day li a {
+    grid-area: 1 / 1 / 2 / -1;
+    margin-inline: 0;
+    padding-block: 0.2rem;
+    min-height: var(--target);
+    align-content: center;
+  }
+  .day time {
+    grid-row: 2;
   }
 }
 @media (max-height: 420px) {

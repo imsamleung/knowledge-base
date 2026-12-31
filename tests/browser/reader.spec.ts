@@ -1,5 +1,5 @@
 import site from '../../site.json';
-import { visit, ready, fits, switchLanguage, test, expect } from './driver';
+import { visit, ready, fits, linkTab, switchLanguage, test, expect } from './driver';
 const id = 'fields/values/table';
 const article = 'docs/' + id + '/';
 const key = site.storage + '-v1';
@@ -104,8 +104,55 @@ test('search retries a truncated index without losing the question', async ({ pa
   await expect(page.locator('.result')).toHaveCount(1);
 });
 
-test('copy exact references, open a diagram and return to the heading', async ({ page, context }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+test('tabbing out of phone suggestions keeps the next link below the navbar', async ({
+  page,
+  browserName,
+}) => {
+  await page.setViewportSize({ width: 320, height: 650 });
+  await visit(page, article);
+  await visit(page);
+  await page.evaluate(() => (document.documentElement.style.fontSize = '150%'));
+  await page.locator('#search').focus();
+  await page.locator('.home-search .results a').last().focus();
+  await page.keyboard.press(linkTab(browserName));
+  const link = page.locator('.recent a').first();
+  await expect(link).toBeFocused();
+  await expect(page.locator('.home-search .suggestions')).toHaveCount(0);
+  const bar = (await page.locator('.navbar').boundingBox())!;
+  await expect.poll(async () => (await link.boundingBox())!.y).toBeGreaterThanOrEqual(bar.height);
+});
+
+test('leaving the inline outline reveals the focused article action', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 720 });
+  await visit(page, article);
+  const outline = page.locator('.inline-outline');
+  await outline.locator('summary').click();
+  await outline.locator('a').last().focus();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.note-actions .bookmark')).toBeFocused();
+  await expect(outline).not.toHaveAttribute('open', '');
+});
+
+test('copy exact references, open a diagram and return to the heading', async ({
+  page,
+  context,
+  browserName,
+}) => {
+  if (browserName === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  else {
+    // WebKit cannot grant clipboard permissions. Capture writes only in this test page.
+    await page.addInitScript(() => {
+      let copied = '';
+      Object.defineProperty(navigator, 'clipboard', {
+        value: {
+          writeText: async (value: string) => {
+            copied = value;
+          },
+          readText: async () => copied,
+        },
+      });
+    });
+  }
   await visit(page, article + '?via=test#lookup');
   await page.locator('.copy-value button').click();
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('FIX-42');
@@ -148,8 +195,13 @@ test('copy exact references, open a diagram and return to the heading', async ({
   await expect(diagram).toHaveAttribute('src', original!);
   await page.keyboard.press('=');
   await expect(dialog).toContainText('125%');
+  await expect(dialog.getByRole('button', { name: 'Reset zoom · 125%' })).toBeVisible();
+  const stage = dialog.locator('.diagram-stage');
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(() => stage.evaluate((node) => node.scrollLeft)).toBeGreaterThan(0);
   await page.keyboard.press('0');
   await expect(dialog).toContainText('100%');
+  await expect.poll(() => stage.evaluate((node) => node.scrollLeft)).toBe(0);
   await page.keyboard.press('Escape');
   await expect(dialog).not.toBeVisible();
   await expect(page.locator('.diagram-open')).toBeFocused();
@@ -236,6 +288,11 @@ test('removal, undo and a second import never duplicate bookmarks', async ({ pag
   const input = page.locator('input[type=file]');
   await input.setInputFiles(file);
   await expect(page.locator('.saved-card')).toHaveCount(2);
+  await page.locator('.remove').first().click();
+  await expect(page.locator('.undo')).toBeVisible();
+  await input.setInputFiles(file);
+  await expect(page.locator('.saved-card')).toHaveCount(2);
+  await expect(page.locator('.undo')).toHaveCount(0, { timeout: 1500 });
   await input.setInputFiles(file);
   await expect(page.locator('.saved-card')).toHaveCount(2);
   await visit(page, 'history/');
@@ -244,6 +301,46 @@ test('removal, undo and a second import never duplicate bookmarks', async ({ pag
   await expect(page.locator('[data-entry]')).toHaveCount(0);
   await page.locator('.undo button').click();
   await expect(page.locator('[data-entry]')).toHaveCount(2);
+});
+
+test('saving a bookmark again dismisses its pending removal', async ({ page }) => {
+  await visit(page, article);
+  const bookmark = page.locator('.note-actions .bookmark');
+  await bookmark.click();
+  await bookmark.click();
+  await expect(page.locator('.undo')).toBeVisible();
+  await bookmark.click();
+  await expect(bookmark).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.toast')).toHaveText(['Bookmarked'], { timeout: 1200 });
+  const other = await page.context().newPage();
+  await visit(other, 'zh-Hant/' + article);
+  await bookmark.click();
+  await expect(page.locator('.undo')).toBeVisible();
+  const translated = other.locator('.note-actions .bookmark');
+  await expect(translated).toHaveAttribute('aria-pressed', 'false');
+  await translated.click();
+  await expect(bookmark).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.undo')).toHaveCount(0, { timeout: 1500 });
+  await other.close();
+});
+
+test('large text leaves the undo action on screen and focus pauses its timer', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 650 });
+  await page.clock.install();
+  await visit(page, article);
+  await page.evaluate(() => (document.documentElement.style.fontSize = '150%'));
+  const bookmark = page.locator('.note-actions .bookmark');
+  await bookmark.click();
+  await bookmark.click();
+  const undo = page.locator('.undo button');
+  await undo.focus();
+  await page.clock.fastForward(6000);
+  await expect(undo).toBeFocused();
+  await expect(page.locator('.toast')).toHaveCount(1);
+  await expect(page.locator('.undo')).toBeInViewport({ ratio: 1 });
+  await undo.press('Enter');
+  await expect(bookmark).toHaveAttribute('aria-pressed', 'true');
+  await expect(bookmark).toBeFocused();
 });
 
 test('static references lead with answers while procedures keep their prerequisites', async ({
@@ -368,7 +465,7 @@ test('category-only links display the known parent name even without a direct gr
   await expect(page.locator('main h1')).toBeFocused();
 });
 
-test('shared filters survive reload without a hydration error', async ({ page }) => {
+test('resetting shared filters keeps the quick reference scope', async ({ page }) => {
   await visit(page, 'topics/fields/?q=missing&category=values#references');
   await expect(page.locator('.filter input')).toHaveValue('missing');
   await expect(page.locator('.note-group li')).toHaveCount(0);
@@ -376,13 +473,57 @@ test('shared filters survive reload without a hydration error', async ({ page })
   await expect(page.locator('.note-group li')).toHaveCount(2);
   await expect(page).toHaveURL(/\/topics\/fields\/#references$/);
   await expect(page.locator('.filters button[aria-pressed]')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('shared filters survive reload without a hydration error', async ({ page, isMobile }) => {
   await visit(page, 'zh-Hant/topics/?q=欄位#references');
   await expect(page.locator('.topic-card')).toHaveCount(1);
   await expect(page.locator('.filter input')).toHaveValue('欄位');
-  await page.locator('.topic-sections a').click();
+  const section = page.locator('.topic-sections a');
+  if (isMobile) await section.tap();
+  else await section.click();
   await expect(page).toHaveURL(/\?category=values#references$/);
   await expect(page.locator('.note-group li')).toHaveCount(1);
+  // Finish the old page's speculative requests before deliberately unloading
+  // it. WebKit can report a cancelled preload as an uncaught ChunkLoadError.
+  await page.waitForLoadState('networkidle');
   await page.reload();
   await ready(page);
   await expect(page.locator('.note-group li')).toHaveCount(1);
+});
+
+test('All topics and browser back restore the filters from the current URL', async ({ page }) => {
+  await visit(page, 'topics/?q=absent#references');
+  await expect(page.locator('.topic-card')).toHaveCount(0);
+  await page.locator('.page-heading a').click();
+  await expect(page).toHaveURL(/\/topics\/$/);
+  await expect(page.locator('.topic-card')).toHaveCount(2);
+  await page.goBack();
+  await expect(page.locator('.filter input')).toHaveValue('absent');
+  await expect(page.locator('.topic-card')).toHaveCount(0);
+});
+
+test('a public filter survives immediate navigation, back and reload', async ({ page }) => {
+  await visit(page, 'topics/fields/?q=old');
+  const input = page.locator('.filter input');
+  await input.fill('test-token');
+  await page.locator('.note-group li a').click();
+  await expect(page.locator('article')).toBeVisible();
+  await page.goBack();
+  await expect(input).toHaveValue('test-token');
+  await expect(page).toHaveURL(/\?q=test-token$/);
+  await page.reload();
+  await ready(page);
+  await expect(input).toHaveValue('test-token');
+  await expect(page.locator('.note-group li')).toHaveCount(1);
+});
+
+test('Escape during input method composition leaves the filter intact', async ({ page }) => {
+  await visit(page, 'zh-Hant/topics/?q=HTTP');
+  const input = page.locator('.filter input');
+  await input.focus();
+  await input.dispatchEvent('keydown', { key: 'Escape', isComposing: true });
+  await expect(input).toHaveValue('HTTP');
+  await input.press('Escape');
+  await expect(page).toHaveURL(/\/topics\/$/);
 });
