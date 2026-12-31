@@ -23,7 +23,7 @@
     "i18n:record": "node scripts/note.mjs record",
     "start": "npm run prepare:content -- --preview && docusaurus start",
     "build": "npm run prepare:content && npm run build:prepared",
-    "build:prepared": "docusaurus build && npm run check:build",
+    "build:prepared": "docusaurus build && node scripts/build-404.mjs && npm run check:build",
     "serve": "docusaurus serve",
     "typecheck": "tsc --noEmit",
     "verify": "npm run check && npm run prepare:content && npm run typecheck && npm test && npm run build:prepared",

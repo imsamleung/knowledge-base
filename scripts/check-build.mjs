@@ -18,8 +18,36 @@ const targets = new Map();
 const links = [];
 const output = (name) => readFileSync('build/' + name, 'utf8');
 
+function checkFallback($) {
+  const variants = $('template[data-error-page]');
+  assert.equal(variants.length, Object.keys(site.locales).length, 'Missing 404 variant');
+  assert.equal(variants.last().attr('data-error-page'), '', 'Default 404 must match last');
+  for (const [locale, { htmlLang }] of Object.entries(site.locales)) {
+    const path = locale === 'en' ? '' : base + locale + '/';
+    const variant = variants.filter((_, el) => $(el).attr('data-error-page') === path);
+    assert.equal(variant.length, 1, 'Expected one 404 variant for ' + locale);
+    const content = load(variant.html());
+    const scripts = content('script[src]');
+    assert(scripts.length, 'Missing 404 scripts for ' + locale);
+    for (const script of scripts)
+      assert(
+        content(script)
+          .attr('src')
+          .startsWith((path || base) + 'assets/'),
+        'Wrong 404 bundle',
+      );
+    if (path) {
+      assert.equal(variant.attr('lang'), htmlLang);
+      assert.equal(content('#__docusaurus main h1').length, 1, 'Missing 404 content for ' + locale);
+      // Check the localized page separately, without counting its title twice.
+      variant.remove();
+    } else variant.replaceWith(variant.html());
+  }
+}
+
 function inspect(name) {
   const $ = load(output(name));
+  if (name === '404.html') checkFallback($);
   const url = new URL(base + name.replace(/index\.html$/, ''), origin);
   const ids = new Set(
     $('[id]')

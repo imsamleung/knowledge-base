@@ -7,7 +7,7 @@ const { libraries, routes } = JSON.parse(
 
 for (const [locale, copy] of Object.entries(site.locales)) {
   const prefix = locale === 'en' ? '' : locale + '/';
-  test(locale + ' · home, navigation and both palettes', async ({ page }) => {
+  test(locale + ' · home, navigation and both palettes', async ({ page, baseURL }) => {
     await visit(page, prefix);
     await expect(page.locator('main h1')).toHaveText(copy.heading.join(''));
     await expect(page.locator('html')).toHaveAttribute('lang', copy.htmlLang);
@@ -29,6 +29,20 @@ for (const [locale, copy] of Object.entries(site.locales)) {
     expect(missing?.status()).toBe(404);
     await ready(page);
     await expect(page.locator('main.missing')).toHaveAttribute('lang', copy.htmlLang);
+    const home = new URL('./' + prefix, baseURL);
+    await expect(page.locator('.navbar__brand').first()).toHaveAttribute('href', home.pathname);
+    await expect(page.locator('.navbar__items .navbar__link').first()).toHaveAttribute(
+      'href',
+      home.pathname + 'topics/',
+    );
+    await page.keyboard.press('Control+k');
+    await expect(page.locator('#global-search')).toHaveAttribute('placeholder', copy.placeholder);
+    await expect(page.locator('dialog .results a').first()).toHaveAttribute(
+      'href',
+      home.pathname + 'topics/',
+    );
+    await page.keyboard.press('Escape');
+    await expect(page).toHaveURL(home.href + 'not-a-real-route/');
     await expect(page.locator('.missing .primary')).toHaveAttribute(
       'href',
       new RegExp('/' + prefix + '#search$'),
