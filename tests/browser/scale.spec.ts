@@ -126,7 +126,7 @@ test('reverse tabbing exposes each note below the sticky category heading', asyn
     .toBeGreaterThanOrEqual(0);
 });
 
-test('bookmark batches, sort, long-tail tags and query remain private', async ({ page }) => {
+test('bookmark batches, sort, long-tail tags and query remain private', async ({ page, isMobile }) => {
   await page.addInitScript(
     ({ key, ids, other }) =>
       localStorage.setItem(key, JSON.stringify({ version: 2, bookmarks: [...ids, other], history: [] })),
@@ -142,8 +142,12 @@ test('bookmark batches, sort, long-tail tags and query remain private', async ({
   await expect(page.locator('.saved-card')).toHaveCount(48);
   await expect(page.locator('.saved-card h2 a').nth(29)).toBeFocused();
   await page.locator('select[aria-label="Topics"]').selectOption('service-01');
+  const visibleTags = page.locator('main > .filters.tags [aria-pressed]:visible');
+  await expect(visibleTags).toHaveCount(isMobile ? 2 : 6);
   await page.getByRole('button', { name: 'All tags' }).click();
   await page.locator('main > .filters.tags button').filter({ hasText: 'group-10 ' }).first().click();
+  await page.getByRole('button', { name: 'Show fewer' }).click();
+  await expect(visibleTags.first()).toHaveAttribute('aria-pressed', 'true');
   await page.locator('.filter input').fill('alias-1-34');
   await expect(page.locator('.saved-card')).toHaveCount(1);
   await expect(page.locator('.saved-card')).toContainText('Entry 34');

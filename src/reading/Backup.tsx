@@ -1,9 +1,45 @@
 import { useRef, useState } from 'react';
+import Link from '@docusaurus/Link';
 import site from '../../site.json';
 import { useLanguage, useLibrary } from '../useLibrary';
-import { exportLists, mergeLists, parseLists } from '../core/personal';
+import { exportLists, mergeLists, parseLists, type Collection } from '../core/personal';
 import { useSession } from './Session';
 import { Icon } from '../ui/Icon';
+
+export function UnavailableItems({ list, count }: { list: Collection; count: number }) {
+  const { t } = useLanguage();
+  if (!count) return null;
+  const history = list === 'history';
+  const message = history
+    ? t(
+        count === 1 ? '1 unavailable history entry' : count + ' unavailable history entries',
+        '有 ' + count + ' 筆瀏覽紀錄暫時無法開啟',
+        '有 ' + count + ' 条浏览记录暂时无法打开',
+      )
+    : t(
+        count === 1 ? '1 unavailable bookmark' : count + ' unavailable bookmarks',
+        '有 ' + count + ' 項收藏暫時無法開啟',
+        '有 ' + count + ' 项收藏暂时无法打开',
+      );
+  return (
+    <div className="unavailable-items" role="status">
+      <Icon name={history ? 'history' : 'bookmark'} size={18} />
+      <div>
+        <strong>{message}</strong>
+        {t(
+          'Backups still include these note IDs.',
+          '備份會保留相關筆記的編號。',
+          '备份会保留相关笔记的编号。',
+        )}{' '}
+        {history && (
+          <Link to="/bookmarks/">
+            {t('Back up from Bookmarks', '前往「我的收藏」備份', '前往“我的收藏”备份')}
+          </Link>
+        )}
+      </div>
+    </div>
+  );
+}
 
 export default function Backup() {
   const { t } = useLanguage();

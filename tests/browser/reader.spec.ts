@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import site from '../../site.json';
 import { visit, ready, fits, linkTab, switchLanguage, test, expect } from './driver';
 const id = 'fields/values/table';
@@ -52,6 +53,69 @@ test('search identifies matched text, saved results and the Enter target', async
   );
   await input.press('Enter');
   await expect(page).toHaveURL(new URL(href!, page.url()).href);
+});
+
+test('unavailable entries are counted privately and still backed up', async ({ page }) => {
+  const missing = 'retired/fictional-note';
+  await page.addInitScript(
+    ({ key, missing }) =>
+      localStorage.setItem(
+        key,
+        JSON.stringify({ version: 2, bookmarks: [missing], history: [missing] }),
+      ),
+    { key, missing },
+  );
+  await visit(page, 'history/');
+  await expect(page.locator('main')).toContainText('1 unavailable history entry');
+  await expect(page.locator('main')).not.toContainText(missing);
+  await expect(page.locator('main')).not.toContainText('No recent notes');
+  await page.locator('main a[href*="/bookmarks/"]').click();
+  await expect(page.locator('main')).toContainText('1 unavailable bookmark');
+  await expect(page.locator('main')).not.toContainText(missing);
+  await expect(page.locator('main')).not.toContainText('No bookmarks yet');
+  const downloaded = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Back up', exact: true }).click();
+  const backup = JSON.parse(await readFile(await (await downloaded).path(), 'utf8'));
+  expect(backup).toEqual({ version: 2, bookmarks: [missing], history: [missing] });
+  const lists = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!), key);
+  expect(lists.bookmarks).toEqual([missing]);
+  expect(lists.history).toEqual([missing]);
+});
+
+test('history accepts relative days and local calendar dates in each language', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2027, 0, 1, 12));
+  await page.addInitScript(
+    ({ key, id }) => {
+      const now = new Date();
+      const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1, 12);
+      localStorage.setItem(
+        key,
+        JSON.stringify({
+          version: 2,
+          bookmarks: [],
+          history: [id, 'fields/other'],
+          visitedAt: { [id]: +now, 'fields/other': +yesterday },
+        }),
+      );
+    },
+    { key, id },
+  );
+  for (const prefix of ['', 'zh-Hant/', 'zh-Hans/']) {
+    await visit(page, prefix + 'history/');
+    const input = page.locator('.filter input');
+    const hits = page.locator('[data-entry]');
+    const when = '2026-12-31';
+    await expect(page.locator('h2 time[datetime="' + when + '"]')).toBeVisible();
+    await expect(hits).toHaveCount(2);
+    await input.fill(prefix ? '昨天' : 'yesterday');
+    await expect(hits).toHaveCount(1);
+    await expect(hits).toHaveAttribute('data-entry', 'fields/other');
+    await input.fill(prefix ? '今天' : 'today');
+    await expect(hits).toHaveAttribute('data-entry', id);
+    await input.fill(when);
+    await expect(hits).toHaveAttribute('data-entry', 'fields/other');
+    expect(new URL(page.url()).search).toBe('');
+  }
 });
 
 for (const prefix of ['', 'zh-Hant/', 'zh-Hans/']) {

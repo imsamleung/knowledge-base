@@ -71,7 +71,7 @@ A shared key keeps a single collection when the reader switches languages. Brows
 | `sessionStorage` | `sam-notes-locale-position` | Article, locale, time, section and relative position for a [language switch](#read-and-cite) |
 | `localStorage` | `sam-notes-v1` | `version: 2`, `bookmarks`, `history` and optional `visitedAt` shared across all three locales on this origin |
 
-Read the latest value before editing. Refresh on changes from other tabs and on page restoration. Resolve previous IDs through `former_ids`. Keep unknown IDs in storage and show only available notes in the lists.
+Read the latest value before editing. Refresh on changes from other tabs and on page restoration. Resolve previous IDs through `former_ids`. Keep unknown IDs in storage and backups. Show only available notes in the lists. If entries are unavailable, display their count and a path to backup without revealing IDs. Reserve the empty message for a genuinely empty list.
 
 If reading, parsing or writing fails, warn the reader and keep pending edits in memory. Preserve unreadable values and avoid overwriting changes from another tab after a failed write. [Export the current lists](#bookmarks-history-and-backups) before reloading and inspect the original value separately.
 
@@ -206,8 +206,8 @@ Hide public filters at six or fewer entries when there is no query or category. 
 
 #### Bookmarks, history and backups
 
-- Show bookmarks in batches of 24, ordered by recent save or localized title. Apply text, topic and all selected tags together. Hold a pending filter while a card is pressed. Changing topics clears selected tags and preserves search and sort. Allow expansion after six tags and keep selected tags removable.
-- Keep the latest 50 distinct note IDs in history. Revisiting a note in another language updates its position and local timestamp. Group entries without a timestamp under **Earlier**. Support searches by local date, time and note details.
+- Show bookmarks in batches of 24, ordered by recent save or localized title. Apply text, topic and all selected tags together. Hold a pending filter while a card is pressed. Changing topics clears selected tags and preserves search and sort. With more than six tags, show six initially or two on narrow screens. Keep selected tags removable when collapsed.
+- Keep the latest 50 distinct note IDs in history. Revisiting a note in another language updates its position and local timestamp. Show **Today** and **Yesterday** alongside local dates. Support searches by those labels, local dates, `YYYY-MM-DD`, time and note details. Group entries without a timestamp under **Earlier**.
 - Offer undo for five seconds after removal. Pause the timer while the button has focus. Support Ctrl+Z or ⌘Z on the same page outside editors and dialogs. Preserve newer visits when enforcing the limit. Dismiss a removal notice if another tab, a save or an import already restored that item.
 - On the bookmarks page, [Back up and Restore](../src/reading/Backup.tsx) work locally. Export the version and ID lists without visit timestamps. Accept valid version 2 backups up to 12 MiB. Merge without duplicating existing items or changing their order. See [storage and recovery](#storage-and-recovery) for failure handling.
 
