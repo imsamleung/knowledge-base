@@ -5,8 +5,16 @@ import { Page, More, Label, highlight } from '../ui/Shared';
 import { useList, Filter, NoMatch } from './useList';
 import { useCurrentGroup } from './useCurrentGroup';
 import { Icon } from '../ui/Icon';
-import { matchesFilter, noteText } from '../core/search';
-import { categoryLabel, groupLink, isQuick, topicSize, typeLabel } from '../core/model';
+import { matchesFilter, matchingMetadata, noteText } from '../core/search';
+import { categoryLabel, groupLink, isQuick, topicSize, typeLabel, type Note } from '../core/model';
+
+function matchDetail(note: Note, group: string, query: string) {
+  const title = group + ' ' + note.title;
+  if (!query || matchesFilter(title, query)) return null;
+  const extra = matchingMetadata(note, query, title + ' ' + note.summary);
+  const detail = [note.summary, extra].filter(Boolean).join(' · ');
+  return detail && <p>{highlight(detail, query)}</p>;
+}
 
 export default function TopicPage({ topicId }: { topicId: string }) {
   const ui = useLanguage();
@@ -145,7 +153,8 @@ export default function TopicPage({ topicId }: { topicId: string }) {
               >
                 {group.id && (
                   <h2>
-                    {highlight(group.title, state.term)} <small>{group.items.length}</small>
+                    <span>{highlight(group.title, state.term)}</span>
+                    <small>{group.items.length}</small>
                   </h2>
                 )}
                 <ul>
@@ -155,9 +164,7 @@ export default function TopicPage({ topicId }: { topicId: string }) {
                         <Label note={note} query={state.term} />
                         <small className="note-kind">{typeLabel(note.kind, ui.t)}</small>
                       </Link>
-                      {state.term && !matchesFilter(group.title + ' ' + note.title, state.term) && (
-                        <p>{highlight([note.summary, ...note.keywords].join(' · '), state.term)}</p>
-                      )}
+                      {matchDetail(note, group.title, state.term)}
                     </li>
                   ))}
                 </ul>

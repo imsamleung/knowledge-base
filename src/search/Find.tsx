@@ -3,7 +3,7 @@ import Link from '@docusaurus/Link';
 import { useLocation } from '@docusaurus/router';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import { useLanguage, useLibrary } from '../useLibrary';
-import { makeSearch, validIndex } from '../core/search';
+import { makeSearch, matchingMetadata, validIndex } from '../core/search';
 import { typeLabel, type Library, type Note } from '../core/model';
 import { useSession } from '../reading/Session';
 import { Icon } from '../ui/Icon';
@@ -160,6 +160,18 @@ export function Find({ close }: { close?: () => void }) {
       <span className="saved-mark" role="img" aria-label={label} title={label}>
         <Icon name="bookmark" solid size={15} />
       </span>
+    );
+  }
+  function resultContext(note: Note, section: string, summary: string) {
+    const path = pathLabel(note);
+    const visible = [path, note.title, section, summary].join(' ');
+    const extra = matchingMetadata(note, words, visible);
+    return (
+      <small>
+        {savedMark(note)}
+        {highlight(path, words)} · {typeLabel(note.kind, t)}
+        {extra && <> · {highlight(extra, words)}</>}
+      </small>
     );
   }
   function suggestions(title: string, items: Note[], icon: 'history' | 'note', offset: number) {
@@ -335,10 +347,7 @@ export function Find({ close }: { close?: () => void }) {
                 to={note.href + (anchor ? '#' + anchor : '')}
                 {...choice(i)}
               >
-                <small>
-                  {savedMark(note)}
-                  {highlight(pathLabel(note), words)} · {typeLabel(note.kind, t)}
-                </small>
+                {resultContext(note, section, summary)}
                 <strong>
                   <Label note={note} query={words} />
                   {section && <span className="result-section"> › {highlight(section, words)}</span>}

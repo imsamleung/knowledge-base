@@ -127,10 +127,27 @@ test('a directory jump keeps the list, filtering narrows it and reset restores a
   await page.locator('.filter input').fill('alias-1-52');
   await expect(page.locator('.note-group li')).toHaveCount(1);
   await expect(page.locator('.note-group p')).toContainText('alias-1-52');
+  await expect(page.locator('.note-group p mark')).toHaveText('alias-1-52');
   await page.locator('.filter input').fill('absent-term');
   await page.locator('.empty-state button').click();
   await expect(page.locator('.note-group li')).toHaveCount(60);
   await fits(page);
+});
+
+test('a tag match explains the result in the directory and in global search', async ({ page }) => {
+  await visit(page, 'topics/service-01/');
+  await page.locator('.filter input').fill('group-10');
+  const rows = page.locator('.note-group li');
+  await expect(rows.first()).toBeVisible();
+  await expect(rows.first().locator('mark')).toHaveText('group-10');
+  await page.keyboard.press('Control+k');
+  const field = page.locator('#global-search');
+  await field.fill('group-10');
+  const top = page.locator('dialog [role=option]').first();
+  await expect(top.locator('mark')).toHaveText('group-10');
+  await field.fill('alias-1-52');
+  await expect(top.locator('mark')).toHaveText('alias-1-52');
+  await expect(top).toHaveAttribute('href', /route-4\/item-52\/$/);
 });
 
 test('reverse tabbing exposes each note below the sticky category heading', async ({

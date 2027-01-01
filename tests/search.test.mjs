@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { indexOf } from '../src/core/model.ts';
-import { makeSearch, matchesFilter, matchRanges, validIndex } from '../src/core/search.ts';
+import {
+  makeSearch,
+  matchesFilter,
+  matchRanges,
+  matchingMetadata,
+  validIndex,
+} from '../src/core/search.ts';
 const topic = { id: 't', title: 'Tools', groups: [] };
 const make = (id, title) => ({
   id,
@@ -26,6 +32,20 @@ const rows = library.notes.map(({ id }) => ({
   ],
 }));
 const find = makeSearch(library, rows);
+test('only hidden matches need a tag, keyword or path beside a result', () => {
+  const note = {
+    ...make('t/archived-item', 'Look up a value'),
+    tags: ['inspect', 'sample'],
+    keywords: ['test-token', 'unrelated', 'inspect'],
+  };
+  assert.equal(matchingMetadata(note, 'inspect', note.title), '#inspect');
+  assert.equal(matchingMetadata(note, 'inspect', 'Inspect one row'), '');
+  assert.equal(matchingMetadata(note, 'test-token value', note.title), 'test-token');
+  assert.equal(matchingMetadata(note, 'archived-item', note.title), note.href);
+  assert.equal(matchingMetadata(note, 'inspect test-token', 'test-token'), '#inspect');
+  assert.equal(matchingMetadata(note, 'xyz', note.title), '');
+});
+
 test('highlighting follows search boundaries and preserves the original text', () => {
   const marked = (text, query) => matchRanges(text, query).map(([start, end]) => text.slice(start, end));
   assert.deepEqual(marked('digit .Gitignore git', 'what is Git?'), ['Git', 'git']);

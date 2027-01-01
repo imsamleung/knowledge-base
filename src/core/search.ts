@@ -83,6 +83,19 @@ export function matchesFilter(text: string, query: string) {
   const normalized = fold(text);
   return queryParts(query).every((term) => match(normalized, term));
 }
+// Explain a match on hidden fields without repeating the title or snippet.
+export function matchingMetadata(note: Note, query: string, visible: string) {
+  const text = fold(visible);
+  const missing = queryParts(query).filter((word) => !match(text, word));
+  if (!missing.length) return '';
+  const fields = [...note.tags.map((tag) => '#' + tag), ...note.keywords, note.href];
+  const details = new Set<string>();
+  for (const word of missing) {
+    const field = fields.find((value) => match(fold(value), word));
+    if (field) details.add(field);
+  }
+  return [...details].join(' · ');
+}
 export type Hit = { note: Note; score: number; anchor: string; section: string; summary: string };
 
 export function validIndex(value: unknown, library: Library): value is SearchRow[] {
