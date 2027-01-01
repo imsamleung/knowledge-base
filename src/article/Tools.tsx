@@ -2,7 +2,7 @@ import { useEffect, useState, type RefObject } from 'react';
 import Link from '@docusaurus/Link';
 import { useSession } from '../reading/Session';
 import { useLanguage, useLibrary } from '../useLibrary';
-import type { Note } from '../core/model';
+import { tagSuggestions, type Note } from '../core/model';
 import { Icon } from '../ui/Icon';
 import { Label } from '../ui/Shared';
 import site from '../../site.json';
@@ -102,7 +102,7 @@ export function Connections({ note, background = false }: { note: Note; backgrou
     (n) =>
       n.related.includes(note.id) || n.prerequisites.includes(note.id) || n.links?.includes(note.id),
   );
-  const suggested = notes.filter((n) => n.tags.some((tag) => note.tags.includes(tag)));
+  const suggested = tagSuggestions(note, notes);
   return (
     <>
       {group(t('Related notes', '延伸閱讀', '延伸阅读'), note.related)}

@@ -6,6 +6,22 @@ import { test } from 'node:test';
 import { compile, docRoot, checkId, siteLocales } from '../scripts/library.mjs';
 import site from '../site.json' with { type: 'json' };
 import { workspace } from './workspace.mjs';
+import { tagSuggestions } from '../src/core/model.ts';
+
+test('recommendations need a tag that distinguishes notes in the current topic', () => {
+  const entry = (id, tags) => ({ id, tags, topic: id.split('/')[0] });
+  const source = entry('maps/overview', ['guide', 'ports']);
+  const unrelated = entry('maps/hills', ['guide', 'height']);
+  const close = entry('maps/quays', ['guide', 'ports']);
+  const linked = entry('maps/tides', ['guide', 'ports']);
+  const other = entry('ships/boats', ['ports']);
+  const notes = [source, unrelated, close, linked, other];
+  source.links = [linked.id];
+  assert.deepEqual(tagSuggestions(source, notes), [close, other]);
+  assert.deepEqual(tagSuggestions(unrelated, notes), []);
+  assert.deepEqual(tagSuggestions(other, notes), [source, close, linked]);
+  assert.deepEqual(tagSuggestions(source, [source, close]), []);
+});
 
 test('each edition supplies its language tag and the copy used by the homepage', () => {
   assert.deepEqual(siteLocales(site), ['en', 'zh-Hant', 'zh-Hans']);
