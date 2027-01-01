@@ -232,6 +232,8 @@ Run the relevant [automated checks](#check-a-change), then start a [production p
 
 Start at 1440×900 on desktop and 390×844 and 320×650 on mobile. Include 150% text size, a short landscape viewport, keyboard-only navigation and reduced motion. Switch between light and dark in each affected locale. Record the device, browser, route, actions and observed result.
 
+For a regression, repeat the task in both builds with the same public notes, fictional lists, locale, theme and viewport. Start from the control a reader can see. Check the direct URL separately. Record any extra steps, obscured headings or lost focus. Compare how many complete links fit before scrolling, allowing for longer titles and larger text. Label simulated phone sizes separately from physical devices.
+
 ### Empty site
 
 - [ ] Run `npm run note -- check --strict`. Expect zero listed notes and article routes. The production build has five HTML pages per locale and empty search indexes.
@@ -258,12 +260,15 @@ Use the [isolated scenarios](#check-a-change) when the real site is empty. For h
 | --- | --- |
 | First English note | Each locale has one topic. Both Chinese editions keep localized controls and mark the English source. No redundant filters or empty sections appear. |
 | Draft and unlisted notes | Drafts have no production route. Unlisted notes open by direct URL. Neither appears in public lists or search. |
-| Large directory | Home shows up to six topics, or four on narrow screens. Reach the last topic. Jump to a category without narrowing the list. Filter, open a note and go back to the previous batch, position and focus. |
+| Quick reference | From home, open the filtered list directly when only one topic qualifies. With several topics, choose one first. Check that both page titles clear the navigation bar. |
+| Large directory | Home shows up to six topics, or four on narrow screens. Reach the last topic. Jump to a category without narrowing the list. Select a category to narrow it, open a note and go back to the previous filters, batch, position and focus. |
 | Shared directory link | Reload a URL with `q`, `category` and `#references` without a hydration error. Reset preserves the quick reference scope. |
+| Search results | Find a saved note by a tag and a section by a code sample. Check the highlighted term, saved indicator and selected option. Move the selection with an arrow key and confirm Enter opens that destination. |
 | Failed search | Interrupt the index request. The query remains intact. Restore connectivity, retry and follow the result to the correct language and section. |
 | Direct section link | The heading clears the sticky bar. Copying the note removes the query and fragment. Copying a section includes its fragment. Switching languages preserves the corresponding section. |
 | Article tools | Copy only the selected table value. Expand code and copy it without toolbar labels. Zoom a diagram, toggle read and write paths, pan with arrow keys, reset and return with Escape. Read the first worked result without JavaScript. |
 | Bookmarks and history | A note uses one ID across locales. Pressed cards stay in place during filtering. Private filters stay out of URLs. Personal data stays out of builds. History has at most 50 IDs. Undo is available for five seconds and pauses on focus. |
+| History dates and unavailable notes | Filter by the local word for yesterday and by the same calendar date in `YYYY-MM-DD` form. For unavailable notes, check that only their count is visible and a backup retains their IDs. |
 | Backup and failure recovery | Exports omit visit times. Repeated imports add no duplicates. Reject unsupported versions and files over 12 MiB. Warn on unreadable local data and preserve the original value. |
 
 ### Report results
