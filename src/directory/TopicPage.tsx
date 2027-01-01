@@ -1,7 +1,7 @@
 import Link from '@docusaurus/Link';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import { useLanguage, useLibrary } from '../useLibrary';
-import { Page, More, Label } from '../ui/Shared';
+import { Page, More, Label, highlight } from '../ui/Shared';
 import { useList, Filter, NoMatch } from './useList';
 import { useCurrentGroup } from './useCurrentGroup';
 import { Icon } from '../ui/Icon';
@@ -145,18 +145,18 @@ export default function TopicPage({ topicId }: { topicId: string }) {
               >
                 {group.id && (
                   <h2>
-                    {group.title} <small>{group.items.length}</small>
+                    {highlight(group.title, state.term)} <small>{group.items.length}</small>
                   </h2>
                 )}
                 <ul>
                   {group.items.map((note) => (
                     <li key={note.id}>
                       <Link to={note.href}>
-                        <Label note={note} />
+                        <Label note={note} query={state.term} />
                         <small className="note-kind">{typeLabel(note.kind, ui.t)}</small>
                       </Link>
-                      {state.term && !matchesFilter(note.title, state.term) && (
-                        <p>{[note.summary, ...note.keywords].join(' · ')}</p>
+                      {state.term && !matchesFilter(group.title + ' ' + note.title, state.term) && (
+                        <p>{highlight([note.summary, ...note.keywords].join(' · '), state.term)}</p>
                       )}
                     </li>
                   ))}

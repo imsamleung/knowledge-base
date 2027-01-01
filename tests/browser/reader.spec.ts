@@ -17,6 +17,43 @@ test('topic jumps identify the current group and keep the full list', async ({ p
   await expect(page.locator('[id="topic-examples/checks/http"]')).toBeInViewport();
 });
 
+test('search identifies matched text, saved results and the Enter target', async ({ page }) => {
+  await page.addInitScript(
+    ({ key, id }) =>
+      localStorage.setItem(
+        key,
+        JSON.stringify({ version: 2, bookmarks: [id], history: ['fields/other'] }),
+      ),
+    { key, id },
+  );
+  await visit(page);
+  await page.keyboard.press('Control+k');
+  const input = page.locator('#global-search');
+  const options = page.locator('dialog [role=option]');
+  await expect(page.locator('dialog [role=group]')).toHaveCount(3);
+  await input.fill('fix-42');
+  await expect(options).toHaveCount(1);
+  await expect(options.first().locator('mark').first()).toHaveText('FIX-42');
+  await expect(options.first()).toHaveAccessibleName(/Bookmarked/);
+  await expect(options.first()).toHaveAttribute('aria-selected', 'true');
+  await input.dispatchEvent('compositionstart');
+  await input.press('Enter');
+  await expect(input).toBeFocused();
+  await input.dispatchEvent('compositionend');
+  await input.fill('sample');
+  await expect(options.nth(1)).toBeVisible();
+  await expect(options.first()).toHaveAttribute('aria-selected', 'true');
+  const href = await options.nth(1).getAttribute('href');
+  await input.press('ArrowDown');
+  await expect(options.nth(1)).toHaveAttribute('aria-selected', 'true');
+  await expect(input).toHaveAttribute(
+    'aria-activedescendant',
+    (await options.nth(1).getAttribute('id'))!,
+  );
+  await input.press('Enter');
+  await expect(page).toHaveURL(new URL(href!, page.url()).href);
+});
+
 for (const prefix of ['', 'zh-Hant/', 'zh-Hans/']) {
   test('Search a section and save once · ' + (prefix || 'en'), async ({ page }) => {
     await visit(page, prefix);

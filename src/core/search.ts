@@ -13,12 +13,57 @@ function queryParts(input: string) {
   const terms = Array.from(text.matchAll(/"([^"]+)"|[^\s"]+/g), (m) => m[1] || m[0]);
   return Array.from(new Set(terms.filter(Boolean)));
 }
-function match(text: string, term: string) {
-  if (!/^[a-z0-9]{1,4}$/.test(term)) return text.includes(term);
-  for (let at = text.indexOf(term); at !== -1; at = text.indexOf(term, at + 1)) {
-    if (at === 0 || !/[a-z0-9]/.test(text[at - 1])) return true;
+function position(text: string, term: string, start = 0) {
+  const short = /^[a-z0-9]{1,4}$/.test(term);
+  for (let at = text.indexOf(term, start); at !== -1; at = text.indexOf(term, at + 1)) {
+    if (!short || at === 0 || !/[a-z0-9]/.test(text[at - 1])) return at;
   }
-  return false;
+  return -1;
+}
+function match(text: string, term: string) {
+  return position(text, term) !== -1;
+}
+
+// Normalization can expand a ligature or collapse whitespace. Keep the displayed
+// spelling and never cut through a combining sequence in the original snippet.
+let graphemes: Intl.Segmenter | undefined;
+function originalOffsets(text: string) {
+  const offsets: [number, number][] = [];
+  let space = false;
+  graphemes ??= new Intl.Segmenter();
+  for (const { segment, index } of graphemes.segment(text)) {
+    const width = fold(segment).length;
+    if (width || (!space && offsets.length)) {
+      for (let i = 0; i < (width || 1); i++) offsets.push([index, index + segment.length]);
+    }
+    space = !width;
+  }
+  return offsets;
+}
+
+export function matchRanges(text: string, query: string) {
+  const normalized = fold(text);
+  const matches: [number, number][] = [];
+  for (const word of queryParts(query)) {
+    let start = position(normalized, word);
+    while (start !== -1) {
+      const end = start + word.length;
+      matches.push([start, end]);
+      start = position(normalized, word, end);
+    }
+  }
+  if (!matches.length) return matches;
+  const unchanged = normalized.length === text.length && normalized === text.toLowerCase();
+  const offsets = unchanged || !Intl.Segmenter ? null : originalOffsets(text);
+  const ranges: [number, number][] = [];
+  for (const [i, j] of matches.sort((a, b) => a[0] - b[0])) {
+    const start = offsets?.[i]?.[0] ?? i;
+    const end = offsets?.[j - 1]?.[1] ?? j;
+    const previous = ranges.at(-1);
+    if (previous && previous[1] > start) previous[1] = Math.max(end, previous[1]);
+    else ranges.push([start, end]);
+  }
+  return ranges;
 }
 function near(a: string, b: string) {
   if (Math.abs(a.length - b.length) > 1) return false;
@@ -119,7 +164,7 @@ export function makeSearch(library: Library, rows: SearchRow[]) {
             section = part.title;
             const at = Math.max(
               0,
-              Math.min(...words.map((w) => part.text.indexOf(w)).filter((i) => i >= 0)) - 36,
+              Math.min(...words.map((w) => position(part.text, w)).filter((i) => i >= 0)) - 36,
             );
             const start = Number.isFinite(at) ? at : 0;
             summary = part.body

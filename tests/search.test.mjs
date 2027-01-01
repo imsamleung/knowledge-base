@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { indexOf } from '../src/core/model.ts';
-import { makeSearch, matchesFilter, validIndex } from '../src/core/search.ts';
+import { makeSearch, matchesFilter, matchRanges, validIndex } from '../src/core/search.ts';
 const topic = { id: 't', title: 'Tools', groups: [] };
 const make = (id, title) => ({
   id,
@@ -26,6 +26,19 @@ const rows = library.notes.map(({ id }) => ({
   ],
 }));
 const find = makeSearch(library, rows);
+test('highlighting follows search boundaries and preserves the original text', () => {
+  const marked = (text, query) => matchRanges(text, query).map(([start, end]) => text.slice(start, end));
+  assert.deepEqual(marked('digit .Gitignore git', 'what is Git?'), ['Git', 'git']);
+  assert.deepEqual(marked('查閱 CompletableFuture', '什麼是ＣｏｍｐｌｅｔａｂｌｅＦｕｔｕｒｅ？'), [
+    'CompletableFuture',
+  ]);
+  assert.deepEqual(marked('A  B, C++ and .*', '"a b" C++ .*'), ['A  B', 'C++', '.*']);
+  assert.deepEqual(marked('   ﬂow Field FIELDS', 'flow fields field'), ['ﬂow', 'Field', 'FIELDS']);
+  assert.deepEqual(marked('ﬂow  test', 'flow'), ['ﬂow']);
+  assert.deepEqual(marked('Résumé  結果', 'résumé 結果'), ['Résumé', '結果']);
+  assert.deepEqual(marked('unchanged', ''), []);
+});
+
 test('search requires complete data in a single locale', () => {
   assert.ok(validIndex(rows, library));
   for (const value of [
