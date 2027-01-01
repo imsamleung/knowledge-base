@@ -151,11 +151,13 @@ export function Filter({
   state,
   total,
   count,
+  placeholder,
   always = false,
 }: {
   state: ListState;
   total: number;
   count: number | string;
+  placeholder?: string;
   always?: boolean;
 }) {
   const ui = useLanguage();
@@ -168,7 +170,7 @@ export function Filter({
         <input
           data-personal-filter={state.personal ? '' : undefined}
           value={state.values.q}
-          placeholder={label + '…'}
+          placeholder={placeholder ?? label + '…'}
           aria-label={label}
           type="search"
           onChange={(e) => state.update({ q: e.target.value })}

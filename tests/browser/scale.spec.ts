@@ -7,6 +7,41 @@ const ids = Array.from(
 const key = site.storage + '-v1';
 const other = 'service-02/calls/item-01';
 
+test('category selection narrows a directory and survives a return to the list', async ({ page }) => {
+  await visit(page, 'topics/service-01/');
+  const picker = page.getByRole('combobox', { name: 'Filter by category' });
+  await expect(picker).toBeVisible();
+  await picker.selectOption('route-4');
+  const links = page.locator('.note-group a');
+  await expect(links).toHaveCount(1);
+  await links.first().click();
+  await expect(page).toHaveURL(/\/route-4\/item-52\/$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/\?category=route-4$/);
+  await expect(picker).toHaveValue('route-4');
+  await expect(links.first()).toBeFocused();
+  await picker.selectOption('');
+  await expect(links).toHaveCount(60);
+  await expect(page).toHaveURL(/\/topics\/service-01\/$/);
+});
+
+test('directory columns follow the space available for long titles', async ({ page, isMobile }) => {
+  await visit(page, 'topics/service-01/');
+  const items = page.locator('.note-group li');
+  const first = (await items.first().boundingBox())!;
+  const second = (await items.nth(1).boundingBox())!;
+  if (isMobile) {
+    expect(second.x).toBe(first.x);
+    expect(second.y).toBeGreaterThanOrEqual(first.y + first.height - 1);
+  } else {
+    expect(second.x).toBeGreaterThan(first.x);
+    expect(second.y).toBe(first.y);
+  }
+  await page.locator('html').evaluate((el) => (el.style.fontSize = '200%'));
+  await fits(page);
+  expect((await items.nth(1).boundingBox())!.x).toBe((await items.first().boundingBox())!.x);
+});
+
 test('home remains short and every topic is reachable from the directory', async ({
   page,
   isMobile,

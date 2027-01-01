@@ -29,6 +29,7 @@ main:has(.reading-layout) > .container {
 }
 .note-body .markdown header h1,
 .note-body .markdown > h1 {
+  text-wrap: balance;
   font-size: clamp(2rem, 3vw, 2.25rem);
   letter-spacing: -0.035em;
   line-height: 1.25;

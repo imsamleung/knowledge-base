@@ -4,6 +4,19 @@ const id = 'fields/values/table';
 const article = 'docs/' + id + '/';
 const key = site.storage + '-v1';
 
+test('topic jumps identify the current group and keep the full list', async ({ page, isMobile }) => {
+  await visit(page, 'topics/examples/');
+  const menu = page.locator(isMobile ? '.jump-menu' : '.rail');
+  if (isMobile) await menu.locator('summary').click();
+  const anchor = menu.locator('a[href="#topic-examples/checks/http"]');
+  await anchor.click();
+  await expect(page).toHaveURL(/#topic-examples\/checks\/http$/);
+  await expect(page.locator('.note-group li')).toHaveCount(4);
+  await expect(anchor).toHaveAttribute('aria-current', 'location');
+  await expect(page.locator('.note-group[id="topic-examples"] h2')).toHaveCount(0);
+  await expect(page.locator('[id="topic-examples/checks/http"]')).toBeInViewport();
+});
+
 for (const prefix of ['', 'zh-Hant/', 'zh-Hans/']) {
   test('Search a section and save once · ' + (prefix || 'en'), async ({ page }) => {
     await visit(page, prefix);

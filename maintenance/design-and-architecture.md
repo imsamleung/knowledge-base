@@ -117,7 +117,7 @@ Browse by topic                                             All topics →
 
 - The brand links home. The 3.875rem desktop bar marks the current section. Search, language and theme controls sit on the right. Use a compact search icon on home, on mobile and below 46rem of available bar width. Keep the full site name, wrapping it on phones and hiding the decorative mark if needed. The search button keeps its accessible name and keyboard shortcut.
 - Center the two-part H1 on a subtle 19px dot grid. Cap the search field at 42rem wide and give it at least 3.65rem of height. The empty panel has rounded corners, a dashed border, a book icon, a status and a short explanation. Keep **All topics** available.
-- The first listed note replaces the empty panel with a topic card. Show up to six topics, or four in a narrow container. Show the latest available visit and up to three entries each for bookmarks and quick reference. Prefer different topics for quick references. Hide empty groups.
+- The first listed note replaces the empty panel with a topic card. Show up to six topics, or four in a narrow container. Show the latest available visit and up to three entries each for bookmarks and quick reference. Pick one quick reference per topic, then prefer different categories in directory order. Link straight to the filtered directory when only one topic has quick references. Hide empty groups.
 - On mobile, move navigation into a drawer. Keep language, theme and search in the bar. Support Tab and Shift+Tab in the drawer. Escape closes it and returns focus to the trigger.
 
 #### Page structure
@@ -126,7 +126,7 @@ Browse by topic                                             All topics →
 | --- | --- | --- |
 | [Home](../src/pages/index.tsx) `/` | Heading, search, recent note, topics, optional lists | Focusing search offers shortcuts even on an empty site. Typing then explains that there are no notes. |
 | [All topics](../src/pages/topics.tsx) `/topics/` | Heading, tags link, filter, topic cards | Count visible topics and notes separately. The card heading opens the topic. Category links show note counts. Omit absent categories and tags. |
-| [Topic](../src/directory/TopicPage.tsx) `/topics/<topic>/` | Topic name, return link, filters, groups, notes | Jumping keeps the list intact. Omit the repeated topic heading when only the root group remains. Keep named category headings. Show the summary and keywords for matches outside the title. |
+| [Topic](../src/directory/TopicPage.tsx) `/topics/<topic>/` | Topic name, return link, filters, groups, notes | Jumping marks the current section and keeps the list intact. The category picker narrows larger directories to the chosen branch. Omit the repeated topic heading for root notes. Keep named category headings. Show the summary and keywords for matches outside the title. |
 | [Tags](../src/directory/TagsPage.tsx) `/docs/tags/` | Labels and counts | Follow Docusaurus permalinks to the [matching notes](../src/directory/TagPage.tsx). An empty site has no tags link. |
 | [Note](../src/theme/DocItem/Layout/index.tsx) `/docs/<topic>/<slug>/` | Breadcrumbs, title, kind, verification date, actions | Omit reading time on references. Show the answer before background links on references. Keep prerequisites above other kinds of notes. |
 | [Bookmarks](../src/pages/bookmarks.tsx) `/bookmarks/` | Heading, backup, restore, filters, sorting, cards | Explain how to save a first note and allow restore while empty. Keep removal separate from opening a note. |
@@ -173,6 +173,7 @@ Check the available container width as well as the viewport, especially with a s
 | Library container ≤41rem | Limit home to four topics. Stack bookmarks and quick references. |
 | Library container ≥39rem or ≥60rem | The bookmarks page uses two or three columns, respectively. |
 | Directory container ≥60rem | An unfiltered topic with two to eight groups gets a 16rem jump rail. Use a disclosure menu in narrower containers or for more groups. |
+| Note list ≥46rem after the rail | Show two columns for titles. Keep a single column when matches need explanatory text or the available measure shrinks. |
 | Article container ≤36rem | Stack the cells of each copyable row. Keep ordinary wide tables scrollable by keyboard within their own regions. |
 | Viewport width ≤620px or height ≤500px | Home search suggestions push the directory down. Keep the selected link in place until the click completes. The search dialog uses 96vw with a maximum height of 98dvh. Keep the close control available. |
 | Viewport height ≤420px | Release sticky dates, category headings, inline contents and jump navigation to leave space for reading. |
