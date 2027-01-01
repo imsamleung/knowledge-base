@@ -60,8 +60,8 @@ export default function TopicPage({ topicId }: { topicId: string }) {
   });
   const jumpLabel = ui.t('Jump to section', '跳至分類', '跳至分类');
   return (
-    <Page title={topic.title} actions={<More href="/topics/">{ui.allTopics}</More>}>
-      <div className="directory" id="references">
+    <Page id="references" title={topic.title} actions={<More href="/topics/">{ui.allTopics}</More>}>
+      <div className="directory">
         <div className="topic-tools">
           <Filter
             state={state}

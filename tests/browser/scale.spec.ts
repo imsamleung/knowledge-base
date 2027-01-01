@@ -11,6 +11,7 @@ test('category selection narrows a directory and survives a return to the list',
   await visit(page, 'topics/service-01/');
   const picker = page.getByRole('combobox', { name: 'Filter by category' });
   await expect(picker).toBeVisible();
+  expect((await picker.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   await picker.selectOption('route-4');
   const links = page.locator('.note-group a');
   await expect(links).toHaveCount(1);
@@ -40,6 +41,26 @@ test('directory columns follow the space available for long titles', async ({ pa
   await page.locator('html').evaluate((el) => (el.style.fontSize = '200%'));
   await fits(page);
   expect((await items.nth(1).boundingBox())!.x).toBe((await items.first().boundingBox())!.x);
+});
+
+test('multiple quick reference topics keep the chooser and both page titles visible', async ({
+  page,
+}) => {
+  await visit(page);
+  await page.locator('.home-links h2 a').click();
+  await expect(page).toHaveURL(/\/topics\/#references$/);
+  await expect(page.locator('.topic-card')).toHaveCount(20);
+  const titleOffset = () =>
+    page.evaluate(
+      () =>
+        document.querySelector('main h1')!.getBoundingClientRect().top -
+        document.querySelector('.navbar')!.getBoundingClientRect().bottom,
+    );
+  expect(await titleOffset()).toBeGreaterThanOrEqual(0);
+  await page.locator('.topic-title').first().click();
+  await expect(page).toHaveURL(/\/topics\/service-01\/#references$/);
+  await expect(page.locator('.note-group li')).toHaveCount(60);
+  expect(await titleOffset()).toBeGreaterThanOrEqual(0);
 });
 
 test('home remains short and every topic is reachable from the directory', async ({
@@ -86,12 +107,20 @@ test('a directory jump keeps the list, filtering narrows it and reset restores a
 }) => {
   await visit(page, 'topics/service-01/');
   await expect(page.locator('.note-group li')).toHaveCount(60);
-  await page.locator('.jump-menu summary').click();
+  const trigger = page.locator('.jump-menu summary');
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+  });
+  const initial = (await trigger.boundingBox())!;
+  await trigger.click();
+  const opened = (await trigger.boundingBox())!;
+  expect(Math.abs(opened.x - initial.x)).toBeLessThanOrEqual(1);
+  expect(Math.abs(opened.y - initial.y)).toBeLessThanOrEqual(1);
   await page.locator('.jump-menu nav a').first().focus();
   await page.keyboard.press('Escape');
-  await expect(page.locator('.jump-menu summary')).toBeFocused();
+  await expect(trigger).toBeFocused();
   await expect(page.locator('.jump-menu nav')).not.toBeVisible();
-  await page.locator('.jump-menu summary').press('Enter');
+  await trigger.press('Enter');
   await page.locator('.jump-menu nav a').last().click();
   await expect(page).toHaveURL(/#topic-service-01\/route-\d+$/);
   await expect(page.locator('.note-group li')).toHaveCount(60);

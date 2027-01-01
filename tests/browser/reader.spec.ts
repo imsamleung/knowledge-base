@@ -8,7 +8,13 @@ const key = site.storage + '-v1';
 test('topic jumps identify the current group and keep the full list', async ({ page, isMobile }) => {
   await visit(page, 'topics/examples/');
   const menu = page.locator(isMobile ? '.jump-menu' : '.rail');
-  if (isMobile) await menu.locator('summary').click();
+  if (isMobile) {
+    const trigger = menu.locator('summary');
+    const point = (await trigger.boundingBox())!;
+    await trigger.click();
+    const after = (await trigger.boundingBox())!;
+    expect(Math.abs(after.y - point.y)).toBeLessThanOrEqual(1);
+  }
   const anchor = menu.locator('a[href="#topic-examples/checks/http"]');
   await anchor.click();
   await expect(page).toHaveURL(/#topic-examples\/checks\/http$/);

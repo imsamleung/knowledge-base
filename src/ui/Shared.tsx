@@ -9,18 +9,20 @@ import { matchRanges } from '../core/search';
 
 export function Page({
   title,
+  id,
   narrow,
   actions,
   children,
 }: {
   title: string;
+  id?: string;
   narrow?: boolean;
   actions?: ReactNode;
   children: ReactNode;
 }) {
   return (
     <Layout title={title}>
-      <main className={'shell subpage' + (narrow ? ' narrow' : '')}>
+      <main id={id} className={'shell subpage' + (narrow ? ' narrow' : '')}>
         <header className="page-heading">
           <h1 tabIndex={-1}>{title}</h1>
           {actions}
