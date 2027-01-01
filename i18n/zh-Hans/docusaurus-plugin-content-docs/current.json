@@ -1,0 +1,11 @@
+{
+  "sidebar.java.category.collections": {
+    "message": "类型与集合"
+  },
+  "sidebar.java.category.concurrency": {
+    "message": "并发编程"
+  },
+  "sidebar.java.category.diagnostics": {
+    "message": "异常处理与 JVM 诊断"
+  }
+}
