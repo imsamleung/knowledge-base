@@ -32,6 +32,19 @@ export type Translate = (en: string, hk: string, cn: string) => string;
 export function isQuick(note: Note) {
   return note.kind === 'reference' || note.kind === 'how-to';
 }
+export function tagSuggestions(note: Note, notes: Note[]) {
+  if (!note.tags.length) return [];
+  // A tag shared by an entire topic cannot distinguish its notes. For a
+  // single-note topic, compare against the library so cross-topic links work.
+  const peers = notes.filter((other) => other.topic === note.topic);
+  const scope = peers.length > 1 ? peers : notes;
+  const useful = note.tags.filter((tag) => scope.some((other) => !other.tags.includes(tag)));
+  if (!useful.length) return [];
+  const linked = new Set([note.id, ...(note.links ?? [])]);
+  return notes.filter(
+    (other) => !linked.has(other.id) && useful.some((tag) => other.tags.includes(tag)),
+  );
+}
 export function groupLink(topic: string, group: string) {
   return 'topic-' + topic + (group ? '/' + group : '');
 }

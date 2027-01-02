@@ -5,21 +5,24 @@ import BackToTop from '@theme/BackToTopButton';
 import { Icon, type IconName } from './Icon';
 import { useLanguage } from '../useLibrary';
 import type { Note } from '../core/model';
+import { matchRanges } from '../core/search';
 
 export function Page({
   title,
+  id,
   narrow,
   actions,
   children,
 }: {
   title: string;
+  id?: string;
   narrow?: boolean;
   actions?: ReactNode;
   children: ReactNode;
 }) {
   return (
     <Layout title={title}>
-      <main className={'shell subpage' + (narrow ? ' narrow' : '')}>
+      <main id={id} className={'shell subpage' + (narrow ? ' narrow' : '')}>
         <header className="page-heading">
           <h1 tabIndex={-1}>{title}</h1>
           {actions}
@@ -106,10 +109,25 @@ export function More({ href, children }: { href: string; children: ReactNode }) 
     </Link>
   );
 }
-export function Label({ note }: { note: Note }) {
+export function highlight(text: string, query: string) {
+  if (!query) return text;
+  const parts: ReactNode[] = [];
+  let from = 0;
+  for (const [start, end] of matchRanges(text, query)) {
+    parts.push(
+      text.slice(from, start),
+      <mark className="match" key={start}>
+        {text.slice(start, end)}
+      </mark>,
+    );
+    from = end;
+  }
+  return parts.length ? [...parts, text.slice(from)] : text;
+}
+export function Label({ note, query = '' }: { note: Note; query?: string }) {
   return (
     <>
-      <span lang={note.fallback ? 'en' : undefined}>{note.title}</span>
+      <span lang={note.fallback ? 'en' : undefined}>{highlight(note.title, query)}</span>
       {note.fallback && (
         <small className="english" lang="en">
           English

@@ -1,8 +1,128 @@
+import { readFile } from 'node:fs/promises';
 import site from '../../site.json';
 import { visit, ready, fits, linkTab, switchLanguage, test, expect } from './driver';
 const id = 'fields/values/table';
 const article = 'docs/' + id + '/';
 const key = site.storage + '-v1';
+
+test('topic jumps identify the current group and keep the full list', async ({ page, isMobile }) => {
+  await visit(page, 'topics/examples/');
+  const menu = page.locator(isMobile ? '.jump-menu' : '.rail');
+  if (isMobile) {
+    const trigger = menu.locator('summary');
+    const point = (await trigger.boundingBox())!;
+    await trigger.click();
+    const after = (await trigger.boundingBox())!;
+    expect(Math.abs(after.y - point.y)).toBeLessThanOrEqual(1);
+  }
+  const anchor = menu.locator('a[href="#topic-examples/checks/http"]');
+  await anchor.click();
+  await expect(page).toHaveURL(/#topic-examples\/checks\/http$/);
+  await expect(page.locator('.note-group li')).toHaveCount(4);
+  await expect(anchor).toHaveAttribute('aria-current', 'location');
+  await expect(page.locator('.note-group[id="topic-examples"] h2')).toHaveCount(0);
+  await expect(page.locator('[id="topic-examples/checks/http"]')).toBeInViewport();
+});
+
+test('search identifies matched text, saved results and the Enter target', async ({ page }) => {
+  await page.addInitScript(
+    ({ key, id }) =>
+      localStorage.setItem(
+        key,
+        JSON.stringify({ version: 2, bookmarks: [id], history: ['fields/other'] }),
+      ),
+    { key, id },
+  );
+  await visit(page);
+  await page.keyboard.press('Control+k');
+  const input = page.locator('#global-search');
+  const options = page.locator('dialog [role=option]');
+  await expect(page.locator('dialog [role=group]')).toHaveCount(3);
+  await input.fill('fix-42');
+  await expect(options).toHaveCount(1);
+  await expect(options.first().locator('mark').first()).toHaveText('FIX-42');
+  await expect(options.first()).toHaveAccessibleName(/Bookmarked/);
+  await expect(options.first()).toHaveAttribute('aria-selected', 'true');
+  await input.dispatchEvent('compositionstart');
+  await input.press('Enter');
+  await expect(input).toBeFocused();
+  await input.dispatchEvent('compositionend');
+  await input.fill('sample');
+  await expect(options.nth(1)).toBeVisible();
+  await expect(options.first()).toHaveAttribute('aria-selected', 'true');
+  const href = await options.nth(1).getAttribute('href');
+  await input.press('ArrowDown');
+  await expect(options.nth(1)).toHaveAttribute('aria-selected', 'true');
+  await expect(input).toHaveAttribute(
+    'aria-activedescendant',
+    (await options.nth(1).getAttribute('id'))!,
+  );
+  await input.press('Enter');
+  await expect(page).toHaveURL(new URL(href!, page.url()).href);
+});
+
+test('unavailable entries are counted privately and still backed up', async ({ page }) => {
+  const missing = 'retired/fictional-note';
+  await page.addInitScript(
+    ({ key, missing }) =>
+      localStorage.setItem(
+        key,
+        JSON.stringify({ version: 2, bookmarks: [missing], history: [missing] }),
+      ),
+    { key, missing },
+  );
+  await visit(page, 'history/');
+  await expect(page.locator('main')).toContainText('1 unavailable history entry');
+  await expect(page.locator('main')).not.toContainText(missing);
+  await expect(page.locator('main')).not.toContainText('No recent notes');
+  await page.locator('main a[href*="/bookmarks/"]').click();
+  await expect(page.locator('main')).toContainText('1 unavailable bookmark');
+  await expect(page.locator('main')).not.toContainText(missing);
+  await expect(page.locator('main')).not.toContainText('No bookmarks yet');
+  const downloaded = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Back up', exact: true }).click();
+  const backup = JSON.parse(await readFile(await (await downloaded).path(), 'utf8'));
+  expect(backup).toEqual({ version: 2, bookmarks: [missing], history: [missing] });
+  const lists = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!), key);
+  expect(lists.bookmarks).toEqual([missing]);
+  expect(lists.history).toEqual([missing]);
+});
+
+test('history accepts relative days and local calendar dates in each language', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2027, 0, 1, 12));
+  await page.addInitScript(
+    ({ key, id }) => {
+      const now = new Date();
+      const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1, 12);
+      localStorage.setItem(
+        key,
+        JSON.stringify({
+          version: 2,
+          bookmarks: [],
+          history: [id, 'fields/other'],
+          visitedAt: { [id]: +now, 'fields/other': +yesterday },
+        }),
+      );
+    },
+    { key, id },
+  );
+  for (const prefix of ['', 'zh-Hant/', 'zh-Hans/']) {
+    await visit(page, prefix + 'history/');
+    const input = page.locator('.filter input');
+    const hits = page.locator('[data-entry]');
+    const when = '2026-12-31';
+    await expect(page.locator('h2 time[datetime="' + when + '"]')).toBeVisible();
+    await expect(hits).toHaveCount(2);
+    await input.fill(prefix ? '昨天' : 'yesterday');
+    await expect(hits).toHaveCount(1);
+    await expect(hits).toHaveAttribute('data-entry', 'fields/other');
+    await input.fill(prefix ? '今天' : 'today');
+    await expect(hits).toHaveAttribute('data-entry', id);
+    await input.fill(when);
+    await expect(hits).toHaveAttribute('data-entry', 'fields/other');
+    expect(new URL(page.url()).search).toBe('');
+  }
+});
 
 for (const prefix of ['', 'zh-Hant/', 'zh-Hans/']) {
   test('Search a section and save once · ' + (prefix || 'en'), async ({ page }) => {

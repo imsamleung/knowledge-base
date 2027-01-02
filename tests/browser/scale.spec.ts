@@ -7,6 +7,62 @@ const ids = Array.from(
 const key = site.storage + '-v1';
 const other = 'service-02/calls/item-01';
 
+test('category selection narrows a directory and survives a return to the list', async ({ page }) => {
+  await visit(page, 'topics/service-01/');
+  const picker = page.getByRole('combobox', { name: 'Filter by category' });
+  await expect(picker).toBeVisible();
+  expect((await picker.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await picker.selectOption('route-4');
+  const links = page.locator('.note-group a');
+  await expect(links).toHaveCount(1);
+  await links.first().click();
+  await expect(page).toHaveURL(/\/route-4\/item-52\/$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/\?category=route-4$/);
+  await expect(picker).toHaveValue('route-4');
+  await expect(links.first()).toBeFocused();
+  await picker.selectOption('');
+  await expect(links).toHaveCount(60);
+  await expect(page).toHaveURL(/\/topics\/service-01\/$/);
+});
+
+test('directory columns follow the space available for long titles', async ({ page, isMobile }) => {
+  await visit(page, 'topics/service-01/');
+  const items = page.locator('.note-group li');
+  const first = (await items.first().boundingBox())!;
+  const second = (await items.nth(1).boundingBox())!;
+  if (isMobile) {
+    expect(second.x).toBe(first.x);
+    expect(second.y).toBeGreaterThanOrEqual(first.y + first.height - 1);
+  } else {
+    expect(second.x).toBeGreaterThan(first.x);
+    expect(second.y).toBe(first.y);
+  }
+  await page.locator('html').evaluate((el) => (el.style.fontSize = '200%'));
+  await fits(page);
+  expect((await items.nth(1).boundingBox())!.x).toBe((await items.first().boundingBox())!.x);
+});
+
+test('multiple quick reference topics keep the chooser and both page titles visible', async ({
+  page,
+}) => {
+  await visit(page);
+  await page.locator('.home-links h2 a').click();
+  await expect(page).toHaveURL(/\/topics\/#references$/);
+  await expect(page.locator('.topic-card')).toHaveCount(20);
+  const titleOffset = () =>
+    page.evaluate(
+      () =>
+        document.querySelector('main h1')!.getBoundingClientRect().top -
+        document.querySelector('.navbar')!.getBoundingClientRect().bottom,
+    );
+  expect(await titleOffset()).toBeGreaterThanOrEqual(0);
+  await page.locator('.topic-title').first().click();
+  await expect(page).toHaveURL(/\/topics\/service-01\/#references$/);
+  await expect(page.locator('.note-group li')).toHaveCount(60);
+  expect(await titleOffset()).toBeGreaterThanOrEqual(0);
+});
+
 test('home remains short and every topic is reachable from the directory', async ({
   page,
   isMobile,
@@ -51,22 +107,47 @@ test('a directory jump keeps the list, filtering narrows it and reset restores a
 }) => {
   await visit(page, 'topics/service-01/');
   await expect(page.locator('.note-group li')).toHaveCount(60);
-  await page.locator('.jump-menu summary').click();
+  const trigger = page.locator('.jump-menu summary');
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+  });
+  const initial = (await trigger.boundingBox())!;
+  await trigger.click();
+  const opened = (await trigger.boundingBox())!;
+  expect(Math.abs(opened.x - initial.x)).toBeLessThanOrEqual(1);
+  expect(Math.abs(opened.y - initial.y)).toBeLessThanOrEqual(1);
   await page.locator('.jump-menu nav a').first().focus();
   await page.keyboard.press('Escape');
-  await expect(page.locator('.jump-menu summary')).toBeFocused();
+  await expect(trigger).toBeFocused();
   await expect(page.locator('.jump-menu nav')).not.toBeVisible();
-  await page.locator('.jump-menu summary').press('Enter');
+  await trigger.press('Enter');
   await page.locator('.jump-menu nav a').last().click();
   await expect(page).toHaveURL(/#topic-service-01\/route-\d+$/);
   await expect(page.locator('.note-group li')).toHaveCount(60);
   await page.locator('.filter input').fill('alias-1-52');
   await expect(page.locator('.note-group li')).toHaveCount(1);
   await expect(page.locator('.note-group p')).toContainText('alias-1-52');
+  await expect(page.locator('.note-group p mark')).toHaveText('alias-1-52');
   await page.locator('.filter input').fill('absent-term');
   await page.locator('.empty-state button').click();
   await expect(page.locator('.note-group li')).toHaveCount(60);
   await fits(page);
+});
+
+test('a tag match explains the result in the directory and in global search', async ({ page }) => {
+  await visit(page, 'topics/service-01/');
+  await page.locator('.filter input').fill('group-10');
+  const rows = page.locator('.note-group li');
+  await expect(rows.first()).toBeVisible();
+  await expect(rows.first().locator('mark')).toHaveText('group-10');
+  await page.keyboard.press('Control+k');
+  const field = page.locator('#global-search');
+  await field.fill('group-10');
+  const top = page.locator('dialog [role=option]').first();
+  await expect(top.locator('mark')).toHaveText('group-10');
+  await field.fill('alias-1-52');
+  await expect(top.locator('mark')).toHaveText('alias-1-52');
+  await expect(top).toHaveAttribute('href', /route-4\/item-52\/$/);
 });
 
 test('reverse tabbing exposes each note below the sticky category heading', async ({
@@ -91,7 +172,7 @@ test('reverse tabbing exposes each note below the sticky category heading', asyn
     .toBeGreaterThanOrEqual(0);
 });
 
-test('bookmark batches, sort, long-tail tags and query remain private', async ({ page }) => {
+test('bookmark batches, sort, long-tail tags and query remain private', async ({ page, isMobile }) => {
   await page.addInitScript(
     ({ key, ids, other }) =>
       localStorage.setItem(key, JSON.stringify({ version: 2, bookmarks: [...ids, other], history: [] })),
@@ -107,8 +188,12 @@ test('bookmark batches, sort, long-tail tags and query remain private', async ({
   await expect(page.locator('.saved-card')).toHaveCount(48);
   await expect(page.locator('.saved-card h2 a').nth(29)).toBeFocused();
   await page.locator('select[aria-label="Topics"]').selectOption('service-01');
+  const visibleTags = page.locator('main > .filters.tags [aria-pressed]:visible');
+  await expect(visibleTags).toHaveCount(isMobile ? 2 : 6);
   await page.getByRole('button', { name: 'All tags' }).click();
   await page.locator('main > .filters.tags button').filter({ hasText: 'group-10 ' }).first().click();
+  await page.getByRole('button', { name: 'Show fewer' }).click();
+  await expect(visibleTags.first()).toHaveAttribute('aria-pressed', 'true');
   await page.locator('.filter input').fill('alias-1-34');
   await expect(page.locator('.saved-card')).toHaveCount(1);
   await expect(page.locator('.saved-card')).toContainText('Entry 34');
