@@ -1,0 +1,10 @@
+{
+  "title": "Agent Skills",
+  "summary": {
+    "en": "Choose how to write, share and version reusable skills, from a private prompt to a multi-repository catalog.",
+    "zh-Hant": "由私人提示詞到跨倉庫技能目錄，比較技能設計、跨工具安裝、Git 協作與版本發佈方法。",
+    "zh-Hans": "从个人提示词到跨仓库技能目录，比较技能设计、跨工具安装、Git 协作与版本发布方案。"
+  },
+  "position": 20,
+  "icon": "layers"
+}
