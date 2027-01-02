@@ -1,17 +1,25 @@
 ---
 title: "Trace a catalog pin across two Git repositories"
 kind: tutorial
-description: "Use two disposable local repositories to show why a package update does not change a pinned catalog and how to undo just the catalog update."
-keywords: ["catalog pin", "Git SHA", "git show", "git revert", "offline exercise", "VERSION", "main"]
+description: "Step through a package fix, a pin update and a rollback. Then reproduce the four Git observations in temporary local repositories."
+keywords: ["catalog pin", "Git SHA", "git show", "git revert", "offline exercise", "VERSION", "main", "version simulation"]
 tags: [git, versioning]
 sidebar_position: 40
 related: [agent-skills/management/repositories, agent-skills/git/releases]
 last_verified: "2027-01-02"
 ---
 
+import Versions from '@site/src/labs/agent-skills/Versions'
+
 ## Predict the selected version {#result}
 
-A package has moved to `0.2.1`. An installer reads a catalog that still selects the commit for `0.2.0`. **It gets `0.2.0`** if it honors the pin. The table shows what changes when you update the catalog and then undo only that update.
+The fix is in **0.2.1**, but a new install gets **0.2.0**. How can both be true? The package branch, catalog pin and installed copy can change independently. Try steps 2, 3 and 5 to see the difference.
+
+<Versions />
+
+**A** is the old package commit. **B** contains the fix. Each button shows one moment in the same sequence. The four Git lines come from the script below. Steps 4 and 6 illustrate copying files to a machine. This page runs no Git commands and installs nothing.
+
+### Check the four Git observations {#checkpoints}
 
 | Action | Package `main` | Version selected by the catalog |
 | --- | --- | --- |

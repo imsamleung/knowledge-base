@@ -1,0 +1,51 @@
+---
+title: "Choose how to manage Agent Skills"
+kind: reference
+description: "Use a repository map to locate a bad date, an attribution error or a stale installation. Compare four ways to share a skill."
+keywords: ["Agent Skills", "SKILL.md", "workflows", "skill catalog", "GitHub Flow", "main", "release", "interactive guide"]
+tags: [agent-skills, git]
+sidebar_position: 1
+related: [agent-skills/management/repositories, agent-skills/git/branching, agent-skills/git/releases]
+last_verified: "2027-01-02"
+---
+
+import Ownership from '@site/src/labs/agent-skills/Ownership'
+
+**The team ran three workshops. I checked people in at one.** The CV says I led all three. Where should the correction go?
+
+<Ownership />
+
+Read the arrows as an installation. The catalog identifies a revision, and the installer copies that version into a private workspace. The person’s notes stay there. A single public package can also be installed directly without a catalog.
+
+## Choose a starting point {#setups}
+
+| Situation | Start here | What you gain | Cost or reason to change |
+| --- | --- | --- | --- |
+| One person wants a CV from one paragraph | A prompt and a private draft | No installation or Git history needed | The person has to repeat the rules next time |
+| One team repeats a review | A project skill in the team's repository | Instructions and examples travel with changes | Other teams have to copy it to reuse it |
+| Several people want the same workflow with different records | One reusable domain package and private workspaces | One fix can serve everyone without sharing records | Someone must publish updates and test an installation |
+| Different domains have their own maintainers and release dates | One repository per domain and a catalog with pinned versions | A single place to discover tested combinations | Each upgrade needs a second change in the catalog |
+
+A solo maintainer with six related career skills can keep all six in one package. If there is already a cross-domain catalog, keep just the package location, version and commit there. Review each change in a short pull request and release on demand. That saves one person from maintaining six release pipelines.
+
+## Find the decision you need {#decisions}
+
+| Explain with a diagram | Compare or try it |
+| --- | --- |
+| [When should a task become a skill?](./management/skill-design.md) | [Prompts, rules, skills and scripts](./management/skill-design.md#forms) |
+| [Which files can be public?](./management/repositories.md) | [One repository or separate domains](./management/repositories.md#models) |
+| [What can another tool install?](./management/installation.md) | [Prompt, folder, ZIP or plugin](./management/installation.md#delivery) |
+| [Why did my copy stay at A?](./git/sync-skills.md) | [Snapshot, symlink, submodule or subtree](./git/sync-skills.md#methods) |
+| [What happens to the PR commits?](./git/branching.mdx#merge) | [Direct commits, GitHub Flow and Git Flow](./git/branching.mdx#models) |
+| [Does every merge need a release?](./git/releases.md) | [Release cadence](./git/releases.md#cadence) |
+| [Which CI checks block publication?](./git/github-actions.md) | [Manual, tag or Release Please](./git/github-actions.md#triggers) |
+| [Why did rollback miss my machine?](./git/trace-version.mdx#result) | [Run the offline Git exercise](./git/trace-version.mdx#run) |
+
+## Follow one change {#example}
+
+**Check one fact before editing the skill.** Does the original note already claim leadership? If it does, correct that note. If a clean copy repeats the error with invented inputs, keep the example as a regression test.
+
+1. **Reproduce.** Try the same paragraph in a fresh project. Keep the original CV private.
+2. **Correct.** In the domain package, require a separate statement of the team result and the person’s contribution.
+3. **Deliver.** Test the packaged files. If the catalog governs installation, switch its pin after the fix is released. Update the local copy.
+4. **Verify.** The new draft credits one check-in. It leaves leadership and attendance unconfirmed.

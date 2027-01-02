@@ -2,14 +2,18 @@
 title: "如何為技能倉庫設計 GitHub Actions"
 kind: how-to
 description: "規劃持續整合、可下載預覽及受控發佈。從一次檔案遺漏比較手動觸發、標籤觸發及 Release Please。"
-keywords: ["GitHub Actions", "workflow_dispatch", "pull_request", "持續整合", "Release Please", "upload-artifact", "Dependabot", "SHA-256"]
+keywords: ["GitHub Actions", "workflow_dispatch", "pull_request", "持續整合", "Release Please", "upload-artifact", "Dependabot", "SHA-256", "CI 流程圖"]
 tags: [git, github-actions, distribution]
 sidebar_position: 30
 related: [agent-skills/git/branching, agent-skills/git/releases]
 last_verified: "2027-01-02"
 ---
 
-審閱者應可下載候選版本，在全新項目確認技能可用，再決定是否發佈。先準備可靠的本機檢查，以及可從乾淨倉庫副本建置套件的指令。以下工作流程名稱用作小型公開倉庫的設計範例。
+審閱者需要**在公開前先試用實際交付的 ZIP**。先確保能從乾淨的倉庫副本建置套件。這個設計由 PR 產生預覽包，另經批准後，才交由受信任的工作建立發佈草稿。
+
+![CI 失敗便返回 PR 修正。預覽通過後驗證合併結果，再批准要發佈的提交。](./figures/actions-gates.svg)
+
+**為甚麼要檢查兩次？** PR 預覽只代表當時測試的版本。Squash 合併後，`main` 會有另一個提交。先測試最終修訂並記下完整 SHA，再在受信任的工作中建置及驗證發佈檔案。即使檔名相同，也不應直接將未受信任 PR 的產物發佈。
 
 ## 分開檢查、預覽及發佈 {#jobs}
 
@@ -39,6 +43,8 @@ last_verified: "2027-01-02"
 2. 將選定檔案製成有明確名稱的 ZIP。檢查壓縮檔內的項目，包括名稱由點號開頭的資料夾，再計算校驗值。
 3. 上載 ZIP 及校驗值。在另一個乾淨的執行環境[下載產物](https://github.com/actions/download-artifact)，核對校驗值，解開內層 ZIP，確認預期路徑存在，再測試這批檔案。
 4. 若檢查失敗，暫停發佈。若一律上載倉庫的隱藏檔案，可能會一併公開機密。
+
+**驗收方法。** 審閱者只拿到下載的 ZIP。安裝後應找到 `.agents/skills/work-story/SKILL.md` 及所有被引用的檔案。若工具列出技能名稱，卻無法開啟參考檔案，代表搜尋成功，但套件仍未通過驗收。
 
 ## 選擇一種發佈觸發方式 {#triggers}
 

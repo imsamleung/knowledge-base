@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" viewBox="0 0 640 336" role="img" aria-labelledby="title desc" lang="zh-Hant" stroke-linecap="round" stroke-linejoin="round">
+  <title id="title">AI 如何逐層讀取技能</title>
+  <desc id="desc">先用名稱及描述判斷是否適用。選用技能後讀取步驟，遇到需要時才開啟參考檔案。</desc>
+  <style>
+    :root { --bg: #f6f8ff; --panel: #fff; --line: #cbd5e8; --ink: #14223a; --muted: #465876; --iris: #5944bd; --mint: #006d5d; --gold: #9c4d00; --danger: #ac3248; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #10192c; --panel: #18263e; --line: #374a69; --ink: #eff5ff; --muted: #b4c3da; --iris: #b6acff; --mint: #65e2c3; --gold: #ffca86; --danger: #ff9eb4; }
+    }
+    text {font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang HK", "Noto Sans CJK SC", Arial, sans-serif;}
+    .mono {font-family: Menlo, "SFMono-Regular", Consolas, "Liberation Mono", monospace;}
+  </style>
+  <defs>
+    <pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="9" cy="9" r=".9" fill="var(--line)"/></pattern>
+  </defs>
+  <rect width="640" height="336" fill="var(--bg)"/>
+  <rect width="640" height="336" fill="url(#grid)" opacity=".6"/>
+  <path d="M40 25H231L268 62V227Q268 240 255 240H40Q27 240 27 227V38Q27 25 40 25Z" fill="var(--panel)" stroke="var(--line)" stroke-width="1.7"/>
+  <path d="M231 25V54Q231 62 239 62H268" fill="var(--bg)" stroke="var(--line)" stroke-width="1.7"/>
+  <path transform="translate(44 41) scale(1.000)" d="M4 2h10l6 6v14H4ZM14 2v6h6M8 13h8M8 17h6" stroke="var(--iris)" fill="none" stroke-width="1.85"/>
+  <text x="81" y="60" font-size="22" fill="var(--ink)" font-weight="700" class="mono">SKILL.md</text>
+  <rect x="44" y="79" width="207" height="68" rx="7" fill="var(--iris)" stroke="none" stroke-width="1.5" opacity=".1"/>
+  <text x="59" y="106" font-size="19" fill="var(--iris)" font-weight="600" class="mono">name</text>
+  <text x="59" y="132" font-size="19" fill="var(--iris)" font-weight="600" class="mono">description</text>
+  <text x="47" y="185" font-size="17" fill="var(--mint)" font-weight="650" class="mono">01</text>
+  <text x="47" y="214" font-size="17" fill="var(--mint)" font-weight="650" class="mono">02</text>
+  <path d="M86 179H230M86 208H197" fill="none" stroke="var(--mint)" stroke-width="5.5"/>
+  <rect x="27" y="267" width="241" height="51" rx="8" fill="var(--panel)" stroke="var(--line)" stroke-width="1.5"/>
+  <path transform="translate(44 279) scale(1.042)" d="M2 6V4h8l3 3h9v13H2ZM2 10h20" stroke="var(--gold)" fill="none" stroke-width="1.85"/>
+  <text x="81" y="300" font-size="20" fill="var(--ink)" font-weight="600" class="mono">references/</text>
+  <path d="M251 113H280Q292 113 292 101V83Q292 71 304 71H336" fill="none" stroke="var(--iris)" stroke-width="2.5"/>
+  <path d="M234 179H336" fill="none" stroke="var(--mint)" stroke-width="2.5"/>
+  <path d="M268 292H336" fill="none" stroke="var(--gold)" stroke-width="2.4" stroke-dasharray="6 5"/>
+  <circle cx="251" cy="113" r="4" fill="var(--iris)" stroke="none" stroke-width="2"/>
+  <circle cx="234" cy="179" r="4" fill="var(--mint)" stroke="none" stroke-width="2"/>
+  <circle cx="268" cy="292" r="4" fill="var(--gold)" stroke="none" stroke-width="2"/>
+  <circle cx="350" cy="71" r="15" fill="var(--iris)" stroke="none" stroke-width="2"/><text x="350" y="77" font-size="17" fill="var(--bg)" font-weight="750" text-anchor="middle">1</text>
+  <circle cx="350" cy="179" r="15" fill="var(--mint)" stroke="none" stroke-width="2"/><text x="350" y="185" font-size="17" fill="var(--bg)" font-weight="750" text-anchor="middle">2</text>
+  <circle cx="350" cy="292" r="15" fill="var(--gold)" stroke="none" stroke-width="2"/><text x="350" y="298" font-size="17" fill="var(--bg)" font-weight="750" text-anchor="middle">3</text>
+  <text x="380" y="60" font-size="23" fill="var(--ink)" font-weight="700">判斷是否適用</text>
+  <text x="380" y="89" font-size="18.5" fill="var(--muted)" font-weight="500">讀取名稱與用途</text>
+  <text x="380" y="168" font-size="23" fill="var(--ink)" font-weight="700">選用技能</text>
+  <text x="380" y="197" font-size="18.5" fill="var(--muted)" font-weight="500">按內文步驟處理</text>
+  <text x="380" y="281" font-size="23" fill="var(--ink)" font-weight="700">按需要查閱</text>
+  <text x="380" y="310" font-size="18.5" fill="var(--muted)" font-weight="500">只讀取所需參考檔案</text>
+</svg>

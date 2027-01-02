@@ -1,17 +1,25 @@
 ---
 title: "用兩個 Git 倉庫追蹤目錄鎖定的版本"
 kind: tutorial
-description: "用兩個臨時本機倉庫驗證為何更新套件不會改變目錄的選版，以及怎樣只復原目錄更新。"
-keywords: ["目錄鎖定版本", "Git SHA", "git show", "git revert", "離線練習", "VERSION", "main"]
+description: "逐步觀察套件、目錄及已安裝副本的版本變化，再用兩個臨時倉庫重現四次 Git 讀數。"
+keywords: ["目錄鎖定版本", "Git SHA", "git show", "git revert", "離線練習", "VERSION", "main", "版本模擬"]
 tags: [git, versioning]
 sidebar_position: 40
 related: [agent-skills/management/repositories, agent-skills/git/releases]
 last_verified: "2027-01-02"
 ---
 
+import Versions from '@site/src/labs/agent-skills/Versions'
+
 ## 先估計目錄會選哪個版本 {#result}
 
-套件已更新至 `0.2.1`，安裝程式讀取的目錄仍指定 `0.2.0` 所在的提交。如果安裝程式遵照目錄設定，**取得的仍是 `0.2.0`**。下表顯示更新目錄，再單獨復原該次修改的結果。
+修正已在 **0.2.1**，今天新安裝的卻是 **0.2.0**。兩者可以同時成立，因為套件分支、目錄指定的提交和已安裝副本各自更新。試選第 2、3 及 5 步，留意哪一行有變。
+
+<Versions />
+
+**A** 是舊的套件提交，**B** 包含修正。每個按鈕顯示同一段過程中的一個時刻。四行 Git 結果來自下方腳本，第 4 和 6 步另行示範複製檔案到本機的效果。網頁不會執行 Git 或安裝任何檔案。
+
+### 對照四次 Git 讀數 {#checkpoints}
 
 | 操作 | 套件的 `main` | 目錄選定的版本 |
 | --- | --- | --- |

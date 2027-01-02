@@ -2,14 +2,18 @@
 title: "在不同 AI 工具安裝及測試技能"
 kind: how-to
 description: "將同一套指引製成提示詞、資料夾或外掛程式，分開核對工具找到甚麼、實際執行甚麼，以及如何還原更新。"
-keywords: ["Agent Skills", "SKILL.md", "Codex", "Claude Code", "Gemini CLI", "OpenCode", "外掛程式市集", "ZIP", "跨工具"]
+keywords: ["Agent Skills", "SKILL.md", "Codex", "Claude Code", "Gemini CLI", "OpenCode", "外掛程式市集", "ZIP", "跨工具", "交付流程圖"]
 tags: [agent-skills, distribution]
 sidebar_position: 30
 related: [agent-skills/management/skill-design, agent-skills/git/releases]
 last_verified: "2027-01-02"
 ---
 
-目標是讓不同工具作出相同的關鍵判斷。例如有人只提供一段自述，並婉拒分享附件，工作紀錄技能仍應產生有用的草稿。先準備空白測試項目、虛構資料及一份經審閱的技能。試用這個[完整範例](./skill-design.md#example)毋須註冊程式碼託管平台。
+兩個人要用同一個工作紀錄技能。一人只有對話視窗，另一人可安裝團隊工具。前者適合收到一份完整提示詞，後者可用技能資料夾或外掛程式。兩邊用同一段自述驗收。
+
+![同一份 work-story 來源可製成獨立提示詞、技能資料夾、項目 ZIP 或外掛程式。](./figures/delivery-formats.svg)
+
+**試一次缺檔測試。** 假設區分團隊與個人成果的規則放在 `references/credit.md`。只寫「請閱讀 credit.md」，沒有附件的對話工具便無從讀取。獨立提示詞要直接包含規則。資料夾及 ZIP 則要在無法讀取原始倉庫時，仍能從安裝位置開啟參考檔。
 
 ## 選擇交付方式 {#delivery}
 
@@ -38,6 +42,8 @@ last_verified: "2027-01-02"
 以上是直接放置技能資料夾的例子。實際使用時須核對工具版本及工作區信任設定。外掛程式可能會在指令前加上自己的名稱。若經市集分發，可從同一份來源產生並驗證 `.agents/plugins/marketplace.json` 的 [Codex 清單](https://developers.openai.com/codex/plugins/build)及 `.claude-plugin/marketplace.json` 的 [Claude Code 清單](https://code.claude.com/docs/en/plugins/create-marketplace)。
 
 ## 分項測試與還原 {#check}
+
+目標是讓不同工具作出相同的關鍵判斷。例如有人只提供一段自述，並婉拒分享附件，工作紀錄技能仍應產生有用的草稿。先準備空白測試項目、虛構資料及一份經審閱的技能。試用這個[完整範例](./skill-design.md#example)毋須註冊程式碼託管平台。
 
 | 檢查 | 通過的證據 | 失敗時先查 |
 | --- | --- | --- |

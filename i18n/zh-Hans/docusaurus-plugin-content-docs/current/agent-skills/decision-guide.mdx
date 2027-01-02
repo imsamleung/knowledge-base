@@ -1,0 +1,51 @@
+---
+title: "如何选择 Agent Skills 管理方式"
+kind: reference
+description: "从日期错误、贡献归属和安装旧版三个案例，找到该修改的仓库，再比较四种技能管理方式。"
+keywords: ["Agent Skills", "SKILL.md", "管理方法", "技能目录", "GitHub Flow", "main", "发布", "图解指南"]
+tags: [agent-skills, git]
+sidebar_position: 1
+related: [agent-skills/management/repositories, agent-skills/git/branching, agent-skills/git/releases]
+last_verified: "2027-01-02"
+---
+
+import Ownership from '@site/src/labs/agent-skills/Ownership'
+
+**团队办了三场工作坊，我只在其中一场负责签到。** 简历却写成了“带领三场工作坊”。应该在哪里改？
+
+<Ownership />
+
+沿箭头看一次安装。目录指定技能包的修订版本，安装程序把该版本放进私人工作区。个人笔记留在工作区内。如果只分享一个包，也可以直接安装，省去目录。
+
+## 根据使用场景选择起点 {#setups}
+
+| 场景 | 建议起点 | 好处 | 成本或调整时机 |
+| --- | --- | --- | --- |
+| 一个人想用一段自述写简历 | 提示词和私人草稿 | 无需安装或提供 Git 历史 | 下次要重新说明规则 |
+| 同一团队反复开展同类评审 | 在团队仓库加入项目技能 | 指南、示例和项目一起更新 | 其他团队需要复制技能才能复用 |
+| 多人使用同一流程，各自保管记录 | 共享一个领域技能包，各自使用私人工作区 | 一次修复可供多人采用，无需共享记录 | 需要有人发布更新并测试安装 |
+| 不同领域有各自的维护者和发布时间 | 每个领域一个仓库，另设锁定版本的目录 | 集中查找经过测试的技能包组合 | 每次升级都要再更新目录 |
+
+一位维护者可以把六个相关的职业发展技能放在同一个包里。如果已有跨领域目录，只需在目录记录技能包位置、版本和提交。每项改动通过短期分支提交评审，按需发布，就不用独自维护六套发布流程。
+
+## 根据问题查阅 {#decisions}
+
+| 看图解 | 方案比较与练习 |
+| --- | --- |
+| [什么时候值得把提示词写成技能？](./management/skill-design.md) | [提示词、规则、技能与脚本](./management/skill-design.md#forms) |
+| [哪些文件可以公开？](./management/repositories.md) | [单一仓库与分领域仓库](./management/repositories.md#models) |
+| [怎样交给不同 AI 工具使用？](./management/installation.md) | [提示词、文件夹、ZIP 和插件](./management/installation.md#delivery) |
+| [为什么副本仍停在 A？](./git/sync-skills.md) | [快照、符号链接、子模块和子树](./git/sync-skills.md#methods) |
+| [合并后会保留哪些提交？](./git/branching.mdx#merge) | [直接提交、GitHub Flow 和 Git Flow](./git/branching.mdx#models) |
+| [每次合并都要发布吗？](./git/releases.md) | [按需、定期或按合并发布](./git/releases.md#cadence) |
+| [哪些 CI 检查会阻止发布？](./git/github-actions.md) | [手动、标签或 Release Please](./git/github-actions.md#triggers) |
+| [为什么回退目录后本机仍是新版？](./git/trace-version.mdx#result) | [动手做离线 Git 练习](./git/trace-version.mdx#run) |
+
+## 追踪一次修改 {#example}
+
+**修改技能前先核对一件事。** 原始记录有没有声称自己带领活动？如果有，先更正那份记录。如果全新安装用虚构输入也会重复犯错，就把示例保留为回归测试。
+
+1. **复现问题。** 在全新项目中输入同一段虚构自述，真实简历留在私人工作区。
+2. **修正规则。** 在领域技能包中要求分开说明团队成果和个人贡献。
+3. **交付修复。** 测试打包好的文件。如果通过目录安装，修复版发布后再更新目录指定的提交，然后更新本地副本。
+4. **验收结果。** 新草稿只说当事人负责一场签到，没有推断谁带领活动或有多少人出席。

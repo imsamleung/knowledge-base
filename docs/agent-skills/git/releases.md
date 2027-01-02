@@ -2,14 +2,18 @@
 title: "When should main become a release?"
 kind: reference
 description: "Decide which merges deserve a release, how to number 0.x packages and which commit each catalog version should select."
-keywords: ["main", "Git tag", "GitHub Release", "SemVer", "prerelease", "Unreleased", "commit SHA", "rollback", "Git SHA"]
+keywords: ["main", "Git tag", "GitHub Release", "SemVer", "prerelease", "Unreleased", "commit SHA", "rollback", "Git SHA", "release timeline"]
 tags: [git, versioning]
 sidebar_position: 20
 related: [agent-skills/git/trace-version, agent-skills/git/github-actions]
 last_verified: "2027-01-02"
 ---
 
-**A push to `main` does not require a release.** For a small skill package, check every change, keep `main` usable and publish when people have a reason to install a different version. An installer that tracks `main` can still see unreleased changes. Give stable users a pinned version.
+**A merge, a release and a catalog update are three separate decisions.** Check every merge. Publish when the change is worth installing. Move the catalog pin after testing the selected version with the other packages.
+
+![Main reaches B before package 0.2.1 ships. The catalog continues to select A until its own update.](./figures/release-timeline.svg)
+
+**Pause at the middle column.** A developer following `main` sees B. Someone who downloads package `0.2.1` also gets B. A new installation through the catalog still gets A. Before investigating caches, ask how the user installed the skill.
 
 ## Choose a release cadence {#cadence}
 
@@ -33,7 +37,7 @@ For example, merge a README correction and a packaging refactor after checks. Co
 
 Use an [annotated tag](https://git-scm.com/book/en/v2/Git-Basics-Tagging) for a release with a message. An annotated tag has its own object ID. Resolve it to a commit before comparing revisions. In a local checkout with the tag present, `git rev-parse --verify 'v0.2.0^{commit}'` returns that commit. Compare it with the tested SHA. See [Git revision syntax](https://git-scm.com/docs/gitrevisions) and [GitHub Releases](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases).
 
-## State what your version protects {#versions}
+## How SemVer describes a change {#versions}
 
 Treat skill names, required inputs, documented output fields, installation paths and supported commands as a public contract. Exact sentences from a model can vary. Test commitments such as “unknown outcomes remain unknown”.
 
@@ -54,4 +58,4 @@ Each row starts from the original version. With this policy a minor increase bef
 3. If the selection is a compatible fix under the catalog's policy, publish catalog `0.5.1`. A catalog that also lists other domains can leave their pins unchanged.
 4. If the new combination fails after publication, point a new catalog revision at the last known good commit and publish a correction. Inform users who already installed the faulty package how to restore it. Avoid moving an existing release tag.
 
-The two version numbers answer different questions. A package can ship while the catalog waits, and a catalog can correct metadata without republishing the package. [Reproduce the distinction offline](./trace-version.md#result).
+The two version numbers answer different questions. A package can ship while the catalog waits, and a catalog can correct metadata without republishing the package. [Reproduce the distinction offline](./trace-version.mdx#result).

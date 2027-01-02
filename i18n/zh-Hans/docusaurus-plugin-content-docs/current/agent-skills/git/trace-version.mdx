@@ -1,17 +1,25 @@
 ---
 title: "用两个 Git 仓库追踪目录锁定的版本"
 kind: tutorial
-description: "用两个临时本地仓库验证为什么更新技能包不会改变目录的选版，以及怎样只回退目录更新。"
-keywords: ["目录锁定版本", "Git SHA", "git show", "git revert", "离线练习", "VERSION", "main"]
+description: "逐步观察技能包、目录和安装副本的版本变化，再用两个临时仓库复现四次 Git 读数。"
+keywords: ["目录锁定版本", "Git SHA", "git show", "git revert", "离线练习", "VERSION", "main", "版本模拟"]
 tags: [git, versioning]
 sidebar_position: 40
 related: [agent-skills/management/repositories, agent-skills/git/releases]
 last_verified: "2027-01-02"
 ---
 
+import Versions from '@site/src/labs/agent-skills/Versions'
+
 ## 先预测目录会选择哪个版本 {#result}
 
-技能包已更新到 `0.2.1`，安装程序读取的目录仍指定 `0.2.0` 所在的提交。如果安装程序遵循目录设置，**拿到的仍是 `0.2.0`**。下表显示更新目录，再单独回退该次修改的结果。
+修复已在 **0.2.1**，今天新安装的却是 **0.2.0**。两者可以同时成立，因为技能包分支、目录指定的提交和已安装副本各自更新。试选第 2、3 和 5 步，观察哪一行有变化。
+
+<Versions />
+
+**A** 是旧的技能包提交，**B** 包含修复。每个按钮显示同一段过程中的一个时刻。四行 Git 结果来自下方脚本，第 4 和 6 步另外模拟复制文件到本机的效果。网页不会执行 Git 或安装任何文件。
+
+### 对照四次 Git 读数 {#checkpoints}
 
 | 操作 | 技能包的 `main` | 目录选定的版本 |
 | --- | --- | --- |

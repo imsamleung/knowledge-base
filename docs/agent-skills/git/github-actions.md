@@ -2,16 +2,20 @@
 title: "Design GitHub Actions for skill repositories"
 kind: how-to
 description: "Plan CI, downloadable previews and controlled publication. Compare manual dispatch, tag triggers and Release Please using one missing-file failure."
-keywords: ["GitHub Actions", "workflow_dispatch", "pull_request", "CI", "Release Please", "upload-artifact", "Dependabot", "SHA-256"]
+keywords: ["GitHub Actions", "workflow_dispatch", "pull_request", "CI", "Release Please", "upload-artifact", "Dependabot", "SHA-256", "CI pipeline"]
 tags: [git, github-actions, distribution]
 sidebar_position: 30
 related: [agent-skills/git/branching, agent-skills/git/releases]
 last_verified: "2027-01-02"
 ---
 
-A reviewer should be able to download a candidate, confirm the skill works in a clean project and decline publication. Start with a reliable local check and a command that builds a package from a clean checkout. The workflow names below describe a proposed design for a small public repository.
+A reviewer needs to **try the actual ZIP before anyone publishes it**. Start with a local build that works in a clean checkout. In this design a pull request produces a preview, and a separate approval allows a trusted job to create a release draft.
 
-## Divide checks, previews and releases {#jobs}
+![A failed CI run sends the PR back for repair. A successful preview leads to a check of main and approval of the release commit.](./figures/actions-gates.svg)
+
+**Why check twice?** A PR preview describes its tested revision. A squash merge creates a different commit on `main`. Test the final revision, record its full SHA, then build and verify the release in a trusted job. Never promote untrusted PR files just because their names match.
+
+## Divide CI, previews and releases {#jobs}
 
 | Suggested workflow | Trigger | Result and benefit | Cost or boundary |
 | --- | --- | --- | --- |
@@ -39,6 +43,8 @@ The working tree contains `.agents/skills/work-story/SKILL.md`. Tests pass there
 2. Create a named ZIP from the staged files. Inspect the archive entries, including dot directories. Compute its checksum.
 3. Upload the ZIP and checksum. [Download the artifact](https://github.com/actions/download-artifact) in a clean job, verify the checksum, extract the inner ZIP and assert the expected path exists. Test those files.
 4. If the check fails, keep publication blocked. Enabling every hidden file in the repository risks distributing secrets.
+
+**Acceptance test.** Give the reviewer only the downloaded ZIP. The installed folder should contain `.agents/skills/work-story/SKILL.md` and every referenced file. If the host finds the name but cannot open a reference, discovery passed and the package still failed.
 
 ## Choose one release trigger {#triggers}
 

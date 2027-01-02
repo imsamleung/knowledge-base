@@ -2,14 +2,18 @@
 title: "每次合并到 main 都要发布吗？"
 kind: reference
 description: "判断哪些修改值得发布、如何为 0.x 技能包编号，以及每个目录版本应该锁定哪个提交。"
-keywords: ["main", "Git 标签", "GitHub Release", "SemVer", "预发布版本", "Unreleased", "commit SHA", "版本回退", "Git tag", "Git SHA"]
+keywords: ["main", "Git 标签", "GitHub Release", "SemVer", "预发布版本", "Unreleased", "commit SHA", "版本回退", "Git tag", "Git SHA", "版本时间线"]
 tags: [git, versioning]
 sidebar_position: 20
 related: [agent-skills/git/trace-version, agent-skills/git/github-actions]
 last_verified: "2027-01-02"
 ---
 
-**无需在每次推送到 `main` 后自动发布。** 小型技能包适合每次都检查修改，让 `main` 保持可用。当用户有理由换版本时，再发布更新。如果安装程序直接跟踪 `main`，仍可能获取未发布的修改。需要稳定版本的用户应锁定版本。
+**合并、发布和更新目录是三个独立决定。** 每次合并都应检查。当改动值得用户安装时，再发布新版。确认新版与其他技能包配合正常后，再更新目录指定的提交。
+
+![主分支先合并 B，之后才发布技能包 0.2.1。目录仍选 A，直到单独更新。](./figures/release-timeline.svg)
+
+**先看中间一列。** 跟踪 `main` 的开发者看到 B，直接下载技能包 `0.2.1` 的人也得到 B。通过目录全新安装的人却仍会拿到 A。遇到版本差异，先问清安装途径，再考虑是否有缓存问题。
 
 ## 选择发布节奏 {#cadence}
 
@@ -33,7 +37,7 @@ last_verified: "2027-01-02"
 
 需要发布消息时可用[附注标签](https://git-scm.com/book/en/v2/Git-Basics-Tagging)。附注标签本身有标识符，核对版本时应该比较它最终指向的提交。在已有该标签的本地仓库执行 `git rev-parse --verify 'v0.2.0^{commit}'`，即可取得提交标识符，再与测试过的 SHA 比较。详见 [Git 修订语法](https://git-scm.com/docs/gitrevisions)和 [GitHub Releases](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases)。
 
-## 明确版本承诺保障什么 {#versions}
+## 如何用 SemVer 表达改动幅度？ {#versions}
 
 把技能名称、必需输入、列明的输出字段、安装路径及支持的命令视为公开约定。模型每次用词可能不同，可以测试“未确认的结果保留为未知”等具体承诺。
 
@@ -54,4 +58,4 @@ last_verified: "2027-01-02"
 3. 如果按照目录本身的规则，这次选版属于兼容修复，就可以发布目录 `0.5.1`。其他领域技能包可以保留原有版本。
 4. 如果发布后发现新组合有问题，在新的目录提交中重新指向上一次确认可用的提交，再发布修复版。通知已安装问题版本的用户如何回退，保留原有发布标签。
 
-两个版本号各有用途。技能包可先发布，目录稍后跟进。目录也可以自行更正信息，无需重新发布技能包。[试做离线练习](./trace-version.md#result)。
+两个版本号各有用途。技能包可先发布，目录稍后跟进。目录也可以自行更正信息，无需重新发布技能包。[试做离线练习](./trace-version.mdx#result)。

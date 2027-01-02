@@ -2,14 +2,18 @@
 title: "每次合併到 main 都要發佈嗎？"
 kind: reference
 description: "判斷哪些修改值得發佈、如何為 0.x 套件編號，以及每個目錄版本應鎖定哪個提交。"
-keywords: ["main", "Git 標籤", "GitHub Release", "SemVer", "預發佈版本", "Unreleased", "commit SHA", "還原版本", "Git tag", "Git SHA"]
+keywords: ["main", "Git 標籤", "GitHub Release", "SemVer", "預發佈版本", "Unreleased", "commit SHA", "還原版本", "Git tag", "Git SHA", "版本時間線"]
 tags: [git, versioning]
 sidebar_position: 20
 related: [agent-skills/git/trace-version, agent-skills/git/github-actions]
 last_verified: "2027-01-02"
 ---
 
-**推送到 `main` 後，毋須每次發佈新版。** 小型技能套件宜每次檢查修改，讓 `main` 維持可用。當使用者有理由換版本，才發佈更新。若安裝程式直接追蹤 `main`，仍可能取得未發佈的修改。需要穩定版本的使用者應鎖定版本。
+**合併、發佈和更新目錄是三個獨立決定。** 每次合併都應檢查。當改動值得使用者安裝，才發佈新版。確認新版與其他套件配合正常後，再更新目錄指定的提交。
+
+![主分支先合併 B，之後才發佈套件 0.2.1。目錄仍選 A，直至另行更新。](./figures/release-timeline.svg)
+
+**先看中間一欄。** 追蹤 `main` 的開發者看到 B，直接下載套件 `0.2.1` 的人也取得 B。經目錄全新安裝的人卻仍會取得 A。遇到版本差異，先問清楚安裝途徑，再考慮是否有快取問題。
 
 ## 選擇發佈節奏 {#cadence}
 
@@ -33,7 +37,7 @@ last_verified: "2027-01-02"
 
 需要發佈訊息時可用[附註標籤](https://git-scm.com/book/en/v2/Git-Basics-Tagging)。附註標籤本身有識別碼，核對版本時應比較它最終指向的提交。在已有該標籤的本機倉庫執行 `git rev-parse --verify 'v0.2.0^{commit}'`，便可取得提交識別碼，再與測試過的 SHA 比較。詳見 [Git 修訂語法](https://git-scm.com/docs/gitrevisions)及 [GitHub Releases](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases)。
 
-## 訂明版本承諾保障甚麼 {#versions}
+## 如何用 SemVer 表達改動幅度？ {#versions}
 
 把技能名稱、必需輸入、列明的輸出欄位、安裝路徑及支援指令視為公開約定。模型每次用詞可能不同，可測試「未確認的結果保留為未知」等具體承諾。
 
@@ -54,4 +58,4 @@ last_verified: "2027-01-02"
 3. 若按目錄本身的規則，這次選版屬相容修正，便可發佈目錄 `0.5.1`。其他領域套件可維持原有版本。
 4. 若發佈後發現新組合有問題，在新的目錄提交中重新指向上一次確認可用的提交，再發佈修正版。通知已安裝問題套件的使用者如何還原，保留原有發佈標籤。
 
-兩個版本號各有用途。套件可先發佈，目錄稍後跟進。目錄亦可以自行更正資料，毋須重新發佈套件。[試做離線練習](./trace-version.md#result)。
+兩個版本號各有用途。套件可先發佈，目錄稍後跟進。目錄亦可以自行更正資料，毋須重新發佈套件。[試做離線練習](./trace-version.mdx#result)。

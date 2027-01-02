@@ -2,14 +2,38 @@
 title: "直接提交、GitHub Flow 與 Git Flow 如何選擇？"
 kind: reference
 description: "比較直接整合、短期拉取請求與長期發佈分支，為小型技能倉庫選擇容易審閱及復原的做法。"
-keywords: ["GitHub Flow", "Git Flow", "主幹開發", "分支保護", "壓縮合併", "拉取請求", "main", "develop", "分支策略"]
+keywords: ["GitHub Flow", "Git Flow", "主幹開發", "分支保護", "壓縮合併", "拉取請求", "main", "develop", "分支策略", "提交歷史圖"]
 tags: [git, collaboration]
 sidebar_position: 10
 related: [agent-skills/git/releases, agent-skills/git/github-actions, agent-skills/decision-guide]
 last_verified: "2027-01-02"
 ---
 
+import Merge from '@site/src/labs/agent-skills/Merge'
+
+**小型技能倉庫可用 GitHub Flow 配合 Squash。** 每個拉取請求（PR）處理一件事，合併後在主分支留下一次提交。
+
+## 比較 Squash、Merge 和 Rebase {#merge}
+
+從 **A** 開分支後，**B** 修正貢獻歸屬規則，**C** 補上測試。期間同事在主分支提交了 **D**。下圖用字母代表提交識別碼，從左至右比較 GitHub 如何處理同一個 PR。
+
+<Merge />
+
+圖中保留修正分支方便追溯，假設兩項改動均沒有衝突。要復原改動，仍須先檢查實際的父提交及依賴。
+
+| 方法 | 保留甚麼 | 代價 | 何時用 |
+| --- | --- | --- | --- |
+| Squash 壓縮合併 | 每個 PR 一次提交 | 中途提交的識別碼不會出現在主分支 | 有多次試驗提交的單一改動 |
+| Merge commit 合併提交 | 原有提交和分支界線 | 歷史圖較複雜，復原時要多作判斷 | 需要保留完整過程的系列修改 |
+| Rebase and merge 變基合併 | 一系列線性排列的獨立修改 | 提交識別碼會改變，每次提交都要整理好 | 各步都有獨立價值的修改 |
+
+選用 Squash 時，標題應能獨立表達改動，例如 `fix(prompt): preserve unknown outcomes`。若發佈工具會讀取提交訊息，要核對**最終**訊息。工具未必會看到分支名稱及中途提交。詳見 [GitHub 合併方法](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/incorporating-changes-from-a-pull-request/about-pull-request-merges)。
+
 ## 甚麼情況適合 GitHub Flow？ {#models}
+
+![直接提交只走主分支。GitHub Flow 加入短期 PR 分支。Git Flow 例子在 develop 和 main 之間另開發佈分支。](./figures/branch-models.svg)
+
+三行代表三種路徑。跟直接提交相比，GitHub Flow 加入了審閱環節。簡化的 Git Flow 路徑讓團隊一邊穩定發佈版本，一邊在 `develop` 繼續開發。虛線代表將發佈期間的修正合併回 `develop`。圖中省略功能及緊急修正分支。
 
 | 方法 | 適用情境 | 好處 | 代價 |
 | --- | --- | --- | --- |
@@ -31,16 +55,6 @@ last_verified: "2027-01-02"
 4. 檢查通過及處理所有審閱意見後合併，刪除已合併分支。如果目錄需要重新鎖定版本，待**套件的目標提交已存在**，再另開一次修改。
 
 分支名稱可表達意圖。`feature/portfolio-review` 增加功能，`fix/missing-reference` 修復功能，`docs/install-guide` 修改指引，`refactor/prompt-renderer` 保持行為並重整程式，`chore/update-actions` 維護工具。這些前綴是團隊約定，Git 不會憑名稱決定如何發佈。
-
-## 選擇合併方法 {#merge}
-
-| 方法 | 保留甚麼 | 代價 | 何時用 |
-| --- | --- | --- | --- |
-| Squash 壓縮合併 | 每個 PR 一次提交 | 中途提交的識別碼不會出現在主分支 | 有多次試驗提交的單一改動 |
-| Merge commit 合併提交 | 原有提交和分支界線 | 歷史圖較複雜，復原時要多作判斷 | 需要保留完整過程的系列修改 |
-| Rebase and merge 變基合併 | 一系列線性排列的獨立修改 | 提交識別碼會改變，每次提交都要整理好 | 各步都有獨立價值的修改 |
-
-選用 Squash 時，標題應能獨立表達改動，例如 `fix(prompt): preserve unknown outcomes`。若發佈工具會讀取提交訊息，要核對**最終**訊息。工具未必會看到分支名稱及中途提交。詳見 [GitHub 合併方法](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/incorporating-changes-from-a-pull-request/about-pull-request-merges)。
 
 ## 保護主分支 {#protection}
 

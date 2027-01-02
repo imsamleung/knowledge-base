@@ -2,14 +2,18 @@
 title: "Skill installation and testing across AI tools"
 kind: how-to
 description: "Deliver one set of instructions as a prompt, folder or plugin. Check what the host discovered, what actually ran and how to undo an update."
-keywords: ["Agent Skills", "SKILL.md", "Codex", "Claude Code", "Gemini CLI", "OpenCode", "marketplace", "ZIP", "installation"]
+keywords: ["Agent Skills", "SKILL.md", "Codex", "Claude Code", "Gemini CLI", "OpenCode", "marketplace", "ZIP", "installation", "distribution diagram"]
 tags: [agent-skills, distribution]
 sidebar_position: 30
 related: [agent-skills/management/skill-design, agent-skills/git/releases]
 last_verified: "2027-01-02"
 ---
 
-Aim for the same decision in each tool. For a work-record skill, someone who supplies one paragraph and declines attachments should still get a useful draft. Start in an empty test project with fictional data and one reviewed version of the skill. You can try the [complete example](./skill-design.md#example) without an account on a code hosting service.
+Two readers need the same work-record skill. One uses a chat window and the other installs team tools. Give the first reader a complete prompt and the second a folder or plugin. Test both with the same paragraph.
+
+![A work-story source can become a self-contained prompt, a folder, a project ZIP or a plugin.](./figures/delivery-formats.svg)
+
+**Try a missing-file test.** Imagine the rule separating team and individual results lives in `references/credit.md`. A prompt that says “read credit.md” will fail in a chat with no files. Embed that rule in the prompt. In the folder and ZIP, open the reference from the installed location with the source checkout unavailable.
 
 ## Choose what to deliver {#delivery}
 
@@ -38,6 +42,8 @@ For a prompt, include the essential decision rules and any required reference te
 These are examples for loose folders. Check the installed tool version and workspace trust policy. A plugin can have its own namespaced command. For marketplace distribution, generate and validate the [Codex manifest](https://developers.openai.com/codex/plugins/build) at `.agents/plugins/marketplace.json` and the [Claude Code manifest](https://code.claude.com/docs/en/plugins/create-marketplace) at `.claude-plugin/marketplace.json` from one source.
 
 ## Test separately and roll back {#check}
+
+Aim for the same decision in each tool. For a work-record skill, someone who supplies one paragraph and declines attachments should still get a useful draft. Start in an empty test project with fictional data and one reviewed version of the skill. You can try the [complete example](./skill-design.md#example) without an account on a code hosting service.
 
 | Check | Passing evidence | First thing to investigate on failure |
 | --- | --- | --- |

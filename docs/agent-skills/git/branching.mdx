@@ -2,14 +2,38 @@
 title: "Direct commits, GitHub Flow or Git Flow?"
 kind: reference
 description: "Compare direct integration, short pull requests and long-lived release branches. Pick merge rules that keep a small skill repository easy to review and undo."
-keywords: ["GitHub Flow", "Git Flow", "trunk-based development", "branch protection", "squash merge", "pull request", "main", "develop", "branch strategy"]
+keywords: ["GitHub Flow", "Git Flow", "trunk-based development", "branch protection", "squash merge", "pull request", "main", "develop", "branch strategy", "commit graph"]
 tags: [git, collaboration]
 sidebar_position: 10
 related: [agent-skills/git/releases, agent-skills/git/github-actions, agent-skills/decision-guide]
 last_verified: "2027-01-02"
 ---
 
+import Merge from '@site/src/labs/agent-skills/Merge'
+
+**GitHub Flow with squash merges** is a good fit for a small skill package. Each focused pull request (PR) becomes one commit on main.
+
+## Compare Squash, Merge and Rebase {#merge}
+
+At **A** you start a fix. **B** corrects the attribution rule and **C** adds a test. Meanwhile a colleague lands **D** on main. Compare the same PR on GitHub, reading from left to right. The letters stand in for commit IDs.
+
+<Merge />
+
+The fix branch stays visible here so you can trace its history. The example assumes both changes apply cleanly. For a rollback, inspect the actual parents and dependencies first.
+
+| Method | Keeps | Cost | Use it for |
+| --- | --- | --- | --- |
+| Squash | One commit per PR | Intermediate commit identities disappear from main | A focused change with exploratory commits |
+| Merge commit | Original commits and the branch boundary | More graph detail and a more involved revert | A series whose internal history matters |
+| Rebase and merge | A linear series of individual changes | Rewritten commit IDs and an obligation to curate each commit | Several independently useful steps |
+
+For a squash, write a title that can stand alone, such as `fix(prompt): preserve unknown outcomes`. If release tooling reads commit messages, validate the **final** message. The branch name and intermediate messages may never reach the release tool. See [GitHub merge methods](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/incorporating-changes-from-a-pull-request/about-pull-request-merges).
+
 ## When GitHub Flow is a good fit {#models}
+
+![Direct commits stay on main. GitHub Flow adds a short PR branch. The Git Flow example adds a release line between develop and main.](./figures/branch-models.svg)
+
+Read these as three alternative routes for a change. GitHub Flow adds a review point to the direct route. The simplified Git Flow route lets one line stabilize while new work continues on `develop`. The dashed line returns release fixes to `develop`. Feature and hotfix branches are omitted.
 
 | Method | Suitable when | Benefit | Cost |
 | --- | --- | --- | --- |
@@ -31,16 +55,6 @@ A standalone prompt drops the rule about unknown outcomes. The skill folder stil
 4. Merge after checks pass and review comments are resolved. Delete the merged branch. If a catalog needs a new pin, make that a separate change **after the package revision exists**.
 
 Choose names that describe intent. `feature/portfolio-review` adds behavior, `fix/missing-reference` restores it, `docs/install-guide` changes guidance, `refactor/prompt-renderer` preserves behavior and `chore/update-actions` maintains tooling. These prefixes are a team convention. Git does not attach release semantics to them.
-
-## Pick a merge method {#merge}
-
-| Method | Keeps | Cost | Use it for |
-| --- | --- | --- | --- |
-| Squash | One commit per PR | Intermediate commit identities disappear from main | A focused change with exploratory commits |
-| Merge commit | Original commits and the branch boundary | More graph detail and a more involved revert | A series whose internal history matters |
-| Rebase and merge | A linear series of individual changes | Rewritten commit IDs and an obligation to curate each commit | Several independently useful steps |
-
-For a squash, write a title that can stand alone, such as `fix(prompt): preserve unknown outcomes`. If release tooling reads commit messages, validate the **final** message. The branch name and intermediate messages may never reach the release tool. See [GitHub merge methods](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/incorporating-changes-from-a-pull-request/about-pull-request-merges).
 
 ## Protect the integration point {#protection}
 

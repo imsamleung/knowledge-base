@@ -2,12 +2,18 @@
 title: "如何用 Git 同步已安装的技能"
 kind: reference
 description: "比较快照、符号链接、Git submodule、subtree 和工具管理的安装，更新私人工作区时保留个人偏好。"
-keywords: ["Git submodule", "git subtree", "符号链接", "引入外部代码", "快照", "技能更新", "锁定版本", "marketplace"]
+keywords: ["Git submodule", "git subtree", "符号链接", "引入外部代码", "快照", "技能更新", "锁定版本", "marketplace", "版本不同步"]
 tags: [git, distribution]
 sidebar_position: 15
 related: [agent-skills/management/installation, agent-skills/management/repositories, agent-skills/git/trace-version]
 last_verified: "2027-01-02"
 ---
+
+在源仓库里改了技能，使用它的项目会跟着改变吗？**先看工具实际打开的路径。** 有效的符号链接指向同一批文件。复制的文件夹、Git 记录的指针和已导入的子树，各自都需要更新。
+
+![来源从 A 更新到 B，只有指向该工作区的符号链接跟随改变。ZIP、子模块指针和子树仍在 A。](./figures/sync-behavior.svg)
+
+图中假设本地的源目录已经从 **A** 切换到 **B**。仅仅推送到远程，本地文件仍然不变。即使链接有效，工具也可能要重新加载技能才能看到更新。
 
 ## 选择将技能引入工作区的方式 {#methods}
 
@@ -28,6 +34,12 @@ last_verified: "2027-01-02"
 [Subtree 合并](https://docs.github.com/en/get-started/using-git/about-git-subtree-merges)将文件引入子文件夹。用户正常克隆仓库就能获得这些文件，维护者则要主动获取并合并上游更新。如果来源已经包含 `skills/work-story/`，把整个仓库引入 `.agents/skills/work-story/`，可能会让 `SKILL.md` 藏得太深。可以改为安装已整理好的技能文件夹，或将导入位置映射到工具要求的结构。
 
 目录锁定版本，只是为构建或安装程序选定上游提交。它不会自动创建子模块，也不会自行更新现有工作区。
+
+### 仍然读到旧版本时怎么查？ {#stale}
+
+1. **找出加载路径。** 用户和项目层级可以同时有副本，先确认工具选了哪一份。
+2. **打开那份文件。** 如果找不到修正后的那一行，更新副本或锁定的提交。
+3. **开新会话重试。** 如果该行已经正确，行为仍有差异，先查实际生效的指令和参考文件，再决定是否重新打包。
 
 ## 更新时保留本地决定 {#update}
 

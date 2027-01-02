@@ -2,14 +2,18 @@
 title: "在不同 AI 工具中安装和测试技能"
 kind: how-to
 description: "将同一套指令制成提示词、文件夹或插件，分别核对工具发现了什么、实际执行了什么，以及如何回退更新。"
-keywords: ["Agent Skills", "SKILL.md", "Codex", "Claude Code", "Gemini CLI", "OpenCode", "插件市场", "ZIP", "跨工具"]
+keywords: ["Agent Skills", "SKILL.md", "Codex", "Claude Code", "Gemini CLI", "OpenCode", "插件市场", "ZIP", "跨工具", "交付流程图"]
 tags: [agent-skills, distribution]
 sidebar_position: 30
 related: [agent-skills/management/skill-design, agent-skills/git/releases]
 last_verified: "2027-01-02"
 ---
 
-目标是让不同工具作出相同的关键判断。例如有人只提供一段自述，并拒绝分享附件，工作记录技能仍应生成有用的草稿。先准备空白测试项目、虚构数据及一份经过评审的技能。试用这个[完整示例](./skill-design.md#example)无需注册代码托管平台。
+两个人要用同一个工作记录技能。一人只有聊天窗口，另一人可以安装团队工具。前者适合收到一份完整提示词，后者可以使用技能文件夹或插件。两边用同一段自述验收。
+
+![同一份 work-story 源文件可制成独立提示词、技能文件夹、项目 ZIP 或插件。](./figures/delivery-formats.svg)
+
+**做一次缺失文件测试。** 假设区分团队与个人成果的规则放在 `references/credit.md`。如果只写“请阅读 credit.md”，没有附件的聊天工具就无从读取。独立提示词要直接包含规则。文件夹和 ZIP 则要在无法访问源仓库时，仍能从安装位置打开参考文件。
 
 ## 选择交付方式 {#delivery}
 
@@ -38,6 +42,8 @@ last_verified: "2027-01-02"
 以上是直接放置技能文件夹的例子。实际使用时需要核对工具版本和工作区信任设置。插件可能在命令前加上自己的名称。如果通过市场分发，可从同一份来源生成并验证 `.agents/plugins/marketplace.json` 的 [Codex 清单](https://developers.openai.com/codex/plugins/build)和 `.claude-plugin/marketplace.json` 的 [Claude Code 清单](https://code.claude.com/docs/en/plugins/create-marketplace)。
 
 ## 分项测试和回退 {#check}
+
+目标是让不同工具作出相同的关键判断。例如有人只提供一段自述，并拒绝分享附件，工作记录技能仍应生成有用的草稿。先准备空白测试项目、虚构数据及一份经过评审的技能。试用这个[完整示例](./skill-design.md#example)无需注册代码托管平台。
 
 | 检查 | 通过的证据 | 失败时先查 |
 | --- | --- | --- |

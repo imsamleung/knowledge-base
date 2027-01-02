@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" viewBox="0 0 640 367" role="img" aria-labelledby="title desc" lang="zh-Hant" stroke-linecap="round" stroke-linejoin="round">
+  <title id="title">來源更新後，哪份檔案會變？</title>
+  <desc id="desc">來源由 A 升至 B。指向該工作目錄的有效符號連結會跟隨。ZIP 副本、子模組指標及已匯入的子樹仍在 A。</desc>
+  <style>
+    :root { --bg: #f6f8ff; --panel: #fff; --line: #cbd5e8; --ink: #14223a; --muted: #465876; --iris: #5944bd; --mint: #006d5d; --gold: #9c4d00; --danger: #ac3248; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #10192c; --panel: #18263e; --line: #374a69; --ink: #eff5ff; --muted: #b4c3da; --iris: #b6acff; --mint: #65e2c3; --gold: #ffca86; --danger: #ff9eb4; }
+    }
+    text {font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang HK", "Noto Sans CJK SC", Arial, sans-serif;}
+    .mono {font-family: Menlo, "SFMono-Regular", Consolas, "Liberation Mono", monospace;}
+  </style>
+  <defs>
+    <pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="9" cy="9" r=".9" fill="var(--line)"/></pattern>
+    <marker id="iris" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="var(--iris)"/></marker>
+    <marker id="mint" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0 8 4 0 8Z" fill="var(--mint)"/></marker>
+  </defs>
+  <rect width="640" height="367" fill="var(--bg)"/>
+  <rect width="640" height="367" fill="url(#grid)" opacity=".6"/>
+  <text x="23" y="38" font-size="18" fill="var(--muted)" font-weight="600">位置</text>
+  <text x="209" y="38" font-size="18" fill="var(--muted)" font-weight="600" text-anchor="middle">原有</text>
+  <text x="361" y="38" font-size="18" fill="var(--muted)" font-weight="600" text-anchor="middle">更新後</text>
+  <text x="412" y="38" font-size="18" fill="var(--muted)" font-weight="600">關鍵操作</text>
+  <path d="M24 55H613" fill="none" stroke="var(--line)" stroke-width="1.7"/>
+  <text x="24" y="95" font-size="20" fill="var(--ink)" font-weight="650">來源倉庫</text>
+  <circle cx="209" cy="88" r="17" fill="var(--panel)" stroke="var(--iris)" stroke-width="1.8"/>
+  <text x="209" y="95" font-size="19" fill="var(--iris)" font-weight="700" text-anchor="middle" class="mono">A</text>
+  <path d="M233 88H335" fill="none" stroke="var(--mint)" stroke-width="2.4" marker-end="url(#mint)"/>
+  <circle cx="361" cy="88" r="17" fill="var(--mint)" stroke="none" stroke-width="2"/>
+  <text x="361" y="95" font-size="19" fill="var(--bg)" font-weight="700" text-anchor="middle" class="mono">B</text>
+  <text x="412" y="95" font-size="18.5" fill="var(--ink)" font-weight="520">提交 B</text>
+  <text x="24" y="151" font-size="20" fill="var(--ink)" font-weight="650">符號連結</text>
+  <circle cx="209" cy="144" r="17" fill="var(--panel)" stroke="var(--iris)" stroke-width="1.8"/>
+  <text x="209" y="151" font-size="19" fill="var(--iris)" font-weight="700" text-anchor="middle" class="mono">A</text>
+  <path d="M233 144H335" fill="none" stroke="var(--mint)" stroke-width="2.4" marker-end="url(#mint)"/>
+  <circle cx="361" cy="144" r="17" fill="var(--mint)" stroke="none" stroke-width="2"/>
+  <text x="361" y="151" font-size="19" fill="var(--bg)" font-weight="700" text-anchor="middle" class="mono">B</text>
+  <text x="412" y="151" font-size="18.5" fill="var(--ink)" font-weight="520">指向該工作目錄</text>
+  <path d="M24 172H613" fill="none" stroke="var(--line)" stroke-width="1.4"/>
+  <text x="24" y="207" font-size="20" fill="var(--ink)" font-weight="650">ZIP 副本</text>
+  <circle cx="209" cy="200" r="17" fill="var(--panel)" stroke="var(--iris)" stroke-width="1.8"/>
+  <text x="209" y="207" font-size="19" fill="var(--iris)" font-weight="700" text-anchor="middle" class="mono">A</text>
+  <path d="M233 200H335" fill="none" stroke="var(--iris)" stroke-width="2.4" stroke-dasharray="6 6" marker-end="url(#iris)"/>
+  <circle cx="361" cy="200" r="17" fill="var(--iris)" stroke="none" stroke-width="2"/>
+  <text x="361" y="207" font-size="19" fill="var(--bg)" font-weight="700" text-anchor="middle" class="mono">A</text>
+  <text x="412" y="207" font-size="18.5" fill="var(--ink)" font-weight="520">另行更換檔案</text>
+  <text x="24" y="263" font-size="20" fill="var(--ink)" font-weight="650">Submodule</text>
+  <circle cx="209" cy="256" r="17" fill="var(--panel)" stroke="var(--iris)" stroke-width="1.8"/>
+  <text x="209" y="263" font-size="19" fill="var(--iris)" font-weight="700" text-anchor="middle" class="mono">A</text>
+  <path d="M233 256H335" fill="none" stroke="var(--iris)" stroke-width="2.4" stroke-dasharray="6 6" marker-end="url(#iris)"/>
+  <circle cx="361" cy="256" r="17" fill="var(--iris)" stroke="none" stroke-width="2"/>
+  <text x="361" y="263" font-size="19" fill="var(--bg)" font-weight="700" text-anchor="middle" class="mono">A</text>
+  <text x="412" y="263" font-size="18.5" fill="var(--ink)" font-weight="520">更新指定提交</text>
+  <text x="24" y="319" font-size="20" fill="var(--ink)" font-weight="650">Subtree</text>
+  <circle cx="209" cy="312" r="17" fill="var(--panel)" stroke="var(--iris)" stroke-width="1.8"/>
+  <text x="209" y="319" font-size="19" fill="var(--iris)" font-weight="700" text-anchor="middle" class="mono">A</text>
+  <path d="M233 312H335" fill="none" stroke="var(--iris)" stroke-width="2.4" stroke-dasharray="6 6" marker-end="url(#iris)"/>
+  <circle cx="361" cy="312" r="17" fill="var(--iris)" stroke="none" stroke-width="2"/>
+  <text x="361" y="319" font-size="19" fill="var(--bg)" font-weight="700" text-anchor="middle" class="mono">A</text>
+  <text x="412" y="319" font-size="18.5" fill="var(--ink)" font-weight="520">另行匯入改動</text>
+</svg>

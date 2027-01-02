@@ -2,14 +2,18 @@
 title: "如何为技能仓库设计 GitHub Actions"
 kind: how-to
 description: "规划持续集成、可下载预览和受控发布。从一次文件遗漏比较手动触发、标签触发和 Release Please。"
-keywords: ["GitHub Actions", "workflow_dispatch", "pull_request", "持续集成", "Release Please", "upload-artifact", "Dependabot", "SHA-256"]
+keywords: ["GitHub Actions", "workflow_dispatch", "pull_request", "持续集成", "Release Please", "upload-artifact", "Dependabot", "SHA-256", "CI 流程图"]
 tags: [git, github-actions, distribution]
 sidebar_position: 30
 related: [agent-skills/git/branching, agent-skills/git/releases]
 last_verified: "2027-01-02"
 ---
 
-评审者应该能下载候选版本，在全新项目中确认技能可用，再决定是否发布。先准备可靠的本地检查，以及可以从干净的仓库副本构建技能包的命令。以下工作流名称用作小型公开仓库的设计示例。
+评审者需要**在公开前先试用实际交付的 ZIP**。先确保能从干净的仓库副本构建技能包。这个设计通过 PR 生成预览包，另行批准后，才由可信任务创建发布草稿。
+
+![CI 失败就返回 PR 修正。预览通过后验证合并结果，再批准要发布的提交。](./figures/actions-gates.svg)
+
+**为什么要检查两次？** PR 预览只代表当时测试的版本。Squash 合并后，`main` 会有另一个提交。先测试最终修订并记下完整 SHA，再在可信任务中构建并验证发布文件。即使文件名相同，也不应直接发布不受信任的 PR 产物。
 
 ## 分开检查、预览和发布 {#jobs}
 
@@ -39,6 +43,8 @@ last_verified: "2027-01-02"
 2. 将选定文件打成名称明确的 ZIP。检查压缩包内的条目，包括名称以点号开头的文件夹，再计算校验值。
 3. 上传 ZIP 和校验值。在另一个干净的任务中[下载产物](https://github.com/actions/download-artifact)，核对校验值，解开内层 ZIP，确认预期路径存在，再测试这批文件。
 4. 如果检查失败，暂停发布。一律上传仓库的隐藏文件可能会同时公开机密。
+
+**验收方法。** 评审者只拿到下载的 ZIP。安装后应找到 `.agents/skills/work-story/SKILL.md` 和所有被引用的文件。如果工具列出技能名称，却无法打开参考文件，说明发现技能这一步通过了，但技能包仍未通过验收。
 
 ## 选择一种发布触发方式 {#triggers}
 

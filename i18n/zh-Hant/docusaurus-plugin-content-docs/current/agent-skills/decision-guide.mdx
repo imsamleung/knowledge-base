@@ -1,0 +1,51 @@
+---
+title: "如何選擇 Agent Skills 管理方式"
+kind: reference
+description: "從日期錯誤、貢獻歸屬及安裝舊版三個案例，找出應修改的倉庫，再比較四種技能管理方式。"
+keywords: ["Agent Skills", "SKILL.md", "管理方法", "技能目錄", "GitHub Flow", "main", "發佈", "圖解指南"]
+tags: [agent-skills, git]
+sidebar_position: 1
+related: [agent-skills/management/repositories, agent-skills/git/branching, agent-skills/git/releases]
+last_verified: "2027-01-02"
+---
+
+import Ownership from '@site/src/labs/agent-skills/Ownership'
+
+**團隊辦了三場工作坊，我只在其中一場負責簽到。** 履歷卻寫成「帶領三場工作坊」。應該在哪裏改？
+
+<Ownership />
+
+沿箭嘴看一次安裝。目錄指定套件的修訂版本，安裝程式將該版本放進私人工作區。個人筆記留在工作區內。若只分享一個套件，也可直接安裝，省去目錄。
+
+## 按使用情境選擇起點 {#setups}
+
+| 情境 | 建議起點 | 好處 | 代價或轉換時機 |
+| --- | --- | --- | --- |
+| 一個人想用一段自述撰寫履歷 | 提示詞與私人草稿 | 毋須安裝或提供 Git 紀錄 | 下次要重新交代規則 |
+| 同一團隊反覆做相同審閱 | 在團隊倉庫加入項目技能 | 指引、範例與項目一同更新 | 其他團隊要複製技能才可重用 |
+| 多人沿用同一流程，各自保管紀錄 | 共用一個領域套件，各自使用私人工作區 | 修正一次便可供多人採用，毋須分享紀錄 | 需要有人發佈更新及測試安裝 |
+| 不同領域有各自的維護者和發佈時間 | 每個領域一個倉庫，另設鎖定版本的目錄 | 集中查找已測試的套件組合 | 每次升級都要再更新目錄 |
+
+一個人維護六個相關的職涯技能，可以將它們放在同一套件。若已有跨領域目錄，只需在目錄記下套件位置、版本及提交。每項改動以短期分支提交審閱，按需要發佈，便毋須獨力維護六套發佈流程。
+
+## 按問題查閱 {#decisions}
+
+| 看圖解 | 比較方案與練習 |
+| --- | --- |
+| [何時值得將提示詞寫成技能？](./management/skill-design.md) | [提示詞、規則、技能與腳本](./management/skill-design.md#forms) |
+| [哪些檔案可以公開？](./management/repositories.md) | [單一倉庫與分領域倉庫](./management/repositories.md#models) |
+| [如何交給不同 AI 工具使用？](./management/installation.md) | [提示詞、資料夾、ZIP 與外掛程式](./management/installation.md#delivery) |
+| [為甚麼副本仍然停在 A？](./git/sync-skills.md) | [快照、符號連結、子模組與子樹](./git/sync-skills.md#methods) |
+| [合併後會保留哪些提交？](./git/branching.mdx#merge) | [直接提交、GitHub Flow 與 Git Flow](./git/branching.mdx#models) |
+| [每次合併都要發佈嗎？](./git/releases.md) | [按需要、定期或按合併發佈](./git/releases.md#cadence) |
+| [哪些 CI 檢查會阻止發佈？](./git/github-actions.md) | [手動、標籤或 Release Please](./git/github-actions.md#triggers) |
+| [為甚麼復原目錄後本機仍是新版？](./git/trace-version.mdx#result) | [動手做離線 Git 練習](./git/trace-version.mdx#run) |
+
+## 追蹤一次修改 {#example}
+
+**改技能前先核對一件事。** 原始紀錄有沒有聲稱自己帶領活動？如果有，先更正該份紀錄。若全新安裝用虛構輸入也會重複犯錯，就把例子保留為回歸測試。
+
+1. **重現問題。** 在全新項目輸入同一段虛構自述，真實履歷留在私人工作區。
+2. **修正規則。** 在領域套件要求分開交代團隊成果和個人貢獻。
+3. **交付修正。** 測試封裝好的檔案。若經目錄安裝，修正版發佈後才更新目錄指定的提交，再更新本機副本。
+4. **驗收結果。** 新草稿只說當事人負責一場簽到，沒有推斷誰帶領活動或有多少人出席。

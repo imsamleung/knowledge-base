@@ -1,7 +1,7 @@
 ---
 title: "When should a prompt become a SKILL.md file?"
 kind: concept
-description: "Separate always-on rules, reusable judgment and mechanical checks. Test a complete SKILL.md with partial evidence and a request it should ignore."
+description: "Follow a request from description to instructions. Compare prompts, project rules and skills, then test what the skill should leave alone."
 keywords: ["Agent Skills", "SKILL.md", "AGENTS.md", "prompt", "progressive disclosure", "trigger", "scripts"]
 tags: [agent-skills, skill-design]
 sidebar_position: 10
@@ -9,7 +9,11 @@ related: [agent-skills/management/installation, agent-skills/management/reposito
 last_verified: "2027-01-02"
 ---
 
-A **prompt** gives this request its goal. A **skill** gives a recurring task a name, a trigger and a procedure. For example, “turn this paragraph into a work record” can be a prompt. Deciding whose work to credit, what to leave uncertain and how to handle missing evidence is a reusable procedure.
+**A prompt gives one request a goal. A skill captures a decision you need to repeat.** Turning one paragraph into a work record is easy to ask for. Separating team results from personal contributions, even when the writer has no attachments, is the part worth teaching once.
+
+![Three stages in a skill. Match the request, read the procedure and load optional references only when needed.](./figures/skill-loading.svg)
+
+This pattern is called [progressive disclosure](https://agentskills.io/specification#progressive-disclosure). A host can discover a skill from its description before loading its full instructions. A rule that must always apply belongs in the instructions. Keep optional material, such as an extended scoring rubric, in a linked reference.
 
 ## Choose the form of the instruction {#forms}
 
@@ -45,12 +49,20 @@ description: Turn a person's own project account into a private work record. Use
 
 **Expected record** — The team ran three workshops. The person handled check-in at one. Attendance is unknown. The record is useful as it stands, so there is no need to demand the list. “Led three workshops” fails the test.
 
+### Test two descriptions against the same input {#trigger-test}
+
+Try “Translate this invitation to a workshop.” A description such as “Help with workshop documents” makes a work-record skill look relevant. “Turn a person’s own project account into a private work record” states both the source and the intended output. That gives the host a reason to leave the invitation to a translation task.
+
 ## Decide where to split {#split}
 
 Keep one skill if all steps serve one output and use the same permissions. Split it when someone could reasonably request one output without the other. A private work record, a CV tailored to a job posting and an interview rehearsal each have different audiences and acceptance criteria. Separate skills make those choices explicit, at the cost of maintaining their handoffs.
 
 For a small skill, keep the decision rules in the body. Move a long optional scoring guide to `references/` and link it from the step that needs it. Put reusable templates in `assets/` and reviewed executable helpers in `scripts/`. Loading extra material only when needed saves context but introduces file dependencies. Test the delivered folder with the source checkout unavailable. See [skill authoring guidance](https://agentskills.io/skill-creation/best-practices).
 
-## Test the boundary {#tests}
+## Define a passing result {#tests}
 
-Try the workshop paragraph again after refusing to share files. The record should still be possible. Then request a translation of a workshop invitation. The shared word “workshop” should not trigger a work record. Check the result and any tools invoked. A matching filename only proves the file exists.
+| Test input | What to observe |
+| --- | --- |
+| A paragraph with no files | The record distinguishes three workshops from one check-in. |
+| “I prefer to keep my email private.” | The draft still works. The agent makes no mailbox request. |
+| A request to translate an invitation | The output is a translation. No work record is created. |
