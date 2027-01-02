@@ -95,6 +95,34 @@ test('published translations retain explicit section targets without forcing tra
   assert.equal(libraries['zh-Hans'].notes[0].fallback, true);
 });
 
+test('search separates table cells, rows and list items without splitting inline terms', (t) => {
+  const { root, note } = workspace(t);
+  for (const extension of ['md', 'mdx']) {
+    note(
+      'docs/tools/compare-' + extension + '.' + extension,
+      '',
+      [
+        '## Methods {#methods}',
+        '',
+        '| 方法 | 保留甚麼 |',
+        '| --- | --- |',
+        '| **Squash** | One commit |',
+        '| Merge | `PR`s |',
+        '',
+        '- Check **Git**Hub',
+        '- Try `git diff`',
+      ].join('\n'),
+    );
+  }
+  const { indexes } = compile(root);
+  for (const entry of indexes.en) {
+    assert.equal(
+      entry.sections[1].body,
+      '方法 · 保留甚麼 • Squash · One commit • Merge · PRs Check GitHub • Try git diff',
+    );
+  }
+});
+
 test('search skips MDX module declarations but keeps visible import examples', (t) => {
   const { root, note } = workspace(t);
   note(

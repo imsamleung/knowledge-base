@@ -84,6 +84,15 @@ function heading(block) {
   return parseMarkdownHeadingId(toString(block, { includeHtml: false }));
 }
 
+// Separate structural units while keeping adjacent inline text such as **Git**Hub intact.
+function searchText(node) {
+  if (node.type === 'tableRow') return node.children.map(searchText).join(' · ');
+  if (node.type === 'table' || node.type === 'list') return node.children.map(searchText).join(' • ');
+  if (node.type === 'listItem' || node.type === 'blockquote')
+    return node.children.map(searchText).join(' ');
+  return toString(node);
+}
+
 function sections(markdown, file) {
   const slugger = createSlugger();
   const chunks = [{ id: '', title: '', body: '' }];
@@ -118,7 +127,7 @@ function sections(markdown, file) {
       if (custom) anchors.push(id);
       chunks.push({ id, title: text.trim().replace(/\s+/g, ' '), body: '' });
     } else {
-      const plain = toString(block).trim().replace(/\s+/g, ' ');
+      const plain = searchText(block).trim().replace(/\s+/g, ' ');
       if (!plain) continue;
       if (!summary && block.type === 'paragraph') summary = plain;
       chunks.at(-1).body += (chunks.at(-1).body ? ' ' : '') + plain;
