@@ -1,0 +1,17 @@
+{
+  "sidebar.java.category.collections": {
+    "message": "型別與集合"
+  },
+  "sidebar.java.category.concurrency": {
+    "message": "並發處理"
+  },
+  "sidebar.java.category.diagnostics": {
+    "message": "例外處理與 JVM 診斷"
+  },
+  "sidebar.agent-skills.category.management": {
+    "message": "技能設計與管理"
+  },
+  "sidebar.agent-skills.category.git": {
+    "message": "Git 協作與發佈"
+  }
+}

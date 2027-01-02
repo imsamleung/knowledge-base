@@ -53,6 +53,30 @@ test('a new visit, removal and undo preserve concurrent bookmarks and valid unkn
   store.change(restore('bookmarks', before, 'a/one'));
   assert.deepEqual(store.get().data.bookmarks, ['a/one', 'b/two']);
 });
+test('undoing a full history clear keeps visits made in another tab ahead of older entries', () => {
+  let before = initial.data;
+  for (let i = 1; i <= 50; i++) before = visit('note/' + i, i)(before);
+  const cleared = remove('history')(before);
+  const newer = visit('note/51', 52)(visit('note/4', 51)(cleared));
+  const after = restore('history', before)(newer);
+  assert.deepEqual(after.history.slice(0, 3), ['note/51', 'note/4', 'note/50']);
+  assert.equal(after.history.length, 50);
+  assert.equal(after.history.at(-1), 'note/2');
+  assert.equal(after.visitedAt['note/4'], 51);
+  assert.equal(after.visitedAt['note/51'], 52);
+  assert.ok(!Object.hasOwn(after.visitedAt, 'note/1'));
+});
+test('undoing a single history removal respects revisits and other removals', () => {
+  let before = initial.data;
+  for (const [i, id] of ['a', 'b', 'c', 'd'].entries()) before = visit(id, i)(before);
+  const undo = restore('history', before, 'c');
+  const removed = remove('history', 'c')(before);
+  assert.deepEqual(undo(removed), before);
+  const concurrent = visit('e', 7)(visit('a', 6)(remove('history', 'd')(removed)));
+  assert.deepEqual(undo(concurrent).history, ['e', 'a', 'c', 'b']);
+  const revisited = visit('c', 8)(concurrent);
+  assert.deepEqual(undo(revisited), revisited);
+});
 test('a blocked write retries only against the same baseline', () => {
   const { store, replace, block, load } = local();
   block(true);

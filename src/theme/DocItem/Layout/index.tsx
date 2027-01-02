@@ -77,6 +77,10 @@ export default function Article({ children }: Props) {
           <details
             className="inline-outline"
             ref={outline}
+            onBlur={(event) => {
+              if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget))
+                event.currentTarget.open = false;
+            }}
             onKeyDown={(e) => {
               if (e.key === 'Escape' && outline.current) {
                 outline.current.open = false;
