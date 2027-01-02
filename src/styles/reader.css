@@ -476,7 +476,6 @@ main:has(.reading-layout) > .container {
 }
 .diagram-open {
   display: block;
-  position: relative;
   margin: 1rem auto;
   padding: 0;
   cursor: zoom-in;
@@ -484,22 +483,28 @@ main:has(.reading-layout) > .container {
   border: 1px solid var(--border-subtle);
   border-radius: var(--panel);
   overflow: hidden;
+  background: var(--surface-sidebar);
 }
 .diagram-open img {
   display: block;
 }
-.diagram-open span {
-  position: absolute;
-  right: 0.6rem;
-  bottom: 0.6rem;
-  display: grid;
-  place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: var(--radius);
-  background: var(--surface-page);
-  color: var(--text-primary);
-  border: 1px solid var(--border-control);
+.diagram-open > span {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: var(--target);
+  padding: 0.45rem 0.9rem;
+  border-top: 1px solid var(--border-subtle);
+  color: var(--accent);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.diagram-open:is(:hover, :focus-visible) > span {
+  background: var(--surface-selected);
+}
+html:not([data-has-hydrated='true']) .diagram-open > span {
+  display: none;
 }
 .diagram-view {
   width: 94vw;

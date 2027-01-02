@@ -95,6 +95,28 @@ test('published translations retain explicit section targets without forcing tra
   assert.equal(libraries['zh-Hans'].notes[0].fallback, true);
 });
 
+test('search skips MDX module declarations but keeps visible import examples', (t) => {
+  const { root, note } = workspace(t);
+  note(
+    'docs/tools/example.mdx',
+    '',
+    [
+      "import Chart from '@site/src/labs/tools/Chart'",
+      'export const buildOnly = true',
+      'A visible introduction.',
+      '<Chart />',
+      "```js\nimport example from 'public-example'\n```",
+    ].join('\n\n'),
+  );
+  const { indexes } = compile(root);
+  for (const [entry] of Object.values(indexes)) {
+    const text = entry.sections[0].body;
+    assert.doesNotMatch(text, /@site|buildOnly/);
+    assert.match(text, /A visible introduction/);
+    assert.match(text, /import example from 'public-example'/);
+  }
+});
+
 test('explicit headings keep their IDs and readable titles in Markdown and MDX', (t) => {
   const { root, note } = workspace(t);
   for (const [locale, title] of [

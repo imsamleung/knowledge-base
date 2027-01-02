@@ -253,6 +253,27 @@ test('leaving the inline outline reveals the focused article action', async ({ p
   await expect(outline).not.toHaveAttribute('open', '');
 });
 
+test('the zoom control never covers a diagram', async ({ page, isMobile }) => {
+  if (isMobile) await page.setViewportSize({ width: 320, height: 650 });
+  for (const [prefix, label] of [
+    ['', 'Enlarge diagram'],
+    ['zh-Hant/', '放大圖表'],
+    ['zh-Hans/', '放大图表'],
+  ]) {
+    await visit(page, prefix + article);
+    await page.addStyleTag({ content: 'html { font-size: 150% !important }' });
+    const opener = page.getByRole('button', { name: label });
+    await opener.scrollIntoViewIfNeeded();
+    const image = opener.locator('img');
+    await image.evaluate((img: HTMLImageElement) => img.decode());
+    const bounds = await image.boundingBox();
+    const icon = await opener.locator('svg').boundingBox();
+    expect(icon!.y).toBeGreaterThanOrEqual(bounds!.y + bounds!.height - 1);
+    await expect(opener).toContainText(label);
+    await fits(page);
+  }
+});
+
 test('copy exact references, open a diagram and return to the heading', async ({
   page,
   context,

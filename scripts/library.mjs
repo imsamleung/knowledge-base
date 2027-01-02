@@ -109,7 +109,7 @@ function sections(markdown, file) {
     if (/\.mdx?$/.test(dest) && !dest.includes(':') && !dest.startsWith('//')) links.push(dest);
   });
   for (const block of tree.children) {
-    if (block.type === 'html' || block.type === 'definition') continue;
+    if (block.type === 'html' || block.type === 'definition' || block.type === 'mdxjsEsm') continue;
     if (block.type === 'heading') {
       const { text, id: custom } = heading(block);
       const id = custom ?? slugger.slug(text);

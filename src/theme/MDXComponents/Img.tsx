@@ -167,12 +167,13 @@ export default function Illustration(props: Props) {
     !(/\.svg(?:[?#].*)?$/i.test(props.src) || props.src.startsWith('data:image/svg'))
   )
     return <DefaultImage {...props} />;
+  const enlarge = t('Enlarge diagram', '放大圖表', '放大图表');
   return (
     <>
       <button
         className="diagram-open"
         type="button"
-        aria-label={t('Enlarge diagram', '放大圖表', '放大图表') + ' · ' + props.alt}
+        aria-label={enlarge + ' · ' + props.alt}
         onClick={(event) => {
           event.currentTarget.focus();
           setOpen(true);
@@ -181,6 +182,7 @@ export default function Illustration(props: Props) {
         <DefaultImage {...props} />
         <span>
           <Icon name="zoom" />
+          {enlarge}
         </span>
       </button>
       {open && <Viewer source={props.src} label={props.alt} done={() => setOpen(false)} />}
