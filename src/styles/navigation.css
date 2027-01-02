@@ -2,6 +2,7 @@
   border-bottom: 1px solid var(--border-subtle);
 }
 .navbar__inner {
+  container: navigation / inline-size;
   max-width: var(--layout-width);
   margin-inline: auto;
   flex-wrap: nowrap;
@@ -113,15 +114,14 @@
   background: var(--surface-selected);
 }
 .nav-search {
-  min-height: 2.2rem;
-  padding: 0.3rem 0.6rem;
-  background: var(--surface-sidebar);
-  gap: 0.5rem;
+  width: var(--target);
+  padding: 0;
+  background: none;
+  border: 0;
   color: var(--text-muted);
-  border-color: var(--border-control);
 }
-.nav-search span {
-  margin-right: 1rem;
+.nav-search :is(span, kbd) {
+  display: none;
 }
 .navbar__items--right > div:last-child,
 .navbar__items--right > div:last-child > button,
@@ -139,22 +139,33 @@
   margin-left: -0.4rem;
   margin-right: 0.2rem;
 }
-.nav-search.compact {
-  min-width: var(--target);
-  background: none;
-  border: 0;
-  min-height: var(--target);
-}
-.nav-search.compact :is(span, kbd) {
-  display: none;
-}
 .navbar-sidebar {
   background: var(--surface-page);
+}
+/* Allow the close button to take focus on the first frame of opening. */
+.navbar-sidebar--show .navbar-sidebar {
+  transition-property: opacity, transform;
 }
 .menu {
   font-size: 0.92rem;
 }
 @media (min-width: 997px) {
+  /* Size the shortcut hint against the same text scale as the navigation. */
+  @container navigation (width >= 46rem) {
+    .nav-search:where(:not(.compact)) {
+      width: auto;
+      min-height: 2.2rem;
+      padding: 0.3rem 0.6rem;
+      background: var(--surface-sidebar);
+      border: 1px solid var(--border-control);
+    }
+    .nav-search:not(.compact) :is(span, kbd) {
+      display: inline;
+    }
+    .nav-search span {
+      margin-right: 1rem;
+    }
+  }
   @supports (backdrop-filter: blur(12px)) {
     .navbar {
       background: color-mix(in srgb, var(--surface-page) 92%, transparent);
@@ -174,15 +185,9 @@
   .navbar__items--right {
     gap: 0.25rem;
   }
-  .nav-search {
-    min-height: var(--target);
-    width: var(--target);
-    padding: 0;
-    border: 0;
-    background: none;
-  }
-  .nav-search :is(span, kbd) {
-    display: none;
+  .navbar__title {
+    white-space: normal;
+    line-height: 1.1;
   }
   .navbar__brand {
     margin: 0;
@@ -216,13 +221,9 @@
     gap: 0;
   }
 }
-@media (max-width: 359px) {
-  .navbar__title {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+/* Leave room for four touch targets and the full name before adding the mark. */
+@container navigation (width < calc(210px + 3.5rem)) {
+  .navbar__logo {
+    display: none;
   }
 }

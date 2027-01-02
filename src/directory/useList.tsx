@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import useIsBrowser from '@docusaurus/useIsBrowser';
 import { useHistory, useLocation } from '@docusaurus/router';
 import { useLanguage } from '../useLibrary';
@@ -11,19 +11,20 @@ const returns = new Map<string, Snapshot>();
 const page = 24;
 const defaults: Options = { q: '', category: '', tags: [], order: 'recent', limit: page };
 
+function publicFilters(search: string) {
+  const query = new URLSearchParams(search);
+  return { ...defaults, q: query.get('q') || '', category: query.get('category') || '' };
+}
+
 export function useList(personal = false) {
   const hydrated = useIsBrowser();
   const history = useHistory();
   const location = useLocation();
   const key = () => location.pathname + '@' + (history.location.key || 'initial');
   const saved = useRef(returns.get(key())).current;
-  const initial = () => {
-    const query = new URLSearchParams(location.search);
-    return personal
-      ? defaults
-      : { ...defaults, q: query.get('q') || '', category: query.get('category') || '' };
-  };
-  const [values, setValues] = useState<Options>(saved?.values ?? initial);
+  const [values, setValues] = useState<Options>(
+    () => saved?.values ?? (personal ? defaults : publicFilters(location.search)),
+  );
   const [term, setTerm] = useState(values.q);
   const [pressing, setPressing] = useState(false);
   const [quick, setQuick] = useState(location.hash === '#references');
@@ -31,6 +32,15 @@ export function useList(personal = false) {
   useEffect(() => {
     setQuick(location.hash === '#references');
   }, [location.hash]);
+  useEffect(() => {
+    // A link to the same directory or browser Back can change just the query.
+    if (personal) return;
+    const next = publicFilters(location.search);
+    if (next.q !== previous.current.q || next.category !== previous.current.category) {
+      previous.current = next;
+      setValues(next);
+    }
+  }, [location.search, personal]);
   useEffect(() => {
     if (!personal) return;
     const hold = (event: PointerEvent) => {
@@ -58,21 +68,25 @@ export function useList(personal = false) {
     const id = window.setTimeout(() => setTerm(values.q), 150);
     return () => window.clearTimeout(id);
   }, [values.q, personal, term, pressing]);
+  const syncUrl = useCallback(() => {
+    if (personal || previous.current === values || history.location.pathname !== location.pathname)
+      return;
+    previous.current = values;
+    const query = new URLSearchParams(history.location.search);
+    for (const name of ['category', 'q'] as const) {
+      if (values[name]) query.set(name, values[name]);
+      else query.delete(name);
+    }
+    const search = query.toString();
+    const hash = quick ? '#references' : '';
+    if (search !== history.location.search.slice(1) || hash !== history.location.hash)
+      history.replace({ pathname: location.pathname, search: search ? '?' + search : '', hash });
+  }, [values, quick, personal, history, location.pathname]);
   useEffect(() => {
     if (personal || previous.current === values) return;
-    const timer = window.setTimeout(() => {
-      const query = new URLSearchParams(history.location.search);
-      for (const name of ['category', 'q'] as const) {
-        if (values[name]) query.set(name, values[name]);
-        else query.delete(name);
-      }
-      const search = query.toString();
-      const hash = quick ? '#references' : '';
-      if (search !== history.location.search.slice(1) || hash !== history.location.hash)
-        history.replace({ pathname: location.pathname, search: search ? '?' + search : '', hash });
-    }, 150);
+    const timer = window.setTimeout(syncUrl, 150);
     return () => clearTimeout(timer);
-  }, [values, quick, personal, history, location.pathname]);
+  }, [values, personal, syncUrl]);
   useEffect(() => {
     if (!saved) return;
     const frame = requestAnimationFrame(() => {
@@ -86,8 +100,11 @@ export function useList(personal = false) {
   }, [saved]);
   useEffect(() => {
     const remember = (event: MouseEvent) => {
-      const link = (event.target as Element)?.closest?.<HTMLAnchorElement>('main a[href]');
-      if (!link || event.ctrlKey || event.metaKey || link.pathname === window.location.pathname) return;
+      const link = (event.target as Element)?.closest?.<HTMLAnchorElement>('a[href]');
+      if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      // Save pending edits before navigation cancels the debounce timer.
+      syncUrl();
+      if (!link.closest('main') || link.pathname === window.location.pathname) return;
       const entry = key();
       returns.delete(entry);
       returns.set(entry, { values, top: window.scrollY, href: link.href });
@@ -95,7 +112,7 @@ export function useList(personal = false) {
     };
     document.addEventListener('click', remember, true);
     return () => document.removeEventListener('click', remember, true);
-  }, [values, history, location.pathname]);
+  }, [values, history, location.pathname, syncUrl]);
   function update(next: Partial<Options>) {
     setValues((current) => ({ ...current, limit: page, ...next }));
     if (next.q !== undefined && (!personal || !next.q)) setTerm(next.q);
@@ -134,11 +151,13 @@ export function Filter({
   state,
   total,
   count,
+  placeholder,
   always = false,
 }: {
   state: ListState;
   total: number;
   count: number | string;
+  placeholder?: string;
   always?: boolean;
 }) {
   const ui = useLanguage();
@@ -151,12 +170,12 @@ export function Filter({
         <input
           data-personal-filter={state.personal ? '' : undefined}
           value={state.values.q}
-          placeholder={label + '…'}
+          placeholder={placeholder ?? label + '…'}
           aria-label={label}
           type="search"
           onChange={(e) => state.update({ q: e.target.value })}
           onKeyDown={(e) => {
-            if (e.key === 'Escape') {
+            if (e.key === 'Escape' && !e.nativeEvent.isComposing) {
               state.update({ q: '' });
               state.focusFilter(e.currentTarget);
             }

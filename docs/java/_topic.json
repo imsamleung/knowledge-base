@@ -1,0 +1,10 @@
+{
+  "title": "Java",
+  "summary": {
+    "en": "Mid-level interview questions on collections, concurrency and JVM diagnostics, with runnable Java 21 examples.",
+    "zh-Hant": "中階面試題，涵蓋集合、並發處理和 JVM 診斷，附可執行的 Java 21 範例。",
+    "zh-Hans": "面向中级工程师的面试题，涵盖集合、并发和 JVM 诊断，附可运行的 Java 21 示例。"
+  },
+  "position": 10,
+  "icon": "book"
+}

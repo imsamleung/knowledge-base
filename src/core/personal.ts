@@ -73,12 +73,23 @@ export function setBookmark(id: string, enabled: boolean): Change {
 export function restore(list: Collection, before: Lists, id?: string): Change {
   return (current) => {
     const ids = [...current[list]];
+    if (list === 'history') {
+      // A different tab may have visited notes since the removal. Keep those
+      // visits at the front before applying the history limit.
+      if (!id) ids.push(...before.history);
+      else if (before.history.includes(id) && !ids.includes(id)) {
+        const older = new Set(before.history.slice(before.history.indexOf(id) + 1));
+        const next = ids.findIndex(
+          (key) => older.has(key) && current.visitedAt?.[key] === before.visitedAt?.[key],
+        );
+        ids.splice(next < 0 ? ids.length : next, 0, id);
+      }
+      return withVisits(current, ids, { ...before.visitedAt, ...current.visitedAt });
+    }
     for (const [at, key] of before[list].entries()) {
       if ((!id || id === key) && !ids.includes(key)) ids.splice(at, 0, key);
     }
-    return list === 'bookmarks'
-      ? { ...current, bookmarks: ids }
-      : withVisits(current, ids, { ...before.visitedAt, ...current.visitedAt });
+    return { ...current, bookmarks: ids };
   };
 }
 export function exportLists({ version, bookmarks, history }: Lists) {

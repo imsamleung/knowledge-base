@@ -1,9 +1,9 @@
 import Link from '@docusaurus/Link';
 import { useState } from 'react';
 import { useLanguage, useLibrary } from '../useLibrary';
-import { Page, EmptyList, Label } from '../ui/Shared';
+import { Page, EmptyList, Label, highlight } from '../ui/Shared';
 import { Filter, NoMatch, useList } from '../directory/useList';
-import Backup from '../reading/Backup';
+import Backup, { UnavailableItems } from '../reading/Backup';
 import { Remove } from '../reading/Remove';
 import { useSession, StorageWarning } from '../reading/Session';
 import { noteText, matchesFilter } from '../core/search';
@@ -32,7 +32,8 @@ export default function Bookmarks() {
   return (
     <Page title={ui.bookmarks} actions={<Backup />}>
       <StorageWarning />
-      {!all.length ? (
+      <UnavailableItems list="bookmarks" count={data.bookmarks.length - all.length} />
+      {!data.bookmarks.length && (
         <EmptyList
           icon="bookmark"
           title={ui.t('No bookmarks yet', '暫時未有收藏', '暂无收藏')}
@@ -42,9 +43,16 @@ export default function Bookmarks() {
             '点击笔记标题旁的书签，即可在这里重新阅读。',
           )}
         />
-      ) : (
+      )}
+      {all.length > 0 && (
         <>
-          <Filter state={state} total={all.length} count={notes.length} always />
+          <Filter
+            state={state}
+            total={all.length}
+            count={notes.length}
+            placeholder={ui.t('Title, keyword or tag', '標題、關鍵字或標籤', '标题、关键词或标签')}
+            always
+          />
           <div className="filters">
             {(available.size > 1 || category) && (
               <select
@@ -113,10 +121,10 @@ export default function Bookmarks() {
                   <Remove list="bookmarks" note={note} />
                   <h2>
                     <Link to={note.href}>
-                      <Label note={note} />
+                      <Label note={note} query={state.term} />
                     </Link>
                   </h2>
-                  <p>{note.summary}</p>
+                  <p>{highlight(note.summary, state.term)}</p>
                   <div className="filters tags">
                     {note.tags.map((tag) => (
                       <button

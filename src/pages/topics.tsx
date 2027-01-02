@@ -26,6 +26,7 @@ export default function Topics() {
   const visibleNotes = filtered.reduce((n, topic) => n + topicSize(topic), 0);
   return (
     <Page
+      id="references"
       title={state.quick ? ui.quick : ui.allTopics}
       actions={
         state.quick ? (
@@ -35,7 +36,6 @@ export default function Topics() {
         ) : null
       }
     >
-      <div id="references" />
       {!topics.length ? (
         <Empty />
       ) : (

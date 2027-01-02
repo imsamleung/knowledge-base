@@ -1,0 +1,22 @@
+{
+  "agent-skills/decision-guide.md": "d15a3e0bb4db107ab9545e6bd0ae860299737398f878745e0a2f54c4ce07878a",
+  "agent-skills/git/branching.md": "87c7db8a5f890756557f5978d8b9feece5c64a7cd9b0326c273a0760da1461e0",
+  "agent-skills/git/github-actions.md": "72be36c4ceb10112f3e0d9a9e3a51f33a8aa3e9b662962fc6565f00508503a29",
+  "agent-skills/git/releases.md": "c34c5e23007ce2188235a28f20d6c0092aa46181688e13893d9dc2737f4728e1",
+  "agent-skills/git/sync-skills.md": "100bd766a6e1914e088481e7fb0325249456e4e810170fce184afd0479230015",
+  "agent-skills/git/trace-version.md": "5506ac8561baa692bda1f5ab5f5152b6ded25712c33c51ec8116cf10d1bb2703",
+  "agent-skills/management/installation.md": "80dbe93cf9093bcbf577dbe2a607881f0dc0bcd39c8f6a6ea88fe2306edc8c97",
+  "agent-skills/management/repositories.md": "130e042f8ba1a2487b3b7c18e7ece9b3f9daab93f6ea583a59168cc2345d5b53",
+  "agent-skills/management/skill-design.md": "964b6247b07ddd17046e0f396294cf06689b8e0be0fcf7ace009b2832819d4d4",
+  "java/collections/generics-pecs.md": "c4434527d63d77b733fb6c43073036e83046512fa4214f68521a5aeff17d3448",
+  "java/collections/hashmap-keys.md": "9d4b6b2fb29d19a41056a79cd3357f485876c833f5b3fe06ac0e62ab22f0ca6d",
+  "java/collections/lru-cache.md": "b255817d3209a146513f36ca5cfef47b4f54eef7a66106843605e38d1d1b9320",
+  "java/collections/stream-duplicates.md": "31d0c8f9f829d3e7172151a1ce23b9d918afbd3ab8848429aa28e8198d4efebd",
+  "java/concurrency/atomicity.md": "caa97b310495d96e6861de87db65ebef6a71127993b328000ccfd2dbead746f2",
+  "java/concurrency/future-timeouts.md": "80c1c5a1edc5dfaad602e68db24e06eea26b5cd449436c6bd2ace8ce7a5af38a",
+  "java/concurrency/thread-pools.md": "54df99c4218d1475420e6767f31b45c00715bdc1c5d9d6fd35f88741f0b35344",
+  "java/concurrency/virtual-threads.md": "efdc908f0d8896d07f461f2e289a189eba1e88e11dfa19d4cecc25f309f467f3",
+  "java/diagnostics/heap-retention.md": "b4d590df585e0ca811c9feb509e1c35a57e199a19b6dcb08a710ba88b6d26bd2",
+  "java/diagnostics/suppressed-exceptions.md": "0c887ebb241dc5f674c364c31bde51e029b71dcfa96dbc61e17d7ab2ae22725a",
+  "java/interview-guide.md": "2d3ddbb4698105b9b812b59d642653f242dc3be0c72ff6ec11636b6248ea781d"
+}

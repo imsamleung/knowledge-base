@@ -63,6 +63,11 @@ function Viewer({ source, label, done }: { source: string; label: string; done: 
     write: ui.t('Write', '寫入', '写入'),
   };
   const zoom = (amount: number) => setPercent((v) => Math.max(100, Math.min(500, v + amount)));
+  const resetLabel = ui.t('Reset zoom', '重設縮放', '重置缩放');
+  function resetZoom() {
+    setPercent(100);
+    area.current?.scrollTo({ left: 0, top: 0, behavior: 'instant' });
+  }
   useEffect(() => {
     dialog.current?.showModal();
   }, []);
@@ -76,7 +81,7 @@ function Viewer({ source, label, done }: { source: string; label: string; done: 
         if (event.altKey || event.ctrlKey || event.metaKey) return;
         if (event.key === '+' || event.key === '=') zoom(25);
         else if (event.key === '-') zoom(-25);
-        else if (event.key === '0') setPercent(100);
+        else if (event.key === '0') resetZoom();
         else if (['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight'].includes(event.key)) {
           event.preventDefault();
           area.current?.scrollBy({
@@ -95,7 +100,12 @@ function Viewer({ source, label, done }: { source: string; label: string; done: 
         >
           −
         </button>
-        <button className="button" onClick={() => setPercent(100)} title={ui.reset}>
+        <button
+          className="button"
+          onClick={resetZoom}
+          title={resetLabel}
+          aria-label={resetLabel + ' · ' + percent + '%'}
+        >
           {percent}%
         </button>
         <button
@@ -163,7 +173,10 @@ export default function Illustration(props: Props) {
         className="diagram-open"
         type="button"
         aria-label={t('Enlarge diagram', '放大圖表', '放大图表') + ' · ' + props.alt}
-        onClick={() => setOpen(true)}
+        onClick={(event) => {
+          event.currentTarget.focus();
+          setOpen(true);
+        }}
       >
         <DefaultImage {...props} />
         <span>

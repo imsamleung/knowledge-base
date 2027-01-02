@@ -3,11 +3,11 @@ import Link from '@docusaurus/Link';
 import { useLocation } from '@docusaurus/router';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import { useLanguage, useLibrary } from '../useLibrary';
-import { makeSearch, validIndex } from '../core/search';
-import type { Library, Note } from '../core/model';
+import { makeSearch, matchingMetadata, validIndex } from '../core/search';
+import { typeLabel, type Library, type Note } from '../core/model';
 import { useSession } from '../reading/Session';
 import { Icon } from '../ui/Icon';
-import { Label } from '../ui/Shared';
+import { highlight, Label } from '../ui/Shared';
 
 type Rank = ReturnType<typeof makeSearch>;
 const indexes = new Map<string, Promise<Rank>>();
@@ -41,6 +41,7 @@ export function Find({ close }: { close?: () => void }) {
   const url = useBaseUrl('/search/' + ui.locale + '.json');
   const input = useRef<HTMLInputElement>(null);
   const container = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
   const list = useId();
   const [value, setValue] = useState('');
   const [query, setQuery] = useState('');
@@ -49,11 +50,14 @@ export function Find({ close }: { close?: () => void }) {
   const [attempt, retry] = useState(0);
   const [open, setOpen] = useState(modal);
   const [topic, setTopic] = useState('');
-  const [selected, select] = useState(-1);
+  const [cursor, select] = useState(0);
   const typing = useRef(false);
   const term = query.trim();
   const active = modal || open;
   const load = active && !!term && notes.length > 0;
+  useEffect(() => {
+    if (active) panel.current?.scrollTo({ top: 0, behavior: 'instant' });
+  }, [active, term, topic, rank]);
   useEffect(() => {
     if (!load || rank) return;
     let subscribed = true;
@@ -72,11 +76,23 @@ export function Find({ close }: { close?: () => void }) {
   }, [load, url, library, rank, attempt]);
   useEffect(() => {
     if (!modal && hash === '#search') input.current?.focus();
-    if (modal) return;
+  }, [modal, hash]);
+  useEffect(() => {
+    if (modal || !open) return;
     const outside = (event: Event) => {
       // In-flow suggestions must stay put until the pressed link receives its click.
-      if (event.type === 'focusin' && !(event.target as Element).matches(':focus-visible')) return;
-      if (!container.current?.contains(event.target as Node)) setOpen(false);
+      const target = event.target;
+      if (!(target instanceof Element) || container.current?.contains(target)) return;
+      if (event.type === 'focusin') {
+        if (!target.matches(':focus-visible')) return;
+        // On short screens closing the results moves the next link up by a whole panel.
+        if (target.closest('main'))
+          requestAnimationFrame(() => {
+            if (document.activeElement === target) target.scrollIntoView({ block: 'nearest' });
+          });
+      }
+      setOpen(false);
+      select(0);
     };
     document.addEventListener('click', outside, true);
     document.addEventListener('focusin', outside);
@@ -84,21 +100,22 @@ export function Find({ close }: { close?: () => void }) {
       document.removeEventListener('click', outside, true);
       document.removeEventListener('focusin', outside);
     };
-  }, [modal, hash]);
+  }, [modal, open]);
   function dismiss() {
     if (close) close();
     else {
       setOpen(false);
-      select(-1);
+      select(0);
     }
   }
   function update(next: string) {
     setValue(next);
     if (!typing.current) setQuery(next);
-    select(-1);
+    select(0);
     setOpen(true);
   }
   const { hits, corrected } = term && rank ? rank(term, topic) : { hits: [], corrected: '' };
+  const words = corrected || term;
   const excluded = new Set<string>();
   function recent(ids: string[]) {
     const result: Note[] = [];
@@ -111,13 +128,16 @@ export function Find({ close }: { close?: () => void }) {
     }
     return result;
   }
-  const suggestions = term ? [] : [...recent(data.history), ...recent(data.bookmarks)];
+  const history = term ? [] : recent(data.history);
+  const bookmarks = term ? [] : recent(data.bookmarks);
+  const personalCount = history.length + bookmarks.length;
   const shortcuts = [
     ['/topics/', ui.allTopics],
     ['/bookmarks/', ui.bookmarks],
     ['/history/', ui.history],
   ];
-  const size = term ? hits.length : suggestions.length + shortcuts.length;
+  const size = term ? hits.length : personalCount + shortcuts.length;
+  const selected = cursor < size ? cursor : 0;
   function choose(index: number, scroll = false) {
     select(index);
     if (scroll)
@@ -130,8 +150,48 @@ export function Find({ close }: { close?: () => void }) {
     role: 'option',
     'aria-selected': i === selected,
     onClick: dismiss,
+    onFocus: () => choose(i),
     onMouseMove: () => choose(i),
   });
+  function savedMark(note: Note) {
+    if (!data.bookmarks.includes(note.id)) return null;
+    const label = t('Bookmarked', '已收藏', '已收藏');
+    return (
+      <span className="saved-mark" role="img" aria-label={label} title={label}>
+        <Icon name="bookmark" solid size={15} />
+      </span>
+    );
+  }
+  function resultContext(note: Note, section: string, summary: string) {
+    const path = pathLabel(note);
+    const visible = [path, note.title, section, summary].join(' ');
+    const extra = matchingMetadata(note, words, visible);
+    return (
+      <small>
+        {savedMark(note)}
+        {highlight(path, words)} · {typeLabel(note.kind, t)}
+        {extra && <> · {highlight(extra, words)}</>}
+      </small>
+    );
+  }
+  function suggestions(title: string, items: Note[], icon: 'history' | 'note', offset: number) {
+    if (!items.length) return null;
+    return (
+      <div role="group" aria-label={title}>
+        <div className="result-heading" aria-hidden="true">
+          {title}
+        </div>
+        {items.map((note, i) => (
+          <Link key={note.id} to={note.href} {...choice(i + offset)}>
+            <Icon name={icon} size={17} />
+            <Label note={note} />
+            {savedMark(note)}
+          </Link>
+        ))}
+      </div>
+    );
+  }
+  const goTo = t('Go to', '前往', '前往');
   const waiting = load && !rank && !failed;
   const status = !term
     ? ''
@@ -145,7 +205,18 @@ export function Find({ close }: { close?: () => void }) {
             ? ui.noResults
             : t('Results', '搜尋結果', '搜索结果') + ' · ' + hits.length;
   return (
-    <div ref={container} className={modal ? 'dialog-search' : 'home-search'} role="search">
+    <div
+      ref={container}
+      className={modal ? 'dialog-search' : 'home-search'}
+      role="search"
+      onKeyDown={(event) => {
+        if (event.key !== 'Escape' || typing.current || event.nativeEvent.isComposing) return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (!modal) input.current?.focus();
+        dismiss();
+      }}
+    >
       <div className="query-box">
         <Icon name="search" size={22} />
         <input
@@ -161,9 +232,7 @@ export function Find({ close }: { close?: () => void }) {
           aria-autocomplete="list"
           aria-controls={active ? list : undefined}
           aria-expanded={active}
-          aria-activedescendant={
-            active && selected >= 0 && selected < size ? list + '-' + selected : undefined
-          }
+          aria-activedescendant={active && size ? list + '-' + selected : undefined}
           onChange={(event) => update(event.target.value)}
           onFocus={() => setOpen(true)}
           onClick={() => setOpen(true)}
@@ -176,13 +245,6 @@ export function Find({ close }: { close?: () => void }) {
           }}
           onKeyDown={(event) => {
             if (typing.current || event.nativeEvent.isComposing) return;
-            if (event.key === 'Escape') {
-              event.preventDefault();
-              event.stopPropagation();
-              dismiss();
-              if (!modal) input.current?.blur();
-              return;
-            }
             if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && size) {
               event.preventDefault();
               setOpen(true);
@@ -197,7 +259,7 @@ export function Find({ close }: { close?: () => void }) {
             }
             if (event.key === 'Enter' && active && size) {
               event.preventDefault();
-              document.getElementById(list + '-' + Math.max(0, selected))?.click();
+              document.getElementById(list + '-' + selected)?.click();
             }
           }}
         />
@@ -223,14 +285,14 @@ export function Find({ close }: { close?: () => void }) {
         )}
       </div>
       {active && (
-        <div className="suggestions">
+        <div className="suggestions" ref={panel}>
           {term && topics.length > 1 && (
             <select
               value={topic}
               aria-label={ui.topics}
               onChange={(event) => {
                 setTopic(event.target.value);
-                select(-1);
+                select(0);
               }}
             >
               <option value="">{ui.allTopics}</option>
@@ -258,21 +320,26 @@ export function Find({ close }: { close?: () => void }) {
             </button>
           )}
           <div id={list} role="listbox" aria-label={ui.search} className="results">
-            {!term &&
-              suggestions.map((note, i) => (
-                <Link key={note.id} to={note.href} {...choice(i)}>
-                  <Icon name="note" />
-                  <Label note={note} />
-                </Link>
-              ))}
-            {!term &&
-              shortcuts.map(([href, label], i) => (
-                <Link key={href} to={href} {...choice(i + suggestions.length)}>
-                  <Icon name={i === 0 ? 'layers' : i === 1 ? 'bookmark' : 'history'} />
-                  {label}
-                  <Icon name="arrow" size={15} />
-                </Link>
-              ))}
+            {!term && (
+              <>
+                {suggestions(ui.history, history, 'history', 0)}
+                {suggestions(ui.bookmarks, bookmarks, 'note', history.length)}
+                <div role="group" aria-label={goTo}>
+                  {!!personalCount && (
+                    <div className="result-heading" aria-hidden="true">
+                      {goTo}
+                    </div>
+                  )}
+                  {shortcuts.map(([href, label], i) => (
+                    <Link key={href} to={href} {...choice(i + personalCount)}>
+                      <Icon name={i === 0 ? 'layers' : i === 1 ? 'bookmark' : 'history'} />
+                      {label}
+                      <Icon name="arrow" size={15} />
+                    </Link>
+                  ))}
+                </div>
+              </>
+            )}
             {hits.map(({ note, anchor, section, summary }, i) => (
               <Link
                 className="result"
@@ -280,12 +347,12 @@ export function Find({ close }: { close?: () => void }) {
                 to={note.href + (anchor ? '#' + anchor : '')}
                 {...choice(i)}
               >
-                <small>{pathLabel(note)}</small>
+                {resultContext(note, section, summary)}
                 <strong>
-                  <Label note={note} />
-                  {section && ' › ' + section}
+                  <Label note={note} query={words} />
+                  {section && <span className="result-section"> › {highlight(section, words)}</span>}
                 </strong>
-                {!!summary && <span>{summary}</span>}
+                {!!summary && <span>{highlight(summary, words)}</span>}
               </Link>
             ))}
           </div>

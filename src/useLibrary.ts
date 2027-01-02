@@ -4,8 +4,8 @@ import { usePluginData } from '@docusaurus/useGlobalData';
 import site from '../site.json';
 import { indexOf, type Catalog, type Translate } from './core/model';
 
-export type Locale = keyof typeof site.locales;
-export function translator(locale: Locale): Translate {
+type Locale = keyof typeof site.locales;
+function translator(locale: Locale): Translate {
   return (en, hk, cn) => (locale === 'zh-Hant' ? hk : locale === 'zh-Hans' ? cn : en);
 }
 
